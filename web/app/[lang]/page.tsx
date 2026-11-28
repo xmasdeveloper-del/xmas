@@ -9,17 +9,16 @@ import { api } from "@/lib/api";
 import { Reveal } from "./_components/Reveal";
 import { Parallax } from "./_components/Parallax";
 import { ScrollProgress } from "./_components/ScrollProgress";
-import { FreshFits } from "./_components/FreshFits";
-import { BrandCarousel } from "./_components/BrandCarousel";
-import { WarpBrandRail } from "./_components/WarpBrandRail";
-import { BrandMarquee } from "./_components/BrandMarquee";
+import { BrandRow } from "./_components/BrandRow";
+import { ShelfGrid } from "./_components/ShelfGrid";
+import { SaleBand } from "./_components/SaleBand";
+import { BonusBand } from "./_components/BonusBand";
 import { HeroEditorial } from "./_components/HeroEditorial";
 import { HeroRail } from "./_components/HeroRail";
 import { PromoBanner } from "./_components/PromoBanner";
 import { RAIL_SHOTS } from "@/lib/hero-side-shots";
-import { TrendingSection } from "./_components/TrendingSection";
-import { Testimonials3D } from "./_components/Testimonials3D";
 import { tFor, type Lang } from "@/lib/i18n";
+import { typeOf } from "@/lib/taxonomy";
 
 export const revalidate = 300;
 
@@ -30,12 +29,15 @@ const wrap = "mx-auto max-w-[1280px] px-5 sm:px-8";
 
 export default async function HomePage({ params }: { params: { lang: Lang } }) {
   const t = tFor(params.lang);
-  const [res, testimonials, cms] = await Promise.all([
+  const [res, testimonials, cms, rules] = await Promise.all([
     api.products.list({}).catch(() => ({ data: [] as Product[] })),
     api.reviews.latest(12),
     // Homepage copy and images the owner edits in the admin. Null when the CMS
     // is unreachable or untouched, which leaves the hero on its own wording.
     api.cms.homepage().catch(() => null),
+    // The published points rules, so every price can say what it earns. A
+    // shop that cannot read them simply shows no points.
+    api.loyalty.settings().catch(() => null),
   ]);
   const all = res.data;
 
@@ -113,13 +115,18 @@ export default async function HomePage({ params }: { params: { lang: Lang } }) {
   // shop. When the rail happens to carry one brand — as it does while the
   // outerwear is all The North Face — the link narrows to that brand too, so
   // what opens is what was just being looked at.
+  // The two shelves. Footwear is the shop's bulk, so it leads; outerwear is
+  // the winter half. Five each — the sixth would wrap to a second row and the
+  // link under the heading is there for the rest.
+  const footwear = cutouts.filter(p => typeOf(p) === "sneakers" || typeOf(p) === "boots").slice(0, 5);
+  const outerwear = cutouts.filter(p => typeOf(p) === "jackets").slice(0, 5);
+
   const railBrands = new Set(railPicks.map(p => p.category));
   const railHref = `/shop?type=jackets${railBrands.size === 1 ? `&category=${encodeURIComponent([...railBrands][0])}` : ""}`;
 
   // A high-top reads as ankle support, which is what this band's copy claims;
   // the previous pick was an awkwardly angled pair.
-  const bandA = bySlug("converse-retro-trainer-burgundy", "converse-suede-low-black") ?? nth(3);
-  const bandB = bySlug("converse-star-player-burgundy", "ugg-lowmel-sneaker-chestnut") ?? nth(4);
+  const saleProduct = bySlug("converse-retro-trainer-burgundy", "converse-suede-low-black") ?? nth(3);
 
   const SITE = (process.env.NEXT_PUBLIC_SITE_URL || "https://xmas.mn").replace(/\/$/, "");
   const structuredData = [
@@ -145,135 +152,41 @@ export default async function HomePage({ params }: { params: { lang: Lang } }) {
         {/* ===== PROMO BAND — only when the owner has switched one on ===== */}
         <PromoBanner promo={cms?.promo} lang={params.lang} />
 
-        {/* ============ TRUSTED BY — scrolling brand marquee ============ */}
-        <section className="border-y border-line bg-white py-10 sm:py-14">
-          <div className={wrap}>
-            <h2 className="text-center font-display text-[20px] font-bold uppercase tracking-[.02em] text-ink sm:text-[30px]">
-              {t("home.trusted")}
-            </h2>
-          </div>
-          <div className="mt-7"><BrandMarquee /></div>
-        </section>
+        {/* The brands the shop carries, as links rather than a moving strip. */}
+        <BrandRow />
 
-        {/* ===================== BRAND SHELVES ===================== */}
-        {/* One strip per brand, each with its own way through to that brand's
-            products. The page used to carry a single "winter coats" strip,
-            which said nothing about the eight brands behind it. */}
-        {brandRows.map(({ name, products }, i) => (
-          // Each brand gets a screen to itself: scrolling lands on one shelf
-          // with room around it, instead of three shelves stacked so close
-          // that two of them are always half in view.
-          <section
-            key={name}
-            className={`flex min-h-[100svh] flex-col justify-center ${i === 0 ? "py-16 sm:py-20" : "pb-16 sm:pb-20"}`}
-          >
-            <Reveal>
-              <div className={`${wrap} text-center`}>
-                <h2 className="h-strike text-ink">{t(`cat.${name}` as any)}</h2>
-              </div>
-            </Reveal>
-
-            {/* The rail runs the full width of the page, not the 1280 column
-                the rest of the sections sit in: at the 1280 limit a wide
-                screen was left with a band of empty page down either side. */}
-            <div className="mt-10 sm:mt-14">
-              {name === WARP_BRAND ? (
-                <WarpBrandRail products={products} label={t(`cat.${name}` as any)} />
-              ) : (
-                <BrandCarousel products={products} label={t(`cat.${name}` as any)} />
-              )}
-            </div>
-
-            {/* Under the shelf, not beside the heading: the way on belongs
-                after the pairs, once there is a reason to take it. */}
-            <Reveal delay={0.06}>
-              <div className={`${wrap} mt-8 flex justify-center sm:mt-10`}>
-                <Link href={`/shop?category=${encodeURIComponent(name)}`} className="pill-cta">
-                  {t("common.viewDetails")}
-                </Link>
-              </div>
-            </Reveal>
-          </section>
-        ))}
-
-        {/* ===================== FRESH FITS — bento rows per gender ===================== */}
-        <section className="border-t border-line">
-          <div className={`${wrap} py-16 sm:py-20`}>
-            <Reveal blur>
-              <FreshFits products={men} title={t("strike.freshMen")} href="/shop?gender=Men" />
-            </Reveal>
-          </div>
-        </section>
-
-        <section className="border-t border-line">
-          <div className={`${wrap} py-16 sm:py-20`}>
-            <Reveal blur>
-              <FreshFits products={women} title={t("strike.freshWomen")} href="/shop?gender=Women" reverse />
-            </Reveal>
-          </div>
-        </section>
-
-        {/* ===================== TRENDING (seasonal UGG) ===================== */}
-        {uggs.length > 0 && (
-          <section className="border-t border-line">
-            {/* Wider than the rest of the page on purpose: this is the one
-                composition that reads as a spread, and at 1280 it left a band
-                of empty white down both sides of a very wide screen. */}
-            <div className="mx-auto max-w-[1680px] px-5 py-16 sm:px-8 sm:py-24">
-              <Reveal blur>
-                <TrendingSection
-                  products={uggs}
-                  title={t("home.trending")}
-                  blurb={t("home.trendingBlurb")}
-                  seeAll={t("common.seeAll")}
-                  seeAllHref="/shop?category=UGG"
-                />
-              </Reveal>
-            </div>
-          </section>
-        )}
-
-        {/* ===================== STAMP OF APPROVAL ===================== */}
-        <section className="bg-ink text-white">
-          <div className={`${wrap} py-16 text-center sm:py-24`}>
-            <Reveal>
-              <h2 className="h-strike-2 text-white">{t("strike.stamp")}</h2>
-              <p className="mt-3 text-[11.5px] font-semibold uppercase tracking-[.22em] text-accent">{t("strike.stampSub")}</p>
-            </Reveal>
-            <Reveal blur delay={0.08}>
-              {/* A statement about the shop, not a quote from anyone — real
-                  customer reviews have their own section further down. */}
-              <p className="mx-auto mt-9 max-w-[720px] font-strike text-[24px] italic uppercase leading-tight sm:text-[34px]">
-                {t("strike.quote")}
-              </p>
-            </Reveal>
-          </div>
-        </section>
-
-        {/* ===================== FEATURE BANDS ===================== */}
-        {/* The picture in each band comes from the admin's Контент page when the
-            owner has set one; otherwise it keeps the product the page picked. */}
-        <FeatureBand
-          product={bandA} title={t("strike.f1t")} desc={t("strike.f1d")} cta={t("strike.shopNow")} href="/shop"
-          image={cms?.bands?.[0]?.img} imageAlt={orDefault(cms?.bands?.[0]?.alt, params.lang, "")}
+        {/* ===================== SHELVES =====================
+            Two grids, footwear then outerwear, each with the way through to
+            the rest of it. They replace three sliding brand strips and the
+            bento rows: a grid shows what it has instead of parading it. */}
+        <ShelfGrid
+          title={t("home.footwear")}
+          cta={t("home.allFootwear")}
+          href="/shop?type=sneakers"
+          products={footwear}
+          rules={rules}
         />
-        <FeatureBand
-          product={bandB} title={t("strike.f2t")} desc={t("strike.f2d")} cta={t("strike.shopNow")} href="/shop?filter=new" reverse
-          image={cms?.bands?.[1]?.img} imageAlt={orDefault(cms?.bands?.[1]?.alt, params.lang, "")}
+        <ShelfGrid
+          title={t("home.outerwear")}
+          cta={t("home.allOuterwear")}
+          href="/shop?type=jackets"
+          products={outerwear}
+          rules={rules}
+          linkStyle="link"
+          swatch
         />
 
-        {/* ===================== COMMUNITY — real customer reviews ===================== */}
-        {testimonials.length >= MIN_WALL && (
-          <section className="border-t border-line py-16 sm:py-24">
-            <div className={wrap}>
-              <Reveal>
-                <h2 className="h-strike-2 text-center text-ink">{t("home.community")}</h2>
-                <p className="mx-auto mt-3 max-w-[460px] text-center text-[14px] text-muted">{t("rev.wallDesc")}</p>
-              </Reveal>
-            </div>
-            <div className="mt-10"><Testimonials3D reviews={testimonials} /></div>
-          </section>
-        )}
+        {/* One band for what is reduced, with the price on it. */}
+        <SaleBand
+          product={saleProduct}
+          image={cms?.bands?.[0]?.img}
+          cta={t("home.allSale")}
+          href="/shop?filter=sale"
+          oldPrice={saleProduct ? Math.round(saleProduct.price / 0.7) : undefined}
+        />
+
+        {/* The points scheme: a balance for a member, the rule for everyone else. */}
+        <BonusBand rules={rules} />
       </div>
 
       <Footer />

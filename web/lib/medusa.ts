@@ -90,6 +90,17 @@ export type LoyaltyEntry = {
   created_at: string;
 };
 
+/** What a purchase earns, and what a point is worth. */
+export type LoyaltyRules = { enabled: boolean; earnPercent: number; pointValue: number; minRedeem: number };
+
+/** Points a purchase of `total` earns under those rules. Mirrors the backend. */
+export const pointsFor = (total: number, r: LoyaltyRules | null | undefined): number => {
+  if (!r?.enabled || r.earnPercent <= 0) return 0;
+  const amount = Number(total);
+  if (!Number.isFinite(amount) || amount <= 0) return 0;
+  return Math.floor((Math.round(amount) * (r.earnPercent / 100)) / Math.max(1, r.pointValue));
+};
+
 export type LoyaltyAccount = {
   enabled: boolean;
   earnPercent: number;
@@ -503,6 +514,11 @@ export const medusa = {
   // single-use discount code — the points leave the ledger once, and the code
   // is a thing the customer can see and hand over.
   loyalty: {
+    /** The published rules — no sign-in, so the shop can advertise them. */
+    settings: async (): Promise<LoyaltyRules> => {
+      const { enabled, earnPercent, pointValue, minRedeem } = await mfetch("loyalty/settings", 1, BROWSE_REVALIDATE);
+      return { enabled: !!enabled, earnPercent: Number(earnPercent) || 0, pointValue: Number(pointValue) || 1, minRedeem: Number(minRedeem) || 0 };
+    },
     get: async (token: string): Promise<LoyaltyAccount> => {
       const res = await fetch(`${URL}/store/loyalty`, {
         headers: { ...H, authorization: `Bearer ${token}` },

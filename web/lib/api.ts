@@ -135,6 +135,10 @@ export const api = {
   },
 
   loyalty: {
+    settings: async () => {
+      if (USE_MEDUSA) return medusa.loyalty.settings();
+      return null;
+    },
     get: async (token: string) => {
       if (USE_MEDUSA) return medusa.loyalty.get(token);
       throw new Error("Not supported");

@@ -185,6 +185,12 @@ const en: Dict = {
   "wish.emptyDesc": "Tap the heart on any sneaker to keep it here for later.", "wish.browse": "Explore the shop", "wish.clear": "Clear all",
   "acc.statOrders": "Orders", "acc.statSpent": "Spent", "acc.statWishlist": "Wishlist", "acc.statPoints": "Points",
 
+  "home.footwear": "Footwear", "home.allFootwear": "All footwear",
+  "home.outerwear": "Outerwear", "home.allOuterwear": "All outerwear",
+  "home.allSale": "See the sale",
+  "bonus.myBalance": "Your balance", "bonus.history": "Points history", "bonus.join": "Start collecting",
+  "bonus.pitch": "Every purchase earns {pct}% back in points. One point is {value} off your next order.",
+  "bonus.pitchPlain": "Every purchase earns points to spend on the next one.",
   // points (Оноо)
   "acc.points": "Points",
   "bonus.title": "Bonus", "bonus.balance": "Your bonus points",
@@ -491,6 +497,12 @@ const mn: Dict = {
   "wish.emptyDesc": "Пүүзний зүрх дээр дарж энд хадгалж, дараа үзээрэй.", "wish.browse": "Дэлгүүр үзэх", "wish.clear": "Бүгдийг цэвэрлэх",
   "acc.statOrders": "Захиалга", "acc.statSpent": "Зарцуулсан", "acc.statWishlist": "Хадгалсан", "acc.statPoints": "Оноо",
 
+  "home.footwear": "Гутал", "home.allFootwear": "Бүх гутлыг үзэх",
+  "home.outerwear": "Хувцас", "home.allOuterwear": "Бүх хувцсыг үзэх",
+  "home.allSale": "Бүх хямдралыг үзэх",
+  "bonus.myBalance": "Миний үлдэгдэл", "bonus.history": "Онооны түүх үзэх", "bonus.join": "Оноо цуглуулж эхлэх",
+  "bonus.pitch": "Худалдан авалт бүрээс {pct}% оноо. 1 оноо = {value} дараагийн захиалгаас хасагдана.",
+  "bonus.pitchPlain": "Худалдан авалт бүрээс оноо цугларч, дараагийн худалдан авалтад хэрэглэнэ.",
   // points (Оноо)
   "acc.points": "Оноо",
   "bonus.title": "Бонус", "bonus.balance": "Таны бонус оноо",

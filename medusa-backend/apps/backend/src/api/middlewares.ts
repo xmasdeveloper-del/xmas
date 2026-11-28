@@ -179,6 +179,8 @@ export default defineMiddlewares({
     // Both store routes are about one signed-in customer's own points, so the
     // customer must be on req.auth_context; the routes refuse anonymous reads
     // themselves rather than leaking another account's balance.
+    // The published rules, for everyone: no sign-in, no balance in the answer.
+    { matcher: "/store/loyalty/settings", methods: ["GET"], middlewares: [] },
     {
       matcher: "/store/loyalty",
       methods: ["GET"],
