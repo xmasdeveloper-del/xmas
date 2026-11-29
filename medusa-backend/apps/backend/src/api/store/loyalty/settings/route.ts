@@ -14,6 +14,5 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
     enabled: s.enabled,
     earnPercent: s.earnPercent,
     pointValue: s.pointValue,
-    minRedeem: s.minRedeem,
   });
 }

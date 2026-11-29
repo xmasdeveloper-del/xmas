@@ -30,7 +30,7 @@ const nfInt = (n: number) => new Intl.NumberFormat("en-US").format(Math.round(n 
 
 type PosCustomer = {
   customer: { id: string; email: string; name: string | null; phone: string | null };
-  points: { balance: number; enabled: boolean; pointValue: number; minRedeem: number };
+  points: { balance: number; enabled: boolean; pointValue: number };
   coupons: { code: string; label?: string | null }[];
 };
 

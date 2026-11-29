@@ -14,7 +14,7 @@ import { PageHeader, Panel, StatCard, StatGrid } from "../../lib/ui";
  * yet paid. It sits at the top for that reason, not as a vanity metric.
  */
 
-type Settings = { enabled: boolean; earnPercent: number; pointValue: number; minRedeem: number };
+type Settings = { enabled: boolean; earnPercent: number; pointValue: number };
 type Holder = { customer_id: string; balance: number; earned: number; spent: number; last_at: string | null; email: string | null; name: string | null };
 type Totals = { outstanding: number; earned: number; spent: number; holders: number };
 type Entry = { id: string; points: number; kind: string; order_id: string | null; code: string | null; note: string | null; created_at: string };
@@ -204,16 +204,6 @@ const LoyaltyPage = () => {
                   className="mt-1 tabular-nums"
                 />
                 <Text size="xsmall" className="mt-1 text-ui-fg-muted">Купон болгоход 1 оноо = {tug(draft.pointValue)}</Text>
-              </label>
-              <label className="block">
-                <Text size="xsmall" className="text-ui-fg-subtle">Хамгийн бага хэрэглээ (оноо)</Text>
-                <Input
-                  inputMode="numeric"
-                  value={String(draft.minRedeem)}
-                  onChange={e => setDraft({ ...draft, minRedeem: Number(e.target.value.replace(/[^0-9]/g, "")) || 1 })}
-                  className="mt-1 tabular-nums"
-                />
-                <Text size="xsmall" className="mt-1 text-ui-fg-muted">≈ {tug(draft.minRedeem * draft.pointValue)}-ийн купон</Text>
               </label>
             </div>
 

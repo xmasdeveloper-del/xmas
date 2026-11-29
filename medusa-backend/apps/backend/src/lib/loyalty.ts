@@ -24,15 +24,12 @@ export type LoyaltySettings = {
   earnPercent: number;
   /** What one point is worth in togrog when spent. */
   pointValue: number;
-  /** Fewest points that may be turned into a code. */
-  minRedeem: number;
 };
 
 export const LOYALTY_DEFAULTS: LoyaltySettings = {
   enabled: true,
   earnPercent: 10,
   pointValue: 1,
-  minRedeem: 5000,
 };
 
 const META_KEY = "loyalty";
@@ -57,7 +54,6 @@ export async function loyaltySettings(scope: any): Promise<LoyaltySettings> {
       enabled: raw.enabled === undefined ? LOYALTY_DEFAULTS.enabled : !!raw.enabled,
       earnPercent: Math.min(MAX_PERCENT, Math.max(0, num(raw.earnPercent, LOYALTY_DEFAULTS.earnPercent))),
       pointValue: Math.max(1, Math.round(num(raw.pointValue, LOYALTY_DEFAULTS.pointValue))),
-      minRedeem: Math.max(1, Math.round(num(raw.minRedeem, LOYALTY_DEFAULTS.minRedeem))),
     };
   } catch {
     // A shop that cannot read its settings should still sell; points simply
@@ -72,7 +68,6 @@ export async function saveLoyaltySettings(scope: any, patch: Partial<LoyaltySett
     enabled: patch.enabled === undefined ? current.enabled : !!patch.enabled,
     earnPercent: Math.min(MAX_PERCENT, Math.max(0, num(patch.earnPercent, current.earnPercent))),
     pointValue: Math.max(1, Math.round(num(patch.pointValue, current.pointValue))),
-    minRedeem: Math.max(1, Math.round(num(patch.minRedeem, current.minRedeem))),
   };
   const { storeModule, store } = await storeRecord(scope);
   if (!store) throw new Error("Дэлгүүр олдсонгүй");
@@ -305,9 +300,6 @@ export async function redeemPoints(scope: any, customerId: string, wanted: numbe
 
   const points = Math.floor(Number(wanted) || 0);
   if (!Number.isFinite(points) || points <= 0) throw new Error("Оноо буруу байна.");
-  if (points < s.minRedeem) {
-    throw new Error(`Хамгийн багадаа ${s.minRedeem.toLocaleString("mn-MN")} оноо хэрэгтэй.`);
-  }
 
   const balance = await balanceOf(scope, customerId);
   if (points > balance) {

@@ -13,7 +13,6 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
       enabled: body.enabled,
       earnPercent: body.earnPercent,
       pointValue: body.pointValue,
-      minRedeem: body.minRedeem,
     });
     res.json({ settings });
   } catch (e: any) {

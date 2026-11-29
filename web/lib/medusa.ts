@@ -91,7 +91,7 @@ export type LoyaltyEntry = {
 };
 
 /** What a purchase earns, and what a point is worth. */
-export type LoyaltyRules = { enabled: boolean; earnPercent: number; pointValue: number; minRedeem: number };
+export type LoyaltyRules = { enabled: boolean; earnPercent: number; pointValue: number };
 
 /** Points a purchase of `total` earns under those rules. Mirrors the backend. */
 export const pointsFor = (total: number, r: LoyaltyRules | null | undefined): number => {
@@ -106,7 +106,6 @@ export type LoyaltyAccount = {
   earnPercent: number;
   /** What one point is worth in togrog when spent. */
   pointValue: number;
-  minRedeem: number;
   balance: number;
   earned: number;
   spent: number;
@@ -516,8 +515,8 @@ export const medusa = {
   loyalty: {
     /** The published rules — no sign-in, so the shop can advertise them. */
     settings: async (): Promise<LoyaltyRules> => {
-      const { enabled, earnPercent, pointValue, minRedeem } = await mfetch("loyalty/settings", 1, BROWSE_REVALIDATE);
-      return { enabled: !!enabled, earnPercent: Number(earnPercent) || 0, pointValue: Number(pointValue) || 1, minRedeem: Number(minRedeem) || 0 };
+      const { enabled, earnPercent, pointValue } = await mfetch("loyalty/settings", 1, BROWSE_REVALIDATE);
+      return { enabled: !!enabled, earnPercent: Number(earnPercent) || 0, pointValue: Number(pointValue) || 1 };
     },
     get: async (token: string): Promise<LoyaltyAccount> => {
       const res = await fetch(`${URL}/store/loyalty`, {

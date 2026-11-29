@@ -31,9 +31,9 @@ export default async function testLoyalty({ container }: ExecArgs) {
   }
 
   const before = await loyaltySettings(container);
-  await saveLoyaltySettings(container, { enabled: true, earnPercent: 3, pointValue: 1, minRedeem: 5000 });
+  await saveLoyaltySettings(container, { enabled: true, earnPercent: 3, pointValue: 1 });
   const s = await loyaltySettings(container);
-  log(s.earnPercent === 3 && s.pointValue === 1 && s.minRedeem === 5000, "settings round-trip", JSON.stringify(s));
+  log(s.earnPercent === 3 && s.pointValue === 1, "settings round-trip", JSON.stringify(s));
 
   // The rule, pure.
   log(pointsForTotal(100000, s) === 3000, "100,000₮ earns 3,000", String(pointsForTotal(100000, s)));

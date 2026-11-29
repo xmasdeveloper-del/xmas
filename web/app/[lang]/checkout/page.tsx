@@ -246,15 +246,12 @@ export default function CheckoutPage() {
   }
 
   // The points panel is shown to every signed-in shopper while the scheme is
-  // running — not only to those who can spend today. Hiding it from someone on
-  // nought points tells them nothing; showing it with the button asleep and
-  // the shortfall spelled out tells them what the scheme is and how close they
-  // are to it. Spending is the stricter question: a bonus already in hand, or
-  // a balance that has reached the minimum.
+  // running — not only to those holding points today. Hiding it from someone
+  // on nought tells them nothing; showing it tells them the scheme exists.
+  // There is no threshold: whatever they have, they may spend.
   const bonusWorth = held?.value ?? (points ? points.balance * points.pointValue : 0);
   const showBonus = !!points && points.enabled;
-  const canUse = showBonus && !bonusCode && (!!held || points!.balance >= points!.minRedeem);
-  const shortBy = points ? Math.max(0, points.minRedeem - points.balance) : 0;
+  const canUse = showBonus && !bonusCode && (!!held || points!.balance > 0);
 
   return (
     <>
@@ -337,7 +334,6 @@ export default function CheckoutPage() {
               <div className="mb-4">
                 <BonusPanel
                   balance={points?.balance ?? 0}
-                  minRedeem={points?.minRedeem ?? 0}
                   worth={bonusWorth}
                   canUse={canUse}
                   busy={bonusBusy}

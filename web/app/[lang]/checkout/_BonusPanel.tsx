@@ -8,9 +8,9 @@ import { money } from "@/lib/api";
  *
  * Three states, and only one of them offers a button worth pressing.
  *
- *   collecting — the balance, a bar toward the minimum and how far short it
- *                is. A number on its own does not tell someone whether they
- *                are nearly there; a bar does, at a glance.
+ *   collecting — a balance of nought, and what earns one. There is no
+ *                threshold to spend: whatever is there can go on the order,
+ *                so there is nothing to count toward.
  *   ready      — what the points are worth against this order, and the accent
  *                button that spends them.
  *   applied    — a quiet confirmation and the way back out.
@@ -26,7 +26,6 @@ import { money } from "@/lib/api";
  */
 export function BonusPanel({
   balance,
-  minRedeem,
   worth,
   canUse,
   busy,
@@ -36,7 +35,6 @@ export function BonusPanel({
   onClear,
 }: {
   balance: number;
-  minRedeem: number;
   /** What the points come to in money, for the ready state. */
   worth: number;
   canUse: boolean;
@@ -48,7 +46,6 @@ export function BonusPanel({
   onClear: () => void;
 }) {
   const t = useT();
-  const shortBy = Math.max(0, minRedeem - balance);
 
   if (appliedCode) {
     return (
@@ -87,20 +84,9 @@ export function BonusPanel({
           {t("co.pointsWorth").replace("{amount}", money(worth))}
         </div>
       ) : (
-        <>
-          <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-mist" aria-hidden>
-            <div
-              className="h-full rounded-full bg-accent transition-[width] duration-500 ease-elegant"
-              // An empty bar is empty. A floor under the fill turned nought
-              // points into a stray orange speck that read as a rendering
-              // fault; it only applies once there is something to show.
-              style={{ width: balance <= 0 ? "0%" : `${Math.min(100, Math.max(5, (balance / Math.max(1, minRedeem)) * 100))}%` }}
-            />
-          </div>
-          <div className="num-tabular mt-2 text-[12px] text-subtle">
-            {t("co.pointsNeed").replace("{n}", Math.round(shortBy).toLocaleString("en-US"))}
-          </div>
-        </>
+        <div className="mt-1.5 text-[12.5px] text-subtle">
+          {t("co.pointsEarn")}
+        </div>
       )}
 
       <button

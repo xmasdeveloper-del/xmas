@@ -48,6 +48,6 @@ describe("pointsForTotal", () => {
   });
 
   it("ships with the rule the shop was set up with", () => {
-    expect(LOYALTY_DEFAULTS).toEqual({ enabled: true, earnPercent: 10, pointValue: 1, minRedeem: 5_000 });
+    expect(LOYALTY_DEFAULTS).toEqual({ enabled: true, earnPercent: 10, pointValue: 1 });
   });
 });

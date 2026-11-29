@@ -26,7 +26,6 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
     enabled: settings.enabled,
     earnPercent: settings.earnPercent,
     pointValue: settings.pointValue,
-    minRedeem: settings.minRedeem,
     balance: summary.balance,
     earned: summary.earned,
     spent: summary.spent,

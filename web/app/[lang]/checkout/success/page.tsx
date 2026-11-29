@@ -5,6 +5,9 @@ import { motion } from "framer-motion";
 import { useSearchParams } from "next/navigation";
 import { useT } from "@/components/LangProvider";
 import { CountUp } from "@/components/CountUp";
+import { useAuth } from "@/lib/store";
+import { medusa, pointsFor, type LoyaltyRules } from "@/lib/medusa";
+import { EarnedPoints } from "./_EarnedPoints";
 
 const EASE: [number, number, number, number] = [0.22, 0.61, 0.36, 1];
 
@@ -50,6 +53,23 @@ function Success() {
   const id = params.get("id");
   const total = params.get("total");
   const eta = new Date(Date.now() + 4 * 86400000).toISOString().slice(0, 10);
+
+  // What this order earned. The shop's own rule, applied to the same total the
+  // backend applies it to — the two formulas are one formula — so the figure
+  // shown here is the figure that lands in the ledger, without waiting on the
+  // payment webhook to finish writing it. Points go to a customer, so there is
+  // nothing to announce to a guest.
+  const token = useAuth(s => s.token);
+  const [rules, setRules] = useState<LoyaltyRules | null>(null);
+  useEffect(() => {
+    if (!token) return;
+    let dropped = false;
+    medusa.loyalty.settings()
+      .then(r => { if (!dropped) setRules(r); })
+      .catch(() => {});
+    return () => { dropped = true; };
+  }, [token]);
+  const earned = token ? pointsFor(Number(total) || 0, rules) : 0;
 
   return (
     <div
@@ -103,14 +123,16 @@ function Success() {
           className="relative z-10 text-muted text-[15px] leading-relaxed">{t("ok.desc")}</motion.p>
 
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6, duration: 0.5, ease: EASE }}
-          className="relative z-10 bg-surface-2 rounded-xl p-5 my-7 text-left">
+          className="relative z-10 bg-surface-2 rounded-xl p-5 mt-7 text-left">
           <div className="flex justify-between mb-1.5"><span className="tiny">{t("ok.orderNo")}</span><span className="font-mono font-semibold">{id ?? "—"}</span></div>
           <div className="flex justify-between mb-1.5"><span className="tiny">{t("ok.eta")}</span><span className="font-medium">{eta}</span></div>
           <div className="flex justify-between"><span className="tiny">{t("ok.total")}</span><span className="font-medium num-tabular">{total ? <CountUp value={Number(total)} format={(n) => `₮${Math.round(n).toLocaleString("en-US")}`}/> : "—"}</span></div>
         </motion.div>
 
+        <EarnedPoints points={earned} worth={earned * (rules?.pointValue ?? 1)} />
+
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.68, duration: 0.5, ease: EASE }}
-          className="relative z-10 flex justify-center gap-2.5">
+          className="relative z-10 mt-7 flex justify-center gap-2.5">
           <Link href="/account" className="btn btn-primary">{t("ok.viewOrders")}</Link>
           <Link href="/" className="btn btn-ghost">{t("ok.continue")}</Link>
         </motion.div>

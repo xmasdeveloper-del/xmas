@@ -34,7 +34,7 @@ async function withPoints(scope: any, customer: any) {
       name: [customer.first_name, customer.last_name].filter(Boolean).join(" ") || null,
       phone: customer.phone || null,
     },
-    points: { balance, enabled: settings.enabled, pointValue: settings.pointValue, minRedeem: settings.minRedeem },
+    points: { balance, enabled: settings.enabled, pointValue: settings.pointValue },
     coupons: (coupons as any[]).filter(c => c.state === "usable"),
   };
 }

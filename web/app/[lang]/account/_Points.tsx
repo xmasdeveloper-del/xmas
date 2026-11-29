@@ -43,7 +43,7 @@ export function PointsPanel() {
       setData(d);
       setFailed(null);
       // Default the box to everything spendable, which is what people want.
-      setWant(d.balance >= d.minRedeem ? String(d.balance) : "");
+      setWant(d.balance > 0 ? String(d.balance) : "");
     } catch (e: any) {
       setFailed(e?.message || t("pts.loadError"));
     } finally {
@@ -54,7 +54,7 @@ export function PointsPanel() {
   useEffect(() => { void load(); }, [token]);
 
   const wanted = Math.max(0, Math.floor(Number(want.replace(/[^0-9]/g, "")) || 0));
-  const canRedeem = !!data && data.enabled && wanted >= data.minRedeem && wanted <= data.balance;
+  const canRedeem = !!data && data.enabled && wanted > 0 && wanted <= data.balance;
   const worth = (p: number) => (data ? p * data.pointValue : 0);
 
   const usable = useMemo(() => (data?.coupons || []).filter(c => c.state === "usable"), [data]);
@@ -110,8 +110,6 @@ export function PointsPanel() {
 
   if (!data) return null;
 
-  const toGo = Math.max(0, data.minRedeem - data.balance);
-  const pct = Math.min(100, Math.round((data.balance / Math.max(1, data.minRedeem)) * 100));
 
   return (
     <div className="space-y-4">
@@ -134,20 +132,11 @@ export function PointsPanel() {
           </div>
           <div className="mt-1 text-sm text-white/80 num-tabular">≈ {money(worth(data.balance))}</div>
 
-          {data.balance < data.minRedeem ? (
-            <div className="mt-4" ref={liveRef} aria-live="polite">
-              <div className="h-1.5 overflow-hidden rounded-full bg-white/20">
-                <div className="h-full rounded-full bg-white/80 transition-[width] duration-500" style={{ width: `${pct}%` }} />
-              </div>
-              <div className="mt-2 text-xs text-white/80 num-tabular">
-                {t("pts.toGo").replace("{n}", nf(toGo)).replace("{min}", nf(data.minRedeem))}
-              </div>
-            </div>
-          ) : (
-            <div className="mt-4 text-xs text-white/80 num-tabular">
-              {t("pts.spendable").replace("{amount}", money(worth(data.balance)))}
-            </div>
-          )}
+          <div className="mt-4 text-xs text-white/80 num-tabular" ref={liveRef} aria-live="polite">
+            {data.balance > 0
+              ? t("pts.spendable").replace("{amount}", money(worth(data.balance)))
+              : t("co.pointsEarn")}
+          </div>
         </div>
       </motion.div>
 
@@ -159,7 +148,6 @@ export function PointsPanel() {
             {t("pts.how1").replace("{pct}", String(data.earnPercent)).replace("{points}", nf((100000 * data.earnPercent) / 100 / Math.max(1, data.pointValue)))}
           </li>
           <li className="num-tabular">{t("pts.how2").replace("{value}", money(data.pointValue))}</li>
-          <li className="num-tabular">{t("pts.how3").replace("{min}", nf(data.minRedeem))}</li>
         </ul>
         {!data.enabled && (
           <p className="mt-3 rounded-xl bg-surface-2 p-3 text-sm text-muted">{t("pts.paused")}</p>
@@ -167,14 +155,14 @@ export function PointsPanel() {
       </div>
 
       {/* Spend them */}
-      {data.enabled && data.balance >= data.minRedeem && (
+      {data.enabled && data.balance > 0 && (
         <div className="rounded-[1.4rem] border border-line bg-white p-5">
           <h3 className="font-display text-[17px] tracking-tight">{t("pts.spendTitle")}</h3>
           <p className="mt-1 text-sm text-muted">{t("pts.spendNote")}</p>
 
           <div className="mt-3 flex flex-wrap gap-2">
-            {[data.minRedeem, Math.floor(data.balance / 2), data.balance]
-              .filter((v, i, a) => v >= data.minRedeem && v <= data.balance && a.indexOf(v) === i)
+            {[Math.floor(data.balance / 4), Math.floor(data.balance / 2), data.balance]
+              .filter((v, i, a) => v > 0 && v <= data.balance && a.indexOf(v) === i)
               .map(v => (
                 <button
                   key={v}
@@ -195,7 +183,7 @@ export function PointsPanel() {
                 inputMode="numeric"
                 value={want}
                 onChange={e => setWant(e.target.value.replace(/[^0-9]/g, ""))}
-                placeholder={nf(data.minRedeem)}
+                placeholder={nf(data.balance)}
                 aria-label={t("pts.amountLabel")}
                 className="w-full rounded-xl border border-line bg-surface-2 px-4 py-3 text-sm num-tabular outline-none focus:border-ink"
               />
@@ -212,11 +200,9 @@ export function PointsPanel() {
           <div className="mt-2 text-xs text-muted num-tabular" aria-live="polite">
             {wanted > data.balance
               ? t("pts.tooMany").replace("{n}", nf(data.balance))
-              : wanted > 0 && wanted < data.minRedeem
-                ? t("pts.tooFew").replace("{min}", nf(data.minRedeem))
-                : wanted > 0
-                  ? t("pts.willMint").replace("{amount}", money(worth(wanted)))
-                  : ""}
+              : wanted > 0
+                ? t("pts.willMint").replace("{amount}", money(worth(wanted)))
+                : ""}
           </div>
 
           {minted && (
