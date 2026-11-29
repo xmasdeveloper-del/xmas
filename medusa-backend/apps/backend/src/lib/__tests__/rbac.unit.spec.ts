@@ -124,7 +124,8 @@ describe("rbac.cashierVerdict (POS lock)", () => {
     expect(cashierVerdict("GET", "/admin/offline-sale?report=2026-11-08")).toBe("allow");
     expect(cashierVerdict("POST", "/admin/offline-sale/qpay")).toBe("allow");
     expect(cashierVerdict("GET", "/admin/offline-sale/qpay?invoiceId=x")).toBe("allow");
-    expect(cashierVerdict("POST", "/admin/marketing/validate-code")).toBe("allow");
+    expect(cashierVerdict("GET", "/admin/pos/customer?q=bat")).toBe("allow");
+    expect(cashierVerdict("POST", "/admin/pos/customer")).toBe("allow");
     expect(cashierVerdict("GET", "/admin/users/me")).toBe("allow");
   });
 
@@ -135,7 +136,7 @@ describe("rbac.cashierVerdict (POS lock)", () => {
       ["POST", "/admin/users/usr_1/role"],
       ["DELETE", "/admin/products/prod_1"],
       ["POST", "/admin/promotions"],
-      ["POST", "/admin/marketing/coupons"],
+      ["POST", "/admin/pos/registers"],
       ["POST", "/admin/uploads"],
       ["POST", "/admin/stores/store_1"],
     ] as const) {

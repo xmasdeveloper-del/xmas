@@ -31,8 +31,8 @@ export type Permission =
 
 export const ROLES: { value: Role; label: string; permissions: Permission[] | ["*"] }[] = [
   { value: "super_admin", label: "Super Admin", permissions: ["*"] },
-  // Shop-floor cashier: the POS and nothing else — sell, take payment, check a
-  // discount code. No catalog, customers, reports or team access.
+  // Shop-floor cashier: the POS and nothing else — sell, take payment, put the
+  // sale against a customer. No catalog, reports or team access.
   { value: "cashier", label: "Кассчин (POS)", permissions: ["orders.read", "orders.write"] },
   { value: "order_processor", label: "Захиалга боловсруулагч", permissions: ["orders.read", "orders.write", "returns.read", "returns.write", "catalog.read"] },
   { value: "catalog_manager", label: "Каталог менежер", permissions: ["catalog.read", "catalog.write", "inventory.write", "orders.read", "analytics.read"] },
@@ -104,8 +104,11 @@ export function canActor(
 const CASHIER_ALLOW: { re: RegExp; methods: string[] }[] = [
   // The POS screen (sell, take payment) and the day-close report.
   { re: /^\/admin\/offline-sale(\/qpay)?$/, methods: ["GET", "POST"] },
-  // Checking a discount code at the till.
-  { re: /^\/admin\/marketing\/validate-code$/, methods: ["POST"] },
+  // Finding the customer a sale belongs to, and signing a new one up at the
+  // counter. Both are part of selling: points are earned and spent against a
+  // customer, so a till that cannot enrol one cannot award them either. The
+  // route is permission-gated on orders.write, which is what a cashier holds.
+  { re: /^\/admin\/pos\/customer$/, methods: ["GET", "POST"] },
   // The admin shell and usePermissions need to know who is signed in.
   { re: /^\/admin\/users\/me$/, methods: ["GET"] },
 ];

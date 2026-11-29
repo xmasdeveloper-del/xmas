@@ -8,8 +8,8 @@ import { ITEM_MONEY_FIELDS, scanOrderPage } from "./order-scan";
 //
 // Revenue is what the shop actually kept: `order.total` (already net of any
 // promotion, and inclusive of shipping) minus anything refunded. That is the
-// figure that reconciles with the order page, the bank statement and the VAT
-// return. Three things this deliberately does that the first version did not:
+// figure that reconciles with the order page and the bank statement. Three
+// things this deliberately does that the first version did not:
 //
 //   • Promotions are subtracted. The old basis was `unit_price × quantity`,
 //     the catalogue price — with XMAS20 live, an order paid at ₮279,200 was

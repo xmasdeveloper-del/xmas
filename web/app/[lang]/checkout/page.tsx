@@ -1,6 +1,6 @@
 "use client";
 import { LocaleLink as Link } from "@/components/LocaleLink";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { useRouter } from "next/navigation";
 import { Nav } from "@/components/Nav";
@@ -40,6 +40,7 @@ export default function CheckoutPage() {
   const [bonusCode, setBonusCode] = useState<string | null>(null);
   const [bonus, setBonus] = useState<{ itemTotal: number; discountTotal: number; shippingTotal: number; total: number } | null>(null);
   const [bonusBusy, setBonusBusy] = useState(false);
+  const bonusRef = useRef(false);
   const [bonusErr, setBonusErr] = useState("");
   const [points, setPoints] = useState<LoyaltyAccount | null>(null);
   const [quote, setQuote] = useState<{ itemTotal: number; shippingTotal: number; discountTotal: number; total: number } | null>(null);
@@ -60,12 +61,15 @@ export default function CheckoutPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mounted, items]);
 
-  // Re-price whenever the cart changes. Skipped while points are on the order —
-  // previewPromo already returns priced totals for that case.
+  // Re-price whenever the cart or the delivery changes. Skipped while points
+  // are on the order — previewPromo already returns priced totals for that
+  // case — but an emptied basket still clears the quote, or the summary would
+  // go on quoting a cart that is gone.
   useEffect(() => {
-    if (!mounted || bonusCode) return;
+    if (!mounted) return;
     const li = lineItemsFor();
     if (!li.length) { setQuote(null); return; }
+    if (bonusCode) return;
     let cancelled = false;
     medusa.quoteCart({ items: li, shippingOptionId: shipOptionId || undefined })
       .then(q => { if (!cancelled) setQuote(q); })
@@ -109,7 +113,10 @@ export default function CheckoutPage() {
   // a failure to put it on the order costs nothing — it is still there next
   // time.
   async function useBonus() {
-    if (!token || !points || bonusBusy) return;
+    // A ref, not the busy flag: state read from a stale closure would let a
+    // second press through and mint a second bonus out of the same balance.
+    if (!token || !points || bonusRef.current) return;
+    bonusRef.current = true;
     setBonusBusy(true);
     setBonusErr("");
     try {
@@ -124,32 +131,40 @@ export default function CheckoutPage() {
     } catch (e: any) {
       setBonusErr(e?.message || t("pts.redeemError"));
     } finally {
+      bonusRef.current = false;
       setBonusBusy(false);
     }
   }
 
+  // Price the order with the bonus on it. Note it does not touch bonusBusy:
+  // that flag belongs to the button that spends the points, and releasing it
+  // here would re-enable the button while the spend was still in flight.
   async function applyBonus(code: string) {
     const c = code.trim();
     if (!c) return;
     const li = lineItemsFor();
-    if (li.length === 0) return;
-    setBonusBusy(true); setBonusErr("");
+    // Nothing left to price: drop the figures rather than keep quoting a
+    // basket that no longer exists.
+    if (li.length === 0) { setBonus(null); return; }
+    setBonusErr("");
     try {
       const res = await medusa.previewPromo({ items: li, shippingOptionId: shipOptionId || undefined, promoCode: c });
       if (!res.valid) { setBonus(null); setBonusCode(null); setBonusErr(t("pts.redeemError")); return; }
       setBonus({ itemTotal: res.itemTotal, discountTotal: res.discountTotal, shippingTotal: res.shippingTotal, total: res.total });
       setBonusCode(res.code);
     } catch { /* leave the order at full price rather than guess */ }
-    finally { setBonusBusy(false); }
   }
 
-  // Changing the basket after the bonus is on it re-prices the bonus too —
-  // otherwise the summary would keep quoting totals for a cart that is gone.
+  // Changing the basket — or the delivery landing after the bonus went on —
+  // re-prices the bonus too. Without the delivery in these dependencies a
+  // bonus pressed before the shipping quote arrived would keep showing a total
+  // with no delivery in it, and the invoice would come to more than the page
+  // said.
   useEffect(() => {
     if (!bonusCode) return;
     void applyBonus(bonusCode);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [items]);
+  }, [items, shipOptionId]);
 
   // Take the bonus back off this order. The points are already spent, so the
   // bonus stays in the customer's account and is offered again next time.

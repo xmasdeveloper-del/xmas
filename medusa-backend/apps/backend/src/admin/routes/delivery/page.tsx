@@ -46,7 +46,10 @@ const mntPrice = (o: Option) =>
 
 const DeliveryPage = () => {
   const { loading: permLoading, can } = usePermissions();
-  const allowed = can("orders.write");
+  // What the delivery costs is a pricing decision, not a counter one: this page
+  // also deletes promotions, and orders.write is held by the till. The same
+  // permission the loyalty settings use keeps it with the owner and marketing.
+  const allowed = can("promotions.write");
 
   const [options, setOptions] = useState<Option[]>([]);
   const [promos, setPromos] = useState<ShipPromo[]>([]);
@@ -90,7 +93,7 @@ const DeliveryPage = () => {
   useEffect(() => { if (allowed) void load(); /* eslint-disable-next-line */ }, [allowed]);
 
   if (!permLoading && !allowed) {
-    return <AccessDenied title="Хүргэлт" perm="orders.write" />;
+    return <AccessDenied title="Хүргэлт" perm="promotions.write" />;
   }
 
   const feeNum = Math.max(0, Math.round(Number(String(fee).replace(/[^0-9]/g, "")) || 0));

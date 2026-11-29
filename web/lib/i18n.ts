@@ -140,7 +140,7 @@ const en: Dict = {
   // cart
   "cart.title": "Your bag", "cart.emptyTitle": "Your bag is empty", "cart.emptyDesc": "Looks quiet in here — let's find you a pair.",
   "cart.summary": "Order summary", "cart.subtotal": "Subtotal", "cart.shipping": "Shipping",
-  "cart.total": "Total", "cart.promo": "Promo code", "cart.checkout": "Checkout", "cart.freeNote": "Free shipping on orders over ₮300,000",
+  "cart.total": "Total", "cart.checkout": "Checkout",
   "cart.shipAtCheckout": "Calculated at checkout",
   // checkout
   "co.title": "Checkout", "co.cart": "Cart", "co.information": "Information", "co.payment": "Payment", "co.confirm": "Confirm",
@@ -452,7 +452,7 @@ const mn: Dict = {
   "news.failed": "Илгээгдсэнгүй — дахин оролдоно уу.",
   "cart.title": "Таны сагс", "cart.emptyTitle": "Сагс хоосон байна", "cart.emptyDesc": "Энд чимээгүй байна — танд тохирох пар олъё.",
   "cart.summary": "Захиалгын дүн", "cart.subtotal": "Дэд дүн", "cart.shipping": "Хүргэлт",
-  "cart.total": "Нийт", "cart.promo": "Урамшууллын код", "cart.checkout": "Төлбөр төлөх", "cart.freeNote": "₮300,000-аас дээш захиалгад үнэгүй хүргэлт",
+  "cart.total": "Нийт", "cart.checkout": "Төлбөр төлөх",
   "cart.shipAtCheckout": "Төлбөрийн хэсэгт тооцно",
   "co.title": "Төлбөр", "co.cart": "Сагс", "co.information": "Мэдээлэл", "co.payment": "Төлбөр", "co.confirm": "Баталгаажуулах",
   "co.contact": "Холбоо барих", "co.email": "Имэйл", "co.emailOffers": "Мэдээ, урамшуулал имэйлээр авах",

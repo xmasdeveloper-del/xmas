@@ -122,7 +122,7 @@ export function lineItemRevenue(item: any): number {
 /**
  * What the shop kept for an order: what was charged, less anything refunded.
  * `order.total` already nets off promotions and includes shipping, so it is the
- * figure that matches the order page, the bank, and the VAT return.
+ * figure that matches the order page and the bank.
  */
 export function orderRevenue(order: any): number {
   const refunded = Math.round(num(order?.refunded_total));

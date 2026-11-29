@@ -2,7 +2,7 @@ import { MedusaRequest, MedusaResponse } from "@medusajs/framework/http";
 import { salesReport } from "../../../../lib/reports";
 
 // GET /admin/reports/sales?from=YYYY-MM-DD&to=YYYY-MM-DD
-// Sales report: totals (incl. VAT breakdown), daily trend, by category, by
+// Sales report: totals, daily trend, by category, by
 // product. Guarded by reports.read.
 export async function GET(req: MedusaRequest, res: MedusaResponse) {
   const from = (req.query.from as string) || undefined;

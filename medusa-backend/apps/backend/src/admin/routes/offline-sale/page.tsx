@@ -39,7 +39,6 @@ const POS_LINKS: { href: string; label: string; icon: string; perm?: Permission 
   { href: "/app/day-report", label: "Өдрийн хаалт", icon: "◐", perm: "orders.read" },
   { href: "/app/orders", label: "Захиалга", icon: "▤", perm: "orders.read" },
   { href: "/app/returns", label: "Буцаалт", icon: "↩", perm: "returns.read" },
-  { href: "/app/delivery", label: "Хүргэлт", icon: "🚚", perm: "orders.write" },
   { href: "/app", label: "Админ", icon: "☰" },
 ];
 
