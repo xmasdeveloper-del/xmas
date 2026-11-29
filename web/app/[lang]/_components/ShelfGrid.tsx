@@ -1,7 +1,9 @@
 "use client";
+import { useEffect, useState } from "react";
 import { LocaleLink as Link } from "@/components/LocaleLink";
 import { Photo } from "@/components/Photo";
-import { useQuickView } from "@/lib/store";
+import { HeartIcon } from "@/components/Icons";
+import { useQuickView, useWish } from "@/lib/store";
 import { money } from "@/lib/api";
 import { useT } from "@/components/LangProvider";
 import { pointsFor, type LoyaltyRules } from "@/lib/medusa";
@@ -41,6 +43,13 @@ export function ShelfGrid({
 }) {
   const t = useT();
   const openQuickView = useQuickView(s => s.open);
+  const toggleWish = useWish(s => s.toggle);
+  const hasWish = useWish(s => s.has);
+  // The wishlist lives in localStorage, so it is only knowable after mount;
+  // reading it during render would hydrate a filled heart onto a server-drawn
+  // empty one.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
   if (!products.length) return null;
 
   return (
@@ -65,26 +74,51 @@ export function ShelfGrid({
         <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-5">
           {products.map(p => {
             const earned = pointsFor(p.price, rules);
+            const soldOut = p.stock === 0;
+            const wished = mounted && hasWish(p.id);
             return (
               <div key={p.id} className="group flex flex-col">
-                <Link
-                  href={`/product/${p.slug}`}
-                  className="relative block aspect-square overflow-hidden rounded-[1.1rem] bg-mist"
-                >
-                  <Photo
-                    src={p.image}
-                    alt={p.name}
-                    sizes="(max-width:640px) 45vw, (max-width:1024px) 30vw, 240px"
-                    imgClassName="object-contain p-3 transition-transform duration-500 group-hover:scale-[1.04]"
-                  />
-                  {swatch && p.accent && (
-                    <span
-                      aria-hidden
-                      className="absolute right-3 top-3 h-3.5 w-3.5 rounded-full ring-1 ring-ink/10"
-                      style={{ background: p.accent }}
+                <div className="relative">
+                  <Link
+                    href={`/product/${p.slug}`}
+                    className="relative block aspect-square overflow-hidden rounded-[1.1rem] bg-mist"
+                  >
+                    <Photo
+                      src={p.image}
+                      alt={p.name}
+                      sizes="(max-width:640px) 45vw, (max-width:1024px) 30vw, 240px"
+                      imgClassName={`object-contain p-3 transition-transform duration-500 group-hover:scale-[1.04] ${soldOut ? "opacity-45 grayscale" : ""}`}
                     />
-                  )}
-                </Link>
+                    {soldOut && (
+                      <span className="absolute left-3 top-3 grid h-6 place-items-center rounded-pill bg-ink px-2.5 text-[10px] font-semibold uppercase tracking-[.14em] text-white">
+                        {t("common.soldOut")}
+                      </span>
+                    )}
+                    {swatch && p.accent && !soldOut && (
+                      <span
+                        aria-hidden
+                        className="absolute left-3 top-3 h-3.5 w-3.5 rounded-full ring-1 ring-ink/10"
+                        style={{ background: p.accent }}
+                      />
+                    )}
+                  </Link>
+
+                  {/* Saved for later. Outside the link, or tapping the heart
+                      would open the product instead of keeping it. */}
+                  <button
+                    type="button"
+                    onClick={() => toggleWish(p.id)}
+                    aria-label={`${t("nav.wishlist")}: ${p.name}`}
+                    aria-pressed={wished}
+                    className={`absolute right-2.5 top-2.5 grid h-9 w-9 place-items-center rounded-full border shadow-soft transition-all duration-200 ease-elegant active:scale-90 ${
+                      wished
+                        ? "scale-105 border-red-200 bg-white text-red-500"
+                        : "border-line bg-white text-ink/70 hover:scale-105 hover:border-accent/40 hover:text-accent"
+                    }`}
+                  >
+                    <HeartIcon width={16} height={16} filled={wished}/>
+                  </button>
+                </div>
 
                 <Link href={`/product/${p.slug}`} className="mt-3 block">
                   <div className="tiny">{p.category}</div>
@@ -99,10 +133,15 @@ export function ShelfGrid({
 
                 <button
                   type="button"
-                  onClick={() => openQuickView(p)}
-                  className="mt-3 w-full rounded-lg border border-ink/15 py-2 text-[12.5px] font-semibold text-ink transition-colors hover:border-ink hover:bg-ink hover:text-white"
+                  disabled={soldOut}
+                  onClick={() => { if (!soldOut) openQuickView(p); }}
+                  className={`mt-3 w-full rounded-lg py-2 text-[12.5px] font-semibold transition-colors ${
+                    soldOut
+                      ? "cursor-not-allowed bg-mist text-ink/35"
+                      : "bg-accent text-white hover:bg-accent-deep"
+                  }`}
                 >
-                  {t("common.addToBag")}
+                  {soldOut ? t("common.soldOut") : t("common.addToBag")}
                 </button>
               </div>
             );
