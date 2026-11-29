@@ -2,7 +2,7 @@ import { MedusaRequest, MedusaResponse } from "@medusajs/framework/http";
 import { salesReport } from "../../../../../lib/reports";
 import { csvCell as cell } from "../../../../../lib/csv";
 
-// GET /admin/reports/sales/export?from=&to=&type=daily|category|product|vat
+// GET /admin/reports/sales/export?from=&to=&type=daily|category|product|summary
 // CSV export of a sales-report section (spec A-26). Guarded by reports.read.
 
 export async function GET(req: MedusaRequest, res: MedusaResponse) {
@@ -19,10 +19,9 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
   } else if (type === "product") {
     header = ["product", "revenue_mnt", "qty"];
     rows = r.byProduct.map((x) => [x.name, x.revenue, x.qty]);
-  } else if (type === "vat") {
-    // Give the accountant the whole bridge, not just the gross: they need to
-    // see what promotions gave away and what was refunded to reconcile the
-    // declared base against the bank.
+  } else if (type === "summary") {
+    // The whole bridge, not just the gross: what promotions gave away and what
+    // was refunded, so the takings can be reconciled against the bank.
     header = ["metric", "metric_mn", "amount_mnt"];
     rows = [
       ["period_from", "Эхлэх огноо", r.from || "—"],
@@ -31,9 +30,7 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
       ["discounts", "Хөнгөлөлт (хасагдсан)", r.totals.discounts],
       ["refunds", "Буцаалт (хасагдсан)", r.totals.refunds],
       ["shipping_incl", "Үүнээс хүргэлт", r.totals.shipping],
-      ["gross_incl_vat", "Нийт орлого (НӨАТ-тай)", r.totals.revenue],
-      ["net", "НӨАТ-гүй дүн", r.totals.net],
-      ["vat_10pct", "НӨАТ (10%)", r.totals.vat],
+      ["revenue", "Нийт орлого", r.totals.revenue],
     ];
   } else {
     header = ["date", "revenue_mnt", "orders"];

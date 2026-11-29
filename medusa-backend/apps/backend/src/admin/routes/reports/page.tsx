@@ -9,7 +9,7 @@ import { PageHeader, StatGrid, StatCard, Panel, Bar, AreaChart } from "../../lib
 type Report = {
   from: string | null; to: string | null;
   totals: {
-    revenue: number; orders: number; aov: number; net: number; vat: number;
+    revenue: number; orders: number; aov: number;
     discounts: number; refunds: number; shipping: number;
   };
   daily: { date: string; revenue: number; orders: number }[];
@@ -104,7 +104,7 @@ const ReportsPage = () => {
     <Container className="divide-y p-0">
       <PageHeader
         title="Борлуулалтын тайлан"
-        description="Хугацаа, ангилал, бараагаар. НӨАТ (10%) задаргаатай."
+        description="Хугацаа, ангилал, бараагаар."
       />
 
       {/* Quick ranges — a day's takings should not need two dates typed in. */}
@@ -149,10 +149,8 @@ const ReportsPage = () => {
       </div>
 
       {/* Totals */}
-      <StatGrid cols={5}>
+      <StatGrid cols={3}>
         <StatCard label="Нийт борлуулалт" value={data ? tug(data.totals.revenue) : "…"} loading={loading} tone="green" />
-        <StatCard label="НӨАТгүй (net)" value={data ? tug(data.totals.net) : "…"} loading={loading} tone="green" />
-        <StatCard label="НӨАТ (10%)" value={data ? tug(data.totals.vat) : "…"} loading={loading} tone="orange" />
         <StatCard label="Захиалга" value={data ? nf(data.totals.orders) : "…"} loading={loading} tone="blue" />
         <StatCard label="Дундаж захиалга" value={data ? tug(data.totals.aov) : "…"} loading={loading} tone="orange" />
       </StatGrid>
@@ -241,15 +239,14 @@ const ReportsPage = () => {
         </Table>
       </Panel>
 
-      {/* VAT report (10% VAT-inclusive breakdown for accounting) */}
+      {/* The takings in one place, for reconciling against the bank. */}
       <Panel
-        title="НӨАТ тайлан"
-        actions={<Button variant="secondary" size="small" onClick={() => exportCsv("vat")}>CSV</Button>}
+        title="Хураангуй"
+        actions={<Button variant="secondary" size="small" onClick={() => exportCsv("summary")}>CSV</Button>}
         bodyClassName="p-4"
       >
-        <Text className="text-ui-fg-subtle" size="xsmall">Үнэ НӨАТ багтсан (Монгол, 10%). Нийт {data ? tug(data.totals.revenue) : "…"} = НӨАТгүй {data ? tug(data.totals.net) : "…"} + НӨАТ {data ? tug(data.totals.vat) : "…"}.</Text>
-        <Text className="text-ui-fg-subtle mt-1" size="xsmall">
-          Нийт орлого нь купоны хөнгөлөлт болон буцаалтыг хассан, бодитоор төлөгдсөн дүн. Цуцалсан болон ноорог захиалга ороогүй. Өдрийн хуваарилалт Улаанбаатарын цагаар (UTC+8).
+        <Text className="text-ui-fg-subtle" size="xsmall">
+          Нийт орлого нь хөнгөлөлт болон буцаалтыг хассан, бодитоор төлөгдсөн дүн. Цуцалсан болон ноорог захиалга ороогүй. Өдрийн хуваарилалт Улаанбаатарын цагаар (UTC+8).
         </Text>
         {data?.totalsExact === false && (
           <Text className="text-ui-fg-subtle mt-1" size="xsmall">

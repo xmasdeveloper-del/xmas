@@ -77,7 +77,6 @@ export type Order = {
   items: { id: string; name: string; price: number; qty: number }[];
   subtotal: number;
   shipping: number;
-  tax: number;
   total: number;
   status: "processing" | "shipped" | "delivered";
   createdAt: string;

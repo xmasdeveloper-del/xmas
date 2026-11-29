@@ -19,10 +19,9 @@ import { ITEM_MONEY_FIELDS, scanOrderPage } from "./order-scan";
 //   • Days are Ulaanbaatar days (UTC+8), not UTC ones, so evening trade — the
 //     shop's peak — is no longer credited to the following day.
 //
-// MNT prices are VAT-inclusive (Mongolia, 10%), so net and VAT are extracted
-// from the gross.
+// The shop does not break tax out of its prices: a price is the price, and the
+// report says what was taken, not what a tax return would make of it.
 
-export const VAT_RATE = 0.1;
 const MAX_SCAN = 20000;
 const PAGE = 500;
 
@@ -33,8 +32,6 @@ export type SalesReport = {
     revenue: number;    // charged minus refunded — the money kept
     orders: number;
     aov: number;
-    net: number;        // revenue excluding VAT
-    vat: number;
     discounts: number;  // what promotions gave away
     refunds: number;    // what went back to customers
     shipping: number;   // delivery charged (part of revenue, not of product rows)
@@ -135,15 +132,12 @@ export async function salesReport(
     if (skip + PAGE >= MAX_SCAN) capped = true;
   }
 
-  const net = Math.round(revenue / (1 + VAT_RATE));
-  const vat = revenue - net;
-
   return {
     from: from ? ubDayKey(from) : null,
     to: to ? ubDayKey(to) : null,
     totals: {
       revenue, orders, aov: orders ? Math.round(revenue / orders) : 0,
-      net, vat, discounts, refunds, shipping,
+      discounts, refunds, shipping,
     },
     daily: [...daily.entries()].map(([date, v]) => ({ date, ...v })).sort((a, b) => a.date.localeCompare(b.date)),
     byCategory: [...byCat.entries()].map(([name, v]) => ({ name, ...v })).sort((a, b) => b.revenue - a.revenue),

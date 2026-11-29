@@ -21,11 +21,10 @@ export default function CartPage() {
   useEffect(() => setMounted(true), []);
 
   const subtotal = items.reduce((a, b) => a + b.price * b.qty, 0);
-  const tax = 0;
   // The shop charges one delivery fee, set in the admin and priced by Medusa at
   // checkout — so this page says "calculated at checkout" rather than naming a
   // figure it would have to keep in sync.
-  const total = subtotal + tax; // merchandise total; delivery is added at checkout
+  const total = subtotal; // merchandise total; delivery is added at checkout
 
   return (
     <>
@@ -96,7 +95,6 @@ export default function CartPage() {
               <div className="mt-4">
                 <Row k={t("cart.subtotal")} v={money(subtotal)}/>
                 <Row k={t("cart.shipping")} v={t("cart.shipAtCheckout")}/>
-                <Row k={t("cart.tax")} v={money(tax)}/>
               </div>
               <div className="flex justify-between border-t border-line mt-4 pt-4 font-display text-[20px]">
                 <span>{t("cart.total")}</span><span className="num-tabular">{money(total)}</span>
