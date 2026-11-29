@@ -38,14 +38,14 @@ export default function CheckoutPage() {
   // shopper can take off an order, so the page spends them itself. The code
   // that carries the money is minted behind the scenes and never shown.
   const [bonusCode, setBonusCode] = useState<string | null>(null);
-  const [bonus, setBonus] = useState<{ discountTotal: number; shippingTotal: number; total: number } | null>(null);
+  const [bonus, setBonus] = useState<{ itemTotal: number; discountTotal: number; shippingTotal: number; total: number } | null>(null);
   const [bonusBusy, setBonusBusy] = useState(false);
   const [bonusErr, setBonusErr] = useState("");
   const [points, setPoints] = useState<LoyaltyAccount | null>(null);
   const [quote, setQuote] = useState<{ itemTotal: number; shippingTotal: number; discountTotal: number; total: number } | null>(null);
   useEffect(() => { setMounted(true); if (user?.email) setEmail(e => e || user.email); }, [user]);
 
-  const subtotal = items.reduce((a, b) => a + b.price * b.qty, 0);
+  const localSubtotal = items.reduce((a, b) => a + b.price * b.qty, 0);
   const lineItemsFor = () => items.filter(i => i.variantId).map(i => ({ variantId: i.variantId!, quantity: i.qty }));
 
   // Fetch the real, priced delivery option once the cart items are known.
@@ -76,47 +76,51 @@ export default function CheckoutPage() {
 
   const selectedShip = shipOptions.find(o => o.id === shipOptionId);
 
-  // What the shopper is shown must be what the invoice says, so the summary is
-  // Medusa's own pricing. The local sum is only a placeholder until the quote
-  // lands.
-  const shipping = bonus ? bonus.shippingTotal : (quote ? quote.shippingTotal : (selectedShip ? selectedShip.amount : 0));
-  const discount = bonus ? bonus.discountTotal : (quote ? quote.discountTotal : 0);
-  const total = bonus ? bonus.total : (quote ? quote.total : subtotal + shipping);
+  // What the shopper is shown must be what the invoice says, so every line of
+  // the summary comes from ONE priced object — Medusa's. Mixing a locally
+  // summed subtotal with Medusa's total is how a summary ends up not adding
+  // up. The local sum is only a placeholder until the quote lands.
+  const priced = bonus ?? quote ?? null;
+  const subtotal = priced ? priced.itemTotal : localSubtotal;
+  const shipping = priced ? priced.shippingTotal : (selectedShip ? selectedShip.amount : 0);
+  const discount = priced ? priced.discountTotal : 0;
+  const total = priced ? priced.total : localSubtotal + shipping;
 
-  // The signed-in customer's points, and any bonus they are already holding.
-  // An unspent bonus goes onto this order by itself: it is theirs, it is worth
-  // money here, and making them find a button for it only loses them it.
+  // The signed-in customer's points. Nothing is taken off the order here:
+  // points only come off when the shopper presses the button, because money
+  // leaving their account without them asking is not a kindness.
   useEffect(() => {
     if (!token) { setPoints(null); setBonusCode(null); setBonus(null); return; }
     let dropped = false;
     api.loyalty.get(token)
-      .then(d => {
-        if (dropped) return;
-        setPoints(d);
-        const held = d.coupons.find(c => c.state === "usable");
-        if (held) void applyBonus(held.code);
-      })
+      .then(d => { if (!dropped) setPoints(d); })
       // Points are a bonus on this page; a failure here must not disturb a
       // checkout in progress.
       .catch(() => { if (!dropped) setPoints(null); });
     return () => { dropped = true; };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token]);
 
-  // Turn the whole balance into money off this order. The bonus is minted and
-  // kept either way, so a failure to put it on the order costs nothing — it is
-  // still there next time.
-  async function spendPoints() {
+  // A bonus they already hold from an earlier redemption — points that have
+  // left the balance and are waiting to be spent.
+  const held = points?.coupons.find(c => c.state === "usable") ?? null;
+
+  // Put the bonus on this order. If they are holding one it is used; otherwise
+  // the balance is turned into one first. Either way it is minted and kept, so
+  // a failure to put it on the order costs nothing — it is still there next
+  // time.
+  async function useBonus() {
     if (!token || !points || bonusBusy) return;
     setBonusBusy(true);
     setBonusErr("");
     try {
-      const r = await api.loyalty.redeem(token, points.balance);
-      await applyBonus(r.code);
-      const fresh = await api.loyalty.get(token).catch(() => null);
-      if (fresh) setPoints(fresh);
-      // The header carries the same balance.
-      window.dispatchEvent(new Event(POINTS_CHANGED));
+      const code = held ? held.code : (await api.loyalty.redeem(token, points.balance)).code;
+      await applyBonus(code);
+      if (!held) {
+        const fresh = await api.loyalty.get(token).catch(() => null);
+        if (fresh) setPoints(fresh);
+        // The header carries the same balance.
+        window.dispatchEvent(new Event(POINTS_CHANGED));
+      }
     } catch (e: any) {
       setBonusErr(e?.message || t("pts.redeemError"));
     } finally {
@@ -132,15 +136,23 @@ export default function CheckoutPage() {
     setBonusBusy(true); setBonusErr("");
     try {
       const res = await medusa.previewPromo({ items: li, shippingOptionId: shipOptionId || undefined, promoCode: c });
-      if (!res.valid) { setBonus(null); setBonusCode(null); return; }
-      setBonus({ discountTotal: res.discountTotal, shippingTotal: res.shippingTotal, total: res.total });
+      if (!res.valid) { setBonus(null); setBonusCode(null); setBonusErr(t("pts.redeemError")); return; }
+      setBonus({ itemTotal: res.itemTotal, discountTotal: res.discountTotal, shippingTotal: res.shippingTotal, total: res.total });
       setBonusCode(res.code);
     } catch { /* leave the order at full price rather than guess */ }
     finally { setBonusBusy(false); }
   }
 
+  // Changing the basket after the bonus is on it re-prices the bonus too —
+  // otherwise the summary would keep quoting totals for a cart that is gone.
+  useEffect(() => {
+    if (!bonusCode) return;
+    void applyBonus(bonusCode);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [items]);
+
   // Take the bonus back off this order. The points are already spent, so the
-  // bonus stays in the customer's account and is picked up again next time.
+  // bonus stays in the customer's account and is offered again next time.
   function clearBonus() { setBonus(null); setBonusCode(null); setBonusErr(""); }
 
   // Inline validation — custom messages (consistent with the design) instead of
@@ -209,7 +221,11 @@ export default function CheckoutPage() {
     }
   }
 
-  const canSpend = !!points && points.enabled && !bonusCode && points.balance >= points.minRedeem;
+  // Worth offering only when there is something to offer: a bonus in hand, or
+  // enough points to make one.
+  const bonusWorth = held?.value ?? (points ? points.balance * points.pointValue : 0);
+  const canUse = !!points && points.enabled && !bonusCode
+    && (!!held || points.balance >= points.minRedeem);
 
   return (
     <>
@@ -288,7 +304,7 @@ export default function CheckoutPage() {
             </div>
 
             {/* Bonus points — the one thing that comes off an order here. */}
-            {mounted && (canSpend || bonusCode) && (
+            {mounted && (canUse || bonusCode) && (
               <div className="mb-3.5">
                 {bonusCode ? (
                   <div className="flex items-center justify-between gap-2 rounded-xl border border-green-200 bg-green-50 p-2.5">
@@ -305,12 +321,12 @@ export default function CheckoutPage() {
                           {t("co.pointsHave").replace("{n}", Math.round(points!.balance).toLocaleString("en-US"))}
                         </div>
                         <div className="tiny num-tabular">
-                          {t("co.pointsWorth").replace("{amount}", money(points!.balance * points!.pointValue))}
+                          {t("co.pointsWorth").replace("{amount}", money(bonusWorth))}
                         </div>
                       </div>
                       <button
                         type="button"
-                        onClick={spendPoints}
+                        onClick={useBonus}
                         disabled={bonusBusy}
                         className="btn btn-primary px-4 whitespace-nowrap disabled:opacity-50"
                       >
