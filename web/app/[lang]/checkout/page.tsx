@@ -61,34 +61,42 @@ export default function CheckoutPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mounted, items]);
 
-  // Re-price whenever the cart or the delivery changes. Skipped while points
-  // are on the order — previewPromo already returns priced totals for that
-  // case — but an emptied basket still clears the quote, or the summary would
-  // go on quoting a cart that is gone.
+  // The order priced WITHOUT the bonus. This is the baseline, and it is fetched
+  // whether or not points are on the order, because the bonus line is the
+  // difference between this total and the one with the bonus on it — not
+  // anything Medusa reports as a discount. An emptied basket clears it, or the
+  // summary would go on quoting a cart that is gone.
   useEffect(() => {
     if (!mounted) return;
     const li = lineItemsFor();
     if (!li.length) { setQuote(null); return; }
-    if (bonusCode) return;
     let cancelled = false;
     medusa.quoteCart({ items: li, shippingOptionId: shipOptionId || undefined })
       .then(q => { if (!cancelled) setQuote(q); })
       .catch(() => {});
     return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mounted, items, shipOptionId, bonusCode]);
+  }, [mounted, items, shipOptionId]);
 
   const selectedShip = shipOptions.find(o => o.id === shipOptionId);
 
-  // What the shopper is shown must be what the invoice says, so every line of
-  // the summary comes from ONE priced object — Medusa's. Mixing a locally
-  // summed subtotal with Medusa's total is how a summary ends up not adding
-  // up. The local sum is only a placeholder until the quote lands.
-  const priced = bonus ?? quote ?? null;
-  const subtotal = priced ? priced.itemTotal : localSubtotal;
-  const shipping = priced ? priced.shippingTotal : (selectedShip ? selectedShip.amount : 0);
-  const discount = priced ? priced.discountTotal : 0;
-  const total = priced ? priced.total : localSubtotal + shipping;
+  // The summary, built so the four lines actually add up.
+  //
+  // It does NOT show Medusa's discount_total. That figure counts every
+  // promotion the shop happens to be running — a free-delivery rule, say —
+  // and those are already inside the item and delivery figures beside it, so
+  // printing it as well subtracts the same money twice and leaves a total that
+  // does not follow from the lines above it. Worse, labelled "Бонус оноо" it
+  // told a shopper who had pressed nothing that their points had been spent.
+  //
+  // The bonus line is measured instead: what the order costs with the bonus
+  // on it, against what it costs without. Nothing to show until the shopper
+  // asks for it, and what is shown is exactly what the button saved them.
+  const base = quote;
+  const subtotal = base ? base.itemTotal : localSubtotal;
+  const shipping = base ? base.shippingTotal : (selectedShip ? selectedShip.amount : 0);
+  const total = bonus ? bonus.total : (base ? base.total : localSubtotal + shipping);
+  const discount = bonus && base ? Math.max(0, base.total - bonus.total) : 0;
 
   // The signed-in customer's points. Nothing is taken off the order here:
   // points only come off when the shopper presses the button, because money
@@ -236,11 +244,16 @@ export default function CheckoutPage() {
     }
   }
 
-  // Worth offering only when there is something to offer: a bonus in hand, or
-  // enough points to make one.
+  // The points panel is shown to every signed-in shopper while the scheme is
+  // running — not only to those who can spend today. Hiding it from someone on
+  // nought points tells them nothing; showing it with the button asleep and
+  // the shortfall spelled out tells them what the scheme is and how close they
+  // are to it. Spending is the stricter question: a bonus already in hand, or
+  // a balance that has reached the minimum.
   const bonusWorth = held?.value ?? (points ? points.balance * points.pointValue : 0);
-  const canUse = !!points && points.enabled && !bonusCode
-    && (!!held || points.balance >= points.minRedeem);
+  const showBonus = !!points && points.enabled;
+  const canUse = showBonus && !bonusCode && (!!held || points!.balance >= points!.minRedeem);
+  const shortBy = points ? Math.max(0, points.minRedeem - points.balance) : 0;
 
   return (
     <>
@@ -319,7 +332,7 @@ export default function CheckoutPage() {
             </div>
 
             {/* Bonus points — the one thing that comes off an order here. */}
-            {mounted && (canUse || bonusCode) && (
+            {mounted && (showBonus || bonusCode) && (
               <div className="mb-3.5">
                 {bonusCode ? (
                   <div className="flex items-center justify-between gap-2 rounded-xl border border-green-200 bg-green-50 p-2.5">
@@ -336,14 +349,18 @@ export default function CheckoutPage() {
                           {t("co.pointsHave").replace("{n}", Math.round(points!.balance).toLocaleString("en-US"))}
                         </div>
                         <div className="tiny num-tabular">
-                          {t("co.pointsWorth").replace("{amount}", money(bonusWorth))}
+                          {canUse
+                            ? t("co.pointsWorth").replace("{amount}", money(bonusWorth))
+                            : t("pts.toGo")
+                                .replace("{n}", Math.round(shortBy).toLocaleString("en-US"))
+                                .replace("{min}", Math.round(points!.minRedeem).toLocaleString("en-US"))}
                         </div>
                       </div>
                       <button
                         type="button"
                         onClick={useBonus}
-                        disabled={bonusBusy}
-                        className="btn btn-primary px-4 whitespace-nowrap disabled:opacity-50"
+                        disabled={bonusBusy || !canUse}
+                        className="btn btn-primary px-4 whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-40"
                       >
                         {bonusBusy ? "…" : t("co.pointsUse")}
                       </button>

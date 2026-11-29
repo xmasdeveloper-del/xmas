@@ -9,7 +9,8 @@ import type { LoyaltyAccount, LoyaltyRules } from "@/lib/medusa";
 
 /**
  * The X BONUS band: the shop's own points scheme, stated once on the home
- * page.
+ * page. White, like the band and the shelves above it, so the foot of the page
+ * reads as one surface; the dark pill is what the eye lands on.
  *
  * Signed in it shows the balance, which is the only number the holder cares
  * about. Signed out it shows the rule — what a purchase earns — because to
@@ -44,18 +45,18 @@ export function BonusBand({ rules }: { rules: LoyaltyRules | null }) {
   return (
     <section className="pb-12 sm:pb-16">
       <div className="mx-auto max-w-[1280px] px-5 sm:px-8">
-        <div className="flex flex-col gap-5 rounded-[1.4rem] bg-ink px-6 py-7 text-white sm:flex-row sm:items-center sm:justify-between sm:px-9 sm:py-8">
+        <div className="flex flex-col gap-5 rounded-[1.4rem] border border-line bg-white px-6 py-7 text-ink shadow-soft sm:flex-row sm:items-center sm:justify-between sm:px-9 sm:py-8">
           <div>
             <div className="font-strike text-[22px] italic tracking-tight sm:text-[26px]">X BONUS</div>
             {signedIn ? (
               <>
-                <div className="mt-2 text-[12px] text-white/60">{t("bonus.myBalance")}</div>
+                <div className="mt-2 text-[12px] text-subtle">{t("bonus.myBalance")}</div>
                 <div className="num-tabular text-[30px] font-bold leading-tight sm:text-[36px]">
-                  {nf(data!.balance)} <span className="text-[16px] font-semibold text-white/70">{t("pts.unit")}</span>
+                  {nf(data!.balance)} <span className="text-[16px] font-semibold text-subtle">{t("pts.unit")}</span>
                 </div>
               </>
             ) : (
-              <p className="mt-2 max-w-[460px] text-[13.5px] leading-relaxed text-white/70">
+              <p className="mt-2 max-w-[460px] text-[13.5px] leading-relaxed text-muted">
                 {rules
                   ? t("bonus.pitch")
                       .replace("{pct}", String(rules.earnPercent))
@@ -67,7 +68,7 @@ export function BonusBand({ rules }: { rules: LoyaltyRules | null }) {
 
           <Link
             href={signedIn ? "/account?tab=points" : "/auth"}
-            className="inline-flex shrink-0 items-center justify-center rounded-pill bg-white px-5 py-2.5 text-[12.5px] font-semibold text-ink transition-colors hover:bg-accent hover:text-white"
+            className="inline-flex shrink-0 items-center justify-center rounded-pill bg-ink px-5 py-2.5 text-[12.5px] font-semibold text-white transition-colors hover:bg-accent"
           >
             {signedIn ? t("bonus.history") : t("bonus.join")} →
           </Link>

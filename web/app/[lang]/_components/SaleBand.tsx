@@ -4,8 +4,12 @@ import { money } from "@/lib/api";
 import type { Product } from "@/lib/types";
 
 /**
- * One dark band for whatever is reduced: the brand, the model, the new price
+ * One band for whatever is reduced: the brand, the model, the new price
  * beside the old one, how much is off, and the way to the rest of the sale.
+ *
+ * White, like the shelves above it. The page is near-white, so the card is
+ * held by a hairline and a soft shadow rather than by a block of ink; the
+ * price, the cut and the button carry the accent instead.
  *
  * It replaces the pair of alternating editorial bands that used to sit here.
  * Those said things about the shop; this one has a price on it.
@@ -33,10 +37,10 @@ export function SaleBand({
   return (
     <section className="pb-12 sm:pb-16">
       <div className="mx-auto max-w-[1280px] px-5 sm:px-8">
-        <div className="relative overflow-hidden rounded-[1.4rem] bg-ink text-white">
+        <div className="relative overflow-hidden rounded-[1.4rem] border border-line bg-white text-ink shadow-soft">
           <div className="grid grid-cols-1 items-center gap-6 px-6 py-8 sm:px-9 sm:py-10 lg:grid-cols-[1fr_1.1fr]">
             <div className="relative z-10">
-              <div className="text-[11px] font-semibold uppercase tracking-[.2em] text-white/60">
+              <div className="text-[11px] font-semibold uppercase tracking-[.2em] text-subtle">
                 {product.category}
               </div>
               <h2 className="mt-1 font-display text-[34px] font-bold leading-none tracking-tight sm:text-[46px]">
@@ -46,7 +50,7 @@ export function SaleBand({
                 <span className="num-tabular text-[20px] font-bold">{money(product.price)}</span>
                 {off > 0 && (
                   <>
-                    <span className="num-tabular text-[14px] text-white/45 line-through">{money(oldPrice!)}</span>
+                    <span className="num-tabular text-[14px] text-subtle/80 line-through">{money(oldPrice!)}</span>
                     <span className="rounded-pill bg-accent px-2.5 py-1 text-[11.5px] font-bold">−{off}%</span>
                   </>
                 )}
@@ -61,7 +65,7 @@ export function SaleBand({
                 src={image || product.image}
                 alt={product.name}
                 sizes="(max-width:1024px) 90vw, 560px"
-                imgClassName={image ? "object-cover rounded-[1rem]" : "object-contain drop-shadow-[0_26px_30px_rgba(0,0,0,.45)]"}
+                imgClassName={image ? "object-cover rounded-[1rem]" : "object-contain drop-shadow-[0_22px_26px_rgba(0,0,0,.16)]"}
               />
             </div>
           </div>

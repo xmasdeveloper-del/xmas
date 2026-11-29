@@ -23,7 +23,8 @@ import { PageHeader, Panel } from "../../lib/ui";
 
 type Price = { id: string; currency_code: string; amount: number };
 type Option = { id: string; name: string; price_type: string; prices: Price[] };
-type ShipPromo = { id: string; code: string; automatic: boolean; status: string };
+/** A discount that applies without anyone typing a code. */
+type SilentPromo = { id: string; code: string; automatic: boolean; status: string; shipping: boolean };
 
 const CURRENCY = "mnt";
 const nf = (n: number) => new Intl.NumberFormat("mn-MN").format(Math.round(n || 0));
@@ -52,7 +53,7 @@ const DeliveryPage = () => {
   const allowed = can("promotions.write");
 
   const [options, setOptions] = useState<Option[]>([]);
-  const [promos, setPromos] = useState<ShipPromo[]>([]);
+  const [promos, setPromos] = useState<SilentPromo[]>([]);
   const [fee, setFee] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -73,14 +74,25 @@ const DeliveryPage = () => {
       const current = list.map(mntPrice).find(Boolean);
       setFee(current ? String(Math.round(current.amount)) : "0");
 
-      // Any promotion that discounts the delivery itself would quietly undo the
-      // fee, so the page surfaces them instead of letting them sit unseen.
+      // Anything that comes off an order without the shopper typing a code: a
+      // rule that discounts the delivery and undoes the fee above, and any
+      // automatic promotion at all, which cuts prices shop-wide and shows up
+      // at the checkout as money off that nobody asked for. Both are listed
+      // here because this is the only page that lists them — the bonus coupons
+      // the loyalty module mints carry a code and are not automatic, so they
+      // stay out of it.
       try {
         const pr = await adminFetch("/promotions?limit=100&fields=id,code,status,is_automatic,*application_method");
         setPromos(
           (pr.promotions || [])
-            .filter((p: any) => p?.application_method?.target_type === "shipping_methods")
-            .map((p: any) => ({ id: p.id, code: p.code, automatic: !!p.is_automatic, status: p.status })),
+            .filter((p: any) => p?.is_automatic || p?.application_method?.target_type === "shipping_methods")
+            .map((p: any) => ({
+              id: p.id,
+              code: p.code,
+              automatic: !!p.is_automatic,
+              status: p.status,
+              shipping: p?.application_method?.target_type === "shipping_methods",
+            })),
         );
       } catch { setPromos([]); }
     } catch (e: any) {
@@ -166,10 +178,11 @@ const DeliveryPage = () => {
       </Panel>
 
       {promos.length > 0 && (
-        <Panel title="Хүргэлтийн хямдрал" bodyClassName="p-4">
+        <Panel title="Автомат хямдрал" bodyClassName="p-4">
           <Text size="small" className="text-ui-fg-subtle">
-            Эдгээр урамшуулал хүргэлтийн төлбөрийг хасдаг тул дээрх дүн зарим захиалгад тооцогдохгүй.
-            Хүргэлт үргэлж тооцогдох бол устгана уу.
+            Эдгээр нь хэрэглэгч юу ч дарахгүйгээр захиалгаас хасагдана. Хүргэлтийг хасдаг нь дээрх
+            дүнг хүчингүй болгох бол үнийг хасдаг нь бүх бараанаас чимээгүй хямдруулна.
+            Бүрэн үнээр зарах бол устгана уу.
           </Text>
           <div className="mt-3 flex flex-col gap-2">
             {promos.map(p => (
@@ -177,6 +190,7 @@ const DeliveryPage = () => {
                 <div className="flex items-center gap-2">
                   <span className="font-mono text-ui-fg-base">{p.code}</span>
                   {p.automatic && <Badge size="2xsmall">Автомат</Badge>}
+                  {p.shipping && <Badge size="2xsmall" color="orange">Хүргэлт</Badge>}
                   <Badge size="2xsmall" color={p.status === "active" ? "green" : "grey"}>{p.status}</Badge>
                 </div>
                 <Button size="small" variant="danger" onClick={() => void dropPromo(p.id, p.code)}>Устгах</Button>
