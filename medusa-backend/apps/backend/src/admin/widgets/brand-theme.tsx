@@ -38,6 +38,23 @@ nav a[aria-current="page"] {
 nav a[aria-current="page"] svg {
   color: var(--fg-interactive) !important;
 }
+/* Promotions and Campaigns out of the sidebar. The shop has no discount codes:
+   the only promotions here are the bonus-point coupons the loyalty module mints
+   for itself and the delivery rules the Хүргэлт page owns, so the menu does not
+   offer a page for hand-editing them. The group is one NavItem div holding the
+   link and its nested Campaigns list, so hiding that div takes both; the bare
+   anchor rules are the fallback where :has() is unavailable, and the whole
+   thing no-ops if Medusa changes the markup. promotions-closed.tsx turns the
+   pages themselves away. */
+nav div.px-3:has(> div > a[href="/app/promotions"]),
+nav div.px-3:has(> div > div > a[href="/app/promotions"]) {
+  display: none !important;
+}
+nav li:has(> div > a[href="/app/campaigns"]),
+nav a[href="/app/promotions"],
+nav a[href="/app/campaigns"] {
+  display: none !important;
+}
 /* Sidebar store badge → X-MAS sun mark. Targets the store-header button's first
    (24px avatar) cell via its distinctive arbitrary grid template. Best-effort:
    if Medusa changes this structure the rule simply no-ops. A white sun sits over
