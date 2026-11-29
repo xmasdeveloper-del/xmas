@@ -13,6 +13,7 @@ import { POINTS_CHANGED } from "@/lib/points-events";
 import type { LoyaltyAccount } from "@/lib/medusa";
 import { medusa } from "@/lib/medusa";
 import { botxon } from "@/lib/botxon";
+import { BonusPanel } from "./_BonusPanel";
 
 const EASE: [number, number, number, number] = [0.22, 0.61, 0.36, 1];
 
@@ -331,43 +332,20 @@ export default function CheckoutPage() {
               ))}
             </div>
 
-            {/* Bonus points — the one thing that comes off an order here. */}
+            {/* The points scheme, stated on the order it applies to. */}
             {mounted && (showBonus || bonusCode) && (
-              <div className="mb-3.5">
-                {bonusCode ? (
-                  <div className="flex items-center justify-between gap-2 rounded-xl border border-green-200 bg-green-50 p-2.5">
-                    <span className="flex items-center gap-1.5 text-[13px] font-semibold text-green-700">
-                      <CheckIcon width={13} height={13}/> {t("co.bonusOn")}
-                    </span>
-                    <button type="button" onClick={clearBonus} className="text-[12px] text-muted underline hover:text-ink">{t("co.bonusOff")}</button>
-                  </div>
-                ) : (
-                  <div className="rounded-xl border border-line bg-surface-2 p-3">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div>
-                        <div className="text-[13px] font-semibold num-tabular">
-                          {t("co.pointsHave").replace("{n}", Math.round(points!.balance).toLocaleString("en-US"))}
-                        </div>
-                        <div className="tiny num-tabular">
-                          {canUse
-                            ? t("co.pointsWorth").replace("{amount}", money(bonusWorth))
-                            : t("pts.toGo")
-                                .replace("{n}", Math.round(shortBy).toLocaleString("en-US"))
-                                .replace("{min}", Math.round(points!.minRedeem).toLocaleString("en-US"))}
-                        </div>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={useBonus}
-                        disabled={bonusBusy || !canUse}
-                        className="btn btn-primary px-4 whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-40"
-                      >
-                        {bonusBusy ? "…" : t("co.pointsUse")}
-                      </button>
-                    </div>
-                    {bonusErr && <div className="mt-1.5 text-[12px] text-red-600">{bonusErr}</div>}
-                  </div>
-                )}
+              <div className="mb-4">
+                <BonusPanel
+                  balance={points?.balance ?? 0}
+                  minRedeem={points?.minRedeem ?? 0}
+                  worth={bonusWorth}
+                  canUse={canUse}
+                  busy={bonusBusy}
+                  error={bonusErr}
+                  appliedCode={bonusCode}
+                  onUse={useBonus}
+                  onClear={clearBonus}
+                />
               </div>
             )}
 

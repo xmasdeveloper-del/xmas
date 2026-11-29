@@ -158,6 +158,7 @@ const en: Dict = {
   "co.order": "Order",
   "co.pointsHave": "You have {n} bonus points", "co.pointsWorth": "Worth {amount} off this order", "co.pointsUse": "Use points",
   "co.bonusRow": "Bonus points", "co.bonusOn": "Bonus points applied", "co.bonusOff": "Remove",
+  "co.pointsTitle": "Bonus points", "co.pointsNeed": "{n} more points before you can spend them",
   // processing / success
   "proc.title": "Confirming payment", "proc.desc": "Approve the request in QPay or your bank app. This page updates automatically.",
   "proc.waiting": "Waiting for payment confirmation…",
@@ -469,6 +470,7 @@ const mn: Dict = {
   "co.order": "Захиалга",
   "co.pointsHave": "Танд {n} бонус оноо байна", "co.pointsWorth": "Ашиглавал {amount} хасагдана", "co.pointsUse": "Оноо ашиглах",
   "co.bonusRow": "Бонус оноо", "co.bonusOn": "Бонус оноо ашиглав", "co.bonusOff": "Болих",
+  "co.pointsTitle": "Бонус оноо", "co.pointsNeed": "Ашиглах хүртэл {n} оноо дутуу",
   "proc.title": "Төлбөр баталгаажуулж байна", "proc.desc": "QPay эсвэл банкны аппаасаа хүсэлтийг зөвшөөрнө үү. Энэ хуудас автоматаар шинэчлэгдэнэ.",
   "proc.waiting": "Төлбөрийн баталгаажуулалтыг хүлээж байна…",
   "ok.title": "Захиалга баталгаажлаа", "ok.desc": "Баталгаажуулах имэйл илгээгдлээ. Таны пүүз савлагдаж байна — 24 цагийн дотор хяналтын мэдээлэл ирнэ.",
