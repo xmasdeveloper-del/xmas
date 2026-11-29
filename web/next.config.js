@@ -113,7 +113,20 @@ const nextConfig = {
       ] },
     ];
 
-    return [...assetRules, { source: "/:path*", headers: securityHeaders }];
+    // The pages that handle somebody's money must always be the build that is
+    // live, never a copy of an older one. Next prerenders them and labels the
+    // result `s-maxage=31536000`, which invites every proxy between here and
+    // the shopper to keep it for a year — and a shopper holding one of those
+    // was still running a build whose checkout totals had a bug in them, long
+    // after the fix was deployed. Nothing about these pages is worth caching:
+    // they are a shell that fetches its own prices.
+    const alwaysFresh = [{ key: "Cache-Control", value: "no-store, must-revalidate" }];
+    const liveRules = ["checkout", "cart", "account", "auth"].flatMap(seg => [
+      { source: `/:lang(mn|en)/${seg}`, headers: alwaysFresh },
+      { source: `/:lang(mn|en)/${seg}/:path*`, headers: alwaysFresh },
+    ]);
+
+    return [...assetRules, ...liveRules, { source: "/:path*", headers: securityHeaders }];
   },
 };
 
