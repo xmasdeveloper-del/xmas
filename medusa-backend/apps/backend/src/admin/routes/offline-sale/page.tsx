@@ -39,7 +39,7 @@ const POS_LINKS: { href: string; label: string; icon: string; perm?: Permission 
   { href: "/app/day-report", label: "Өдрийн хаалт", icon: "◐", perm: "orders.read" },
   { href: "/app/orders", label: "Захиалга", icon: "▤", perm: "orders.read" },
   { href: "/app/returns", label: "Буцаалт", icon: "↩", perm: "returns.read" },
-  { href: "/app/discounts", label: "Хямдрал", icon: "%", perm: "promotions.write" },
+  { href: "/app/delivery", label: "Хүргэлт", icon: "🚚", perm: "orders.write" },
   { href: "/app", label: "Админ", icon: "☰" },
 ];
 
@@ -138,11 +138,11 @@ const OfflineSalePage = () => {
   const [cash, setCash] = useState("");
   const [discMode, setDiscMode] = useState<"pct" | "amt">("pct");
   const [discVal, setDiscVal] = useState("");
-  const [codeInput, setCodeInput] = useState("");
-  const [applied, setApplied] = useState<{ code: string; type: string; value: number } | null>(null);
-  const [checking, setChecking] = useState(false);
+  // Bonus points the cashier is putting on this ticket. There is no discount
+  // code box: points are the only thing that comes off a ticket now, and they
+  // belong to the looked-up customer rather than to a code anyone could type.
+  const [usePoints, setUsePoints] = useState(0);
   // Progressive disclosure: the ticket stays calm until the cashier needs these.
-  const [openCode, setOpenCode] = useState(false);
   const [openDisc, setOpenDisc] = useState(false);
   const [openCust, setOpenCust] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -362,12 +362,16 @@ const OfflineSalePage = () => {
   const count = lines.reduce((a, l) => a + l.quantity, 0);
   const discNum = Math.max(0, Math.round(Number(discVal) || 0));
   const manualDisc = discMode === "pct" ? Math.round(subtotal * Math.min(100, discNum) / 100) : discNum;
-  const codeDisc = applied
-    ? applied.type === "percentage"
-      ? Math.round((subtotal * Math.min(100, applied.value)) / 100)
-      : Math.round(applied.value)
+  // What the points are worth, capped by what is left of the ticket after any
+  // manual discount — the server applies the same cap, so the two agree.
+  const pointValue = Math.max(1, cust?.points.pointValue ?? 1);
+  const pointsRoom = Math.max(0, subtotal - manualDisc);
+  const pointsMax = cust && cust.points.enabled
+    ? Math.min(cust.points.balance, Math.floor(pointsRoom / pointValue))
     : 0;
-  const discount = Math.min(subtotal, manualDisc + codeDisc);
+  const pointsSpend = Math.min(usePoints, pointsMax);
+  const pointsDisc = pointsSpend * pointValue;
+  const discount = Math.min(subtotal, manualDisc + pointsDisc);
   const total = subtotal - discount;
   const cashNum = Math.max(0, Math.round(Number(cash) || 0));
   const change = paymentMethod === "cash" && cash !== "" ? cashNum - total : null;
@@ -444,24 +448,7 @@ const OfflineSalePage = () => {
     }
   };
 
-  const detachCustomer = () => { setCust(null); setCustQ(""); setCustMissing(false); };
-
-  const applyCode = async () => {
-    const c = codeInput.trim().toUpperCase();
-    if (!c) return;
-    if (!subtotal) { toast.error("Эхлээд бараа сонгоно уу."); return; }
-    setChecking(true);
-    try {
-      const r = await adminFetch("/marketing/validate-code", { method: "POST", body: JSON.stringify({ code: c, subtotal }) });
-      setApplied({ code: r.code, type: r.type, value: Number(r.value) });
-      setCodeInput("");
-      toast.success(`${r.code} код хэрэглэгдлээ`);
-    } catch (e: any) {
-      toast.error(e?.message || "Код буруу байна");
-    } finally {
-      setChecking(false);
-    }
-  };
+  const detachCustomer = () => { setCust(null); setCustQ(""); setCustMissing(false); setUsePoints(0); };
 
   async function submit(qpayInvoiceId?: string) {
     if (!lines.length) { toast.error("Дор хаяж нэг бараа сонгоно уу."); return; }
@@ -476,8 +463,8 @@ const OfflineSalePage = () => {
           customerName: customerName.trim() || undefined,
           phone: phone.trim() || undefined,
           paymentMethod,
-          discount: discount || undefined,
-          discountCode: applied?.code || undefined,
+          discount: manualDisc || undefined,
+          pointsToUse: pointsSpend || undefined,
           qpayInvoiceId,
           register,
         }),
@@ -491,10 +478,11 @@ const OfflineSalePage = () => {
       setLast(receipt);
       toast.success(`Борлуулалт бүртгэгдлээ (${no}) · ${tug(r.total ?? total)}`);
 
+      if (r.points?.spent > 0) toast.success(`−${nfInt(r.points.spent)} оноо ашиглалаа`);
       if (r.points?.earned > 0) toast.success(`+${nfInt(r.points.earned)} оноо цугларлаа`);
 
       setLines([]); setCustomerName(""); setPhone(""); setPaymentMethod("cash"); setCash(""); setDiscVal("");
-      setApplied(null); setCodeInput(""); detachCustomer();
+      detachCustomer();
       loadSummary();
       loadProducts();
 
@@ -798,7 +786,6 @@ const OfflineSalePage = () => {
             {/* Optional fields stay out of the way until asked for */}
             <div className="mb-3 flex flex-wrap items-center gap-1.5">
               {([
-                ...(!applied ? [["Код", openCode, () => setOpenCode(v => !v)] as const] : []),
                 ["Хямдрал", openDisc, () => setOpenDisc(v => !v)] as const,
                 ["Харилцагч", openCust, () => setOpenCust(v => !v)] as const,
               ]).map(([label, on, toggle]) => (
@@ -811,33 +798,6 @@ const OfflineSalePage = () => {
                 </button>
               ))}
             </div>
-
-            {applied && (
-              <div className="mb-3 flex items-center justify-between rounded-lg px-3 py-2" style={{ background: BRAND.soft }}>
-                <span className="text-[12.5px] font-medium" style={{ color: BRAND.deep }}>
-                  {applied.code} · {applied.type === "percentage" ? `${applied.value}%` : tug(applied.value)}
-                </span>
-                <button type="button" onClick={() => setApplied(null)} className="text-[12px]" style={{ color: BRAND.deep, opacity: .7 }}>Хасах</button>
-              </div>
-            )}
-
-            {openCode && !applied && (
-              <div className="mb-2 rounded-xl p-2.5" style={{ background: "#FAF8F7" }}>
-              <div className="mb-1.5 text-[11px] font-medium uppercase tracking-wide text-ui-fg-muted">Хямдралын код</div>
-              <div className="flex items-center gap-2">
-                <input value={codeInput} placeholder="Хямдралын код"
-                  onChange={e => setCodeInput(e.target.value.toUpperCase())}
-                  onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); applyCode(); } }}
-                  className="h-10 flex-1 rounded-lg px-3 text-[13px] outline-none transition focus:bg-white"
-                  style={{ background: "#F6F3F2" }} />
-                <button type="button" onClick={applyCode} disabled={!codeInput.trim() || checking}
-                  className="h-10 rounded-lg px-3.5 text-[12.5px] font-medium transition disabled:opacity-40"
-                  style={{ background: BRAND.soft, color: BRAND.deep }}>
-                  {checking ? "…" : "Хэрэглэх"}
-                </button>
-              </div>
-              </div>
-            )}
 
             {openDisc && (
               <div className="mb-2 rounded-xl p-2.5" style={{ background: "#FAF8F7" }}>
@@ -924,25 +884,22 @@ const OfflineSalePage = () => {
                   <div className="mt-1.5 text-[13px] font-semibold tabular-nums" style={{ color: BRAND.deep }}>
                     {nfInt(cust.points.balance)} оноо
                   </div>
-                  {cust.coupons.length > 0 && (
-                    <>
-                      <div className="mt-2 text-[11px] font-medium uppercase tracking-wide text-ui-fg-muted">
-                        Хэрэглээгүй купон
+                  {cust.points.enabled && pointsMax > 0 && (
+                    pointsSpend > 0 ? (
+                      <div className="mt-2 flex items-center justify-between gap-2 rounded-lg px-2.5 py-2" style={{ background: BRAND.soft }}>
+                        <span className="text-[12.5px] font-medium tabular-nums" style={{ color: BRAND.deep }}>
+                          {nfInt(pointsSpend)} оноо · −{tug(pointsDisc)}
+                        </span>
+                        <button type="button" onClick={() => setUsePoints(0)}
+                          className="text-[12px]" style={{ color: BRAND.deep, opacity: .7 }}>Болих</button>
                       </div>
-                      <div className="mt-1 flex flex-wrap gap-1.5">
-                        {cust.coupons.map(c => (
-                          <button
-                            key={c.code}
-                            onClick={() => { setCodeInput(c.code); setOpenCode(true); }}
-                            className="rounded-md px-2 py-1 font-mono text-[11.5px] transition hover:bg-ui-bg-base-hover"
-                            style={{ background: "#F6F3F2" }}
-                            title="Кодын хэсэгт тавих"
-                          >
-                            {c.code}
-                          </button>
-                        ))}
-                      </div>
-                    </>
+                    ) : (
+                      <button type="button" onClick={() => setUsePoints(pointsMax)}
+                        className="mt-2 h-9 w-full rounded-lg text-[12.5px] font-medium transition"
+                        style={{ background: BRAND.soft, color: BRAND.deep }}>
+                        Оноо ашиглах · {nfInt(pointsMax)} оноо ({tug(pointsMax * pointValue)})
+                      </button>
+                    )
                   )}
                 </div>
               )}
@@ -955,10 +912,18 @@ const OfflineSalePage = () => {
                 <div className="flex items-center justify-between text-ui-fg-muted">
                   <span>Дүн</span><span className="tabular-nums">{tug(subtotal)}</span>
                 </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-ui-fg-muted">Хямдрал</span>
-                  <span className="tabular-nums" style={{ color: BRAND.deep }}>−{tug(discount)}</span>
-                </div>
+                {manualDisc > 0 && (
+                  <div className="flex items-center justify-between">
+                    <span className="text-ui-fg-muted">Хямдрал</span>
+                    <span className="tabular-nums" style={{ color: BRAND.deep }}>−{tug(Math.min(subtotal, manualDisc))}</span>
+                  </div>
+                )}
+                {pointsDisc > 0 && (
+                  <div className="flex items-center justify-between">
+                    <span className="text-ui-fg-muted">Бонус оноо</span>
+                    <span className="tabular-nums" style={{ color: BRAND.deep }}>−{tug(pointsDisc)}</span>
+                  </div>
+                )}
               </div>
             )}
             <div className="flex items-baseline justify-between py-2">

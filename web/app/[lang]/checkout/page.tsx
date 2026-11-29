@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { useRouter } from "next/navigation";
 import { Nav } from "@/components/Nav";
-import { CheckIcon, LockIcon } from "@/components/Icons";
+import { CheckIcon } from "@/components/Icons";
 import { Photo } from "@/components/Photo";
 import { useCart, useToast, useAuth } from "@/lib/store";
 import { useT, useLang } from "@/components/LangProvider";
@@ -21,36 +21,34 @@ export default function CheckoutPage() {
   const t = useT();
   const lang = useLang();
   const items = useCart(s => s.items);
-  const clear = useCart(s => s.clear);
   const showToast = useToast(s => s.show);
   const user = useAuth(s => s.user);
   const token = useAuth(s => s.token);
   const [email, setEmail] = useState("");
-  // Shipping options come from Medusa (single source of truth — no hardcoded prices).
+  // One delivery, priced by Medusa. The shop has a single shipping option and
+  // its fee is set in the admin, so there is nothing for the shopper to choose
+  // — the page picks the option and only reports what it costs.
   const [shipOptions, setShipOptions] = useState<{ id: string; name: string; amount: number }[]>([]);
   const [shipOptionId, setShipOptionId] = useState<string>("");
   const [busy, setBusy] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState("");
   const [mounted, setMounted] = useState(false);
-  // Coupon state
-  const [promoInput, setPromoInput] = useState("");
-  const [promoCode, setPromoCode] = useState<string | null>(null);
-  const [promo, setPromo] = useState<{ discountTotal: number; shippingTotal: number; total: number } | null>(null);
-  const [promoBusy, setPromoBusy] = useState(false);
-  const [promoErr, setPromoErr] = useState("");
-  // The signed-in customer's points: the unspent codes they already hold, and
-  // the balance they could turn into one without leaving this page.
-  const [myCodes, setMyCodes] = useState<{ code: string; label: string }[]>([]);
+  // Bonus points. There is no discount-code box: points are the only thing a
+  // shopper can take off an order, so the page spends them itself. The code
+  // that carries the money is minted behind the scenes and never shown.
+  const [bonusCode, setBonusCode] = useState<string | null>(null);
+  const [bonus, setBonus] = useState<{ discountTotal: number; shippingTotal: number; total: number } | null>(null);
+  const [bonusBusy, setBonusBusy] = useState(false);
+  const [bonusErr, setBonusErr] = useState("");
   const [points, setPoints] = useState<LoyaltyAccount | null>(null);
-  const [pointsBusy, setPointsBusy] = useState(false);
   const [quote, setQuote] = useState<{ itemTotal: number; shippingTotal: number; discountTotal: number; total: number } | null>(null);
   useEffect(() => { setMounted(true); if (user?.email) setEmail(e => e || user.email); }, [user]);
 
   const subtotal = items.reduce((a, b) => a + b.price * b.qty, 0);
   const lineItemsFor = () => items.filter(i => i.variantId).map(i => ({ variantId: i.variantId!, quantity: i.qty }));
 
-  // Fetch real, priced shipping options once the cart items are known.
+  // Fetch the real, priced delivery option once the cart items are known.
   useEffect(() => {
     const li = lineItemsFor();
     if (!mounted || li.length === 0 || shipOptions.length) return;
@@ -62,10 +60,10 @@ export default function CheckoutPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mounted, items]);
 
-  // Re-price whenever the cart or the chosen shipping option changes. Skipped
-  // while a coupon is applied — previewPromo already returns priced totals.
+  // Re-price whenever the cart changes. Skipped while points are on the order —
+  // previewPromo already returns priced totals for that case.
   useEffect(() => {
-    if (!mounted || promoCode) return;
+    if (!mounted || bonusCode) return;
     const li = lineItemsFor();
     if (!li.length) { setQuote(null); return; }
     let cancelled = false;
@@ -74,100 +72,76 @@ export default function CheckoutPage() {
       .catch(() => {});
     return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mounted, items, shipOptionId, promoCode]);
+  }, [mounted, items, shipOptionId, bonusCode]);
 
   const selectedShip = shipOptions.find(o => o.id === shipOptionId);
 
   // What the shopper is shown must be what the invoice says, so the summary is
-  // Medusa's own pricing — automatic promotions (the free-shipping threshold)
-  // included. The local sum is only a placeholder until the quote lands.
-  const shipping = quote ? quote.shippingTotal : (selectedShip ? selectedShip.amount : 0);
-  const tax = 0;
-  const discount = promo ? promo.discountTotal : (quote ? quote.discountTotal : 0);
-  const total = promo ? promo.total : (quote ? quote.total : subtotal + shipping);
-  // Cosmetic nudge only ("spend X more for free shipping") — it never decides a
-  // price, so a drift here cannot mis-charge anyone.
-  const FREE_SHIP_THRESHOLD = 150000;
-  const freeShipRemaining = Math.max(0, FREE_SHIP_THRESHOLD - subtotal);
+  // Medusa's own pricing. The local sum is only a placeholder until the quote
+  // lands.
+  const shipping = bonus ? bonus.shippingTotal : (quote ? quote.shippingTotal : (selectedShip ? selectedShip.amount : 0));
+  const discount = bonus ? bonus.discountTotal : (quote ? quote.discountTotal : 0);
+  const total = bonus ? bonus.total : (quote ? quote.total : subtotal + shipping);
 
+  // The signed-in customer's points, and any bonus they are already holding.
+  // An unspent bonus goes onto this order by itself: it is theirs, it is worth
+  // money here, and making them find a button for it only loses them it.
   useEffect(() => {
-    if (!token) { setMyCodes([]); return; }
+    if (!token) { setPoints(null); setBonusCode(null); setBonus(null); return; }
     let dropped = false;
     api.loyalty.get(token)
       .then(d => {
         if (dropped) return;
         setPoints(d);
-        setMyCodes(
-          d.coupons
-            .filter(c => c.state === "usable")
-            .map(c => ({
-              code: c.code,
-              label: c.type === "fixed" && c.value != null ? money(c.value)
-                : c.type === "percentage" && c.value != null ? `${c.value}%`
-                : "",
-            })),
-        );
+        const held = d.coupons.find(c => c.state === "usable");
+        if (held) void applyBonus(held.code);
       })
       // Points are a bonus on this page; a failure here must not disturb a
       // checkout in progress.
-      .catch(() => { if (!dropped) { setMyCodes([]); setPoints(null); } });
+      .catch(() => { if (!dropped) setPoints(null); });
     return () => { dropped = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token]);
 
-  // Turn the whole balance into a coupon and put it straight on this order.
-  // The code is minted and kept in the wallet either way, so a failure to
-  // apply it afterwards costs nothing — it is still there to use.
+  // Turn the whole balance into money off this order. The bonus is minted and
+  // kept either way, so a failure to put it on the order costs nothing — it is
+  // still there next time.
   async function spendPoints() {
-    if (!token || !points || pointsBusy) return;
-    setPointsBusy(true);
-    setPromoErr("");
+    if (!token || !points || bonusBusy) return;
+    setBonusBusy(true);
+    setBonusErr("");
     try {
       const r = await api.loyalty.redeem(token, points.balance);
-      setPromoInput(r.code);
-      await applyPromo(r.code);
+      await applyBonus(r.code);
       const fresh = await api.loyalty.get(token).catch(() => null);
-      if (fresh) {
-        setPoints(fresh);
-        setMyCodes(fresh.coupons.filter(c => c.state === "usable").map(c => ({
-          code: c.code,
-          label: c.type === "fixed" && c.value != null ? money(c.value)
-            : c.type === "percentage" && c.value != null ? `${c.value}%` : "",
-        })));
-      }
+      if (fresh) setPoints(fresh);
       // The header carries the same balance.
       window.dispatchEvent(new Event(POINTS_CHANGED));
     } catch (e: any) {
-      setPromoErr(e?.message || t("pts.redeemError"));
+      setBonusErr(e?.message || t("pts.redeemError"));
     } finally {
-      setPointsBusy(false);
+      setBonusBusy(false);
     }
   }
 
-  async function applyPromo(code: string) {
+  async function applyBonus(code: string) {
     const c = code.trim();
     if (!c) return;
     const li = lineItemsFor();
-    if (li.length === 0) { setPromoErr(t("toast.readd")); return; }
-    setPromoBusy(true); setPromoErr("");
+    if (li.length === 0) return;
+    setBonusBusy(true); setBonusErr("");
     try {
       const res = await medusa.previewPromo({ items: li, shippingOptionId: shipOptionId || undefined, promoCode: c });
-      if (!res.valid) { setPromo(null); setPromoCode(null); setPromoErr(t("co.promoInvalid")); return; }
-      setPromo({ discountTotal: res.discountTotal, shippingTotal: res.shippingTotal, total: res.total });
-      setPromoCode(res.code);
-    } catch { setPromoErr(t("co.promoInvalid")); }
-    finally { setPromoBusy(false); }
+      if (!res.valid) { setBonus(null); setBonusCode(null); return; }
+      setBonus({ discountTotal: res.discountTotal, shippingTotal: res.shippingTotal, total: res.total });
+      setBonusCode(res.code);
+    } catch { /* leave the order at full price rather than guess */ }
+    finally { setBonusBusy(false); }
   }
-  function clearPromo() { setPromo(null); setPromoCode(null); setPromoInput(""); setPromoErr(""); }
-  // Re-price the coupon if the selected shipping option changes (FREESHIP etc.).
-  useEffect(() => {
-    if (!promoCode) return;
-    let cancelled = false;
-    medusa.previewPromo({ items: lineItemsFor(), shippingOptionId: shipOptionId || undefined, promoCode: promoCode })
-      .then(res => { if (!cancelled && res.valid) setPromo({ discountTotal: res.discountTotal, shippingTotal: res.shippingTotal, total: res.total }); })
-      .catch(() => {});
-    return () => { cancelled = true; };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [shipOptionId]);
+
+  // Take the bonus back off this order. The points are already spent, so the
+  // bonus stays in the customer's account and is picked up again next time.
+  function clearBonus() { setBonus(null); setBonusCode(null); setBonusErr(""); }
 
   // Inline validation — custom messages (consistent with the design) instead of
   // the browser's native popups. Returns true when the form is good to submit.
@@ -220,12 +194,10 @@ export default function CheckoutPage() {
 
     setBusy(true);
     try {
-      // Coarse method label for the payment intent (metadata only).
-      const coarse: "standard" | "express" = /express/i.test(selectedShip?.name || "") ? "express" : "standard";
       // 1. Build the Medusa cart (not completed yet)
-      const { cartId, total: cartTotal } = await medusa.prepareCart({ email: orderEmail, items: lineItems, shippingOptionId: shipOptionId || undefined, address, token: token ?? undefined, promoCode: promoCode ?? undefined });
+      const { cartId, total: cartTotal } = await medusa.prepareCart({ email: orderEmail, items: lineItems, shippingOptionId: shipOptionId || undefined, address, token: token ?? undefined, promoCode: bonusCode ?? undefined });
       // 2. Create a Botxon invoice (QPay / bank apps) — money to the merchant's QPay.
-      const invoice = await botxon.createInvoice({ cartId, amount: cartTotal, email: orderEmail, shippingMethod: coarse, description: "X-MAS" });
+      const invoice = await botxon.createInvoice({ cartId, amount: cartTotal, email: orderEmail, shippingMethod: "standard", description: "X-MAS" });
       // 3. Stash QR + deeplinks for the pay page, then show the QR and poll status.
       try { sessionStorage.setItem(`botxon_inv_${invoice.invoiceId}`, JSON.stringify({ ...invoice, amount: cartTotal })); } catch { /* private mode */ }
       router.push(`/${lang}/checkout/pay?inv=${encodeURIComponent(invoice.invoiceId)}`);
@@ -236,6 +208,8 @@ export default function CheckoutPage() {
       setBusy(false);
     }
   }
+
+  const canSpend = !!points && points.enabled && !bonusCode && points.balance >= points.minRedeem;
 
   return (
     <>
@@ -272,24 +246,11 @@ export default function CheckoutPage() {
               </div>
             </FormCard>
 
-            <FormCard title={t("co.shippingMethod")} i={1}>
-              {shipOptions.length === 0 ? (
-                <div className="text-sm text-muted py-2">{t("common.pleaseWait")}</div>
-              ) : shipOptions.map(o => {
-                const isExpress = /express/i.test(o.name);
-                const isStandard = /standard/i.test(o.name);
-                const title = isExpress ? t("co.express") : isStandard ? t("co.standard") : o.name;
-                const sub = isExpress ? t("co.expressSub") : isStandard ? t("co.standardSub") : undefined;
-                return (
-                  <Radio key={o.id} name="ship" checked={shipOptionId === o.id} onChange={() => setShipOptionId(o.id)}
-                    title={title} sub={sub} right={o.amount === 0 ? t("common.free") : money(o.amount)}/>
-                );
-              })}
-            </FormCard>
-
-            {/* No payment card: QPay is the only method and its QR is the next
-                page, so a single-choice "select your payment" step is just
-                friction. */}
+            {/* No delivery-method card: the shop runs one delivery, and its fee
+                is set in the admin. A one-choice radio list is only friction,
+                and the fee is already on the summary beside the total.
+                No payment card either: QPay is the only method and its QR is
+                the next page. */}
 
             {formError && (
               <div role="alert" className="mb-3 flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-[13px] text-red-700">
@@ -325,90 +286,46 @@ export default function CheckoutPage() {
                 </div>
               ))}
             </div>
-            {/* Coupon */}
-            <div className="mb-3.5">
-              {!promoCode ? (
-                <>
-                  {points && points.enabled && points.balance >= points.minRedeem && (
-                    <div className="mb-2.5 rounded-xl border border-line bg-surface-2 p-3">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div>
-                          <div className="text-[13px] font-semibold num-tabular">
-                            {t("co.pointsHave").replace("{n}", Math.round(points.balance).toLocaleString("en-US"))}
-                          </div>
-                          <div className="tiny num-tabular">
-                            {t("co.pointsWorth").replace("{amount}", money(points.balance * points.pointValue))}
-                          </div>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={spendPoints}
-                          disabled={pointsBusy || promoBusy}
-                          className="btn btn-primary px-4 whitespace-nowrap disabled:opacity-50"
-                        >
-                          {pointsBusy ? "…" : t("co.pointsUse")}
-                        </button>
-                      </div>
-                    </div>
-                  )}
-                  <div className="flex gap-2">
-                    <input
-                      value={promoInput}
-                      onChange={e => { setPromoInput(e.target.value); setPromoErr(""); }}
-                      onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); applyPromo(promoInput); } }}
-                      placeholder={t("co.promoPlaceholder")}
-                      className="flex-1 min-w-0 uppercase tracking-wide"
-                      aria-label={t("co.promoTitle")}
-                    />
-                    <button type="button" onClick={() => applyPromo(promoInput)} disabled={promoBusy || !promoInput.trim()}
-                      className="btn btn-ghost px-4 whitespace-nowrap disabled:opacity-50">
-                      {promoBusy ? "…" : t("co.promoApply")}
-                    </button>
+
+            {/* Bonus points — the one thing that comes off an order here. */}
+            {mounted && (canSpend || bonusCode) && (
+              <div className="mb-3.5">
+                {bonusCode ? (
+                  <div className="flex items-center justify-between gap-2 rounded-xl border border-green-200 bg-green-50 p-2.5">
+                    <span className="flex items-center gap-1.5 text-[13px] font-semibold text-green-700">
+                      <CheckIcon width={13} height={13}/> {t("co.bonusOn")}
+                    </span>
+                    <button type="button" onClick={clearBonus} className="text-[12px] text-muted underline hover:text-ink">{t("co.bonusOff")}</button>
                   </div>
-                  {promoErr && <div className="text-[12px] text-red-600 mt-1.5">{promoErr}</div>}
-                  {myCodes.length > 0 && (
-                    <div className="mt-2">
-                      <div className="tiny mb-1">{t("co.myCoupons")}</div>
-                      <div className="flex flex-wrap gap-1.5">
-                        {myCodes.map(c => (
-                          <button
-                            key={c.code}
-                            type="button"
-                            onClick={() => { setPromoInput(c.code); applyPromo(c.code); }}
-                            disabled={promoBusy}
-                            className="rounded-full border border-line px-2.5 py-1 text-[12px] font-semibold tracking-wide transition hover:border-ink disabled:opacity-50"
-                          >
-                            {c.code}{c.label ? ` · ${c.label}` : ""}
-                          </button>
-                        ))}
+                ) : (
+                  <div className="rounded-xl border border-line bg-surface-2 p-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <div className="text-[13px] font-semibold num-tabular">
+                          {t("co.pointsHave").replace("{n}", Math.round(points!.balance).toLocaleString("en-US"))}
+                        </div>
+                        <div className="tiny num-tabular">
+                          {t("co.pointsWorth").replace("{amount}", money(points!.balance * points!.pointValue))}
+                        </div>
                       </div>
+                      <button
+                        type="button"
+                        onClick={spendPoints}
+                        disabled={bonusBusy}
+                        className="btn btn-primary px-4 whitespace-nowrap disabled:opacity-50"
+                      >
+                        {bonusBusy ? "…" : t("co.pointsUse")}
+                      </button>
                     </div>
-                  )}
-                </>
-              ) : (
-                <div className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-green-50 border border-green-200">
-                  <span className="text-[13px] font-semibold text-green-700 flex items-center gap-1.5">
-                    <CheckIcon width={13} height={13}/> {promoCode} {t("co.promoApplied")}
-                  </span>
-                  <button type="button" onClick={clearPromo} className="text-[12px] text-muted hover:text-ink underline">{t("co.promoRemove")}</button>
-                </div>
-              )}
-            </div>
-            <Row k={t("cart.subtotal")} v={money(subtotal)}/>
-            {discount > 0 && <Row k={t("co.discount")} v={`− ${money(discount)}`}/>}
-            <Row k={t("cart.shipping")} v={shipping === 0 ? t("common.free") : money(shipping)}/>
-            {mounted && !promo && (shipping === 0 && subtotal > 0 ? (
-              <div className="text-[12px] text-green-600 -mt-1 mb-2 flex items-center gap-1.5"><CheckIcon width={13} height={13}/> {t("co.freeShipEarned")}</div>
-            ) : freeShipRemaining > 0 && (
-              <div className="-mt-1 mb-2.5">
-                <div className="text-[12px] text-muted mb-1.5">{t("co.freeShipHintPre")} <b className="text-ink num-tabular">{money(freeShipRemaining)}</b> {t("co.freeShipHintPost")}</div>
-                <div className="h-1.5 rounded-pill bg-surface-2 overflow-hidden">
-                  <div className="h-full rounded-pill bg-gradient-to-r from-accent to-accent-deep transition-[width] duration-700 ease-elegant"
-                    style={{ width: `${Math.min(100, Math.round((subtotal / FREE_SHIP_THRESHOLD) * 100))}%` }}/>
-                </div>
+                    {bonusErr && <div className="mt-1.5 text-[12px] text-red-600">{bonusErr}</div>}
+                  </div>
+                )}
               </div>
-            ))}
-            <Row k={t("cart.tax")} v={money(tax)}/>
+            )}
+
+            <Row k={t("cart.subtotal")} v={money(subtotal)}/>
+            {discount > 0 && <Row k={t("co.bonusRow")} v={`− ${money(discount)}`}/>}
+            <Row k={t("cart.shipping")} v={money(shipping)}/>
             <div className="mt-3 flex items-baseline justify-between border-t border-border pt-4 text-[17px] font-semibold">
               <span>{t("cart.total")}</span>
               <span className="num-tabular overflow-hidden text-[22px] text-accent">
@@ -416,9 +333,6 @@ export default function CheckoutPage() {
                   {money(total)}
                 </motion.span>
               </span>
-            </div>
-            <div className="flex items-center gap-2.5 mt-4 p-3 bg-surface-2 rounded-xl text-[13px] text-muted">
-              <LockIcon width={14} height={14}/> {t("co.secure")}
             </div>
           </aside>
         </form>
@@ -469,22 +383,6 @@ function Field({ label, full, children, required, error }: { label: string; full
       <span className="text-xs font-medium text-muted transition-colors group-focus-within:text-accent-deep">{label}{required && " *"}</span>
       {children}
       {error && <span role="alert" className="text-[11px] text-red-500">{error}</span>}
-    </label>
-  );
-}
-// Custom radio indicator (spring dot) + smooth selectable card.
-function Radio({ name, title, sub, right, checked, onChange }: { name: string; title: string; sub?: string; right?: string; checked?: boolean; onChange?: () => void }) {
-  return (
-    <label className={`border rounded-xl p-4 flex items-center gap-3.5 cursor-pointer mb-2.5 transition-all duration-200 ease-elegant active:scale-[.99] ${checked ? "border-ink bg-surface-2 shadow-soft" : "border-border hover:border-ink/40 hover:-translate-y-px"}`}>
-      <input type="radio" name={name} checked={checked} onChange={onChange} className="sr-only"/>
-      <span className={`shrink-0 w-5 h-5 rounded-full grid place-items-center border-2 transition-colors duration-200 ${checked ? "border-ink bg-ink" : "border-ink/25"}`}>
-        {checked && <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 500, damping: 18 }} className="w-2 h-2 rounded-full bg-white"/>}
-      </span>
-      <div className="flex-1">
-        <div className="font-semibold">{title}</div>
-        {sub && <div className="tiny">{sub}</div>}
-      </div>
-      {right && <div className="font-semibold num-tabular">{right}</div>}
     </label>
   );
 }

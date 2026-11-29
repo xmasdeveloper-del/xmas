@@ -235,10 +235,6 @@ export default defineMiddlewares({
     { matcher: "/admin/users/:id/role", methods: ["POST"], middlewares: [requirePermission("team.manage")] },
 
     // --- Routes the newly added admin pages drive ---
-    // Granting a code to a named customer is a marketing action, so it sits
-    // under /admin/marketing (a marketer has no customer permissions).
-    { matcher: "/admin/marketing/validate-code", methods: ["POST"], middlewares: [requirePermission("orders.write")] },
-    { matcher: "/admin/marketing/coupons", methods: ["POST"], middlewares: [requirePermission("promotions.write")] },
     // Хувилбарын зураг writes per-variant images through the core variant route.
     { matcher: "/admin/products/:id/variants/:variantId", methods: ["POST"], middlewares: [requirePermission("catalog.write")] },
     { matcher: "/admin/uploads", methods: ["POST"], middlewares: [guardUpload] },

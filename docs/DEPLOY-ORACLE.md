@@ -149,10 +149,8 @@ npx medusa exec ./src/scripts/seed-return-shipping.js
 npx medusa exec ./src/scripts/seed-categories.js     # the 8 brands
 npx medusa exec ./src/scripts/seed-naran.js          # 166 products
 npx medusa exec ./src/scripts/seed-inventory.js
-npx medusa exec ./src/scripts/seed-free-shipping.js  # REQUIRED — without it the
-                                                     # checkout shows free
-                                                     # shipping over ₮150,000
-                                                     # and invoices more
+# (no free-shipping promo: delivery is always charged — set the fee in the
+#  admin under Хүргэлт)
 npx medusa user -e admin@xmas.mn -p '<STRONG_PASSWORD>'
 ```
 

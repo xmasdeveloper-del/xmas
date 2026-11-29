@@ -19,11 +19,6 @@ export function CartDrawer() {
   const remove = useCart(s => s.remove);
   const t = useT();
   const subtotal = items.reduce((a, b) => a + b.price * b.qty, 0);
-  // Free-shipping incentive (mirrors checkout + the ₮150,000 backend promo).
-  const FREE_SHIP_THRESHOLD = 150000;
-  const freeShip = subtotal >= FREE_SHIP_THRESHOLD;
-  const freeShipRemaining = Math.max(0, FREE_SHIP_THRESHOLD - subtotal);
-  const freeShipPct = Math.min(100, Math.round((subtotal / FREE_SHIP_THRESHOLD) * 100));
   const closeRef = useRef<HTMLButtonElement>(null);
   const lastFocused = useRef<HTMLElement | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -123,18 +118,6 @@ export function CartDrawer() {
                     })}
                 </div>
                 <footer className="border-t border-line p-4 shrink-0">
-                  {/* Free-shipping progress — motivates toward the threshold */}
-                  {freeShip ? (
-                    <div className="text-[12px] text-green-600 mb-3 flex items-center gap-1.5"><span className="text-[13px]">✓</span> {t("cart.freeUnlocked")}</div>
-                  ) : (
-                    <div className="mb-3">
-                      <div className="text-[12px] text-muted mb-1.5">{t("co.freeShipHintPre")} <b className="text-ink num-tabular">{money(freeShipRemaining)}</b> {t("co.freeShipHintPost")}</div>
-                      <div className="h-1.5 rounded-pill bg-surface-2 overflow-hidden">
-                        <motion.div className="h-full rounded-pill bg-gradient-to-r from-accent to-accent-deep"
-                          initial={false} animate={{ width: `${freeShipPct}%` }} transition={{ duration: 0.6, ease: [0.22, 0.61, 0.36, 1] }}/>
-                      </div>
-                    </div>
-                  )}
                   <div className="flex justify-between font-display text-[18px] mb-3">
                     <span>{t("cart.subtotal")}</span>
                     <span className="num-tabular overflow-hidden">

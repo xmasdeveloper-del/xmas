@@ -160,7 +160,7 @@ const ReportsPage = () => {
       {/* What was taken off the catalogue price — the owner needs to see what
           coupons and returns actually cost, not just the net figure. */}
       <StatGrid cols={3}>
-        <StatCard label="Хөнгөлөлт (купон)" value={data ? tug(data.totals.discounts) : "…"} loading={loading} tone="orange" />
+        <StatCard label="Хөнгөлөлт" value={data ? tug(data.totals.discounts) : "…"} loading={loading} tone="orange" />
         <StatCard label="Буцаалт" value={data ? tug(data.totals.refunds) : "…"} loading={loading} tone="red" />
         <StatCard label="Үүнээс хүргэлт" value={data ? tug(data.totals.shipping) : "…"} loading={loading} tone="blue" />
       </StatGrid>

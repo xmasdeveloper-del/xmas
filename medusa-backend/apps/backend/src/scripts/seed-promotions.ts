@@ -2,9 +2,11 @@ import { ExecArgs } from "@medusajs/framework/types";
 import { Modules } from "@medusajs/framework/utils";
 import { createPromotionsWorkflow } from "@medusajs/medusa/core-flows";
 
-// X-MAS coupon codes. Percentage/order + free-shipping promos need no rules, so
-// they apply cleanly to any cart. The owner can add, edit or create more in the
-// admin (api.xmas.mn/app → Promotions); these are the starting set.
+// X-MAS percentage codes. The shop no longer advertises discount codes — bonus
+// points are what a shopper takes off an order — so these exist only for the
+// odd one-off campaign the owner runs from Medusa's own Promotions screen.
+// There is deliberately no free-shipping promo: delivery is always charged, at
+// the fee set on the admin's Хүргэлт page.
 const PROMOS = [
   {
     code: "XMAS10",
@@ -17,12 +19,6 @@ const PROMOS = [
     type: "standard" as const,
     status: "active" as const,
     application_method: { type: "percentage" as const, target_type: "order" as const, allocation: "across" as const, value: 20 },
-  },
-  {
-    code: "FREESHIP",
-    type: "standard" as const,
-    status: "active" as const,
-    application_method: { type: "percentage" as const, target_type: "shipping_methods" as const, allocation: "across" as const, value: 100 },
   },
 ];
 

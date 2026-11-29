@@ -11,7 +11,7 @@ import { posClaimInvoice, posReleaseInvoice } from "../../../lib/pos-payment";
 import { reserveOrderItems, fulfillOrder, shipOrder, deliverOrder } from "../../../lib/fulfillment";
 import { ubDayKey, ubDayStart, ubDayEnd, orderRevenue } from "../../../lib/money";
 import { mergeOptional } from "../../../lib/graph";
-import { awardForOrder, balanceOf } from "../../../lib/loyalty";
+import { awardForOrder, balanceOf, debitPointsForTill, loyaltySettings, undoLedgerEntry } from "../../../lib/loyalty";
 
 // A till number as a string: "1".."12", anything else falls back to the first
 // till. Kept in one place because the day-close reads it and the sale writes
@@ -385,7 +385,48 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
     res.status(409).json({ message: `Үнэгүй бараа байна: ${unpriced.map((m: any) => m.title).join(", ")}` });
     return;
   }
-  const { priced, rawTotal, orderItems, scaledTotal, effectiveDiscount } = buildTicket(items, prices, body?.discount);
+  // The person standing at the till, if the cashier looked them up. Attaching
+  // the order to a real customer is what lets an in-store purchase earn points
+  // — an order with only a typed name belongs to nobody. Resolved before the
+  // ticket is priced because the points they spend come off that price.
+  let customerId: string | null = String(body?.customerId || "").trim() || null;
+  let customerEmail: string | null = null;
+  if (customerId) {
+    try {
+      const customerModule = req.scope.resolve(Modules.CUSTOMER);
+      const found = await customerModule.retrieveCustomer(customerId);
+      customerEmail = found?.email || null;
+    } catch {
+      // A stale id from a till left open: sell anyway, unattached, rather than
+      // refusing money at the counter.
+      customerId = null;
+    }
+  }
+
+  // Bonus points spent at the till. The till sends how many; what they are
+  // worth is decided here from the shop's own settings and the customer's own
+  // balance, never from the request — otherwise a hand-edited request could
+  // discount a ticket for free.
+  const manualDiscount = Math.max(0, Math.round(Number(body?.discount) || 0));
+  const wantedPoints = Math.max(0, Math.floor(Number(body?.pointsToUse) || 0));
+  const ticketTotal = items.reduce((a: number, i: any) => a + (prices.get(i.variant_id) ?? 0) * i.quantity, 0);
+  let pointsToSpend = 0;
+  let pointsDiscount = 0;
+  if (wantedPoints > 0 && customerId) {
+    const s = await loyaltySettings(req.scope);
+    if (s.enabled) {
+      const balance = await balanceOf(req.scope, customerId);
+      // Never more than the ticket is worth: points that would overshoot stay
+      // in the account rather than being burnt on nothing.
+      const room = Math.max(0, ticketTotal - manualDiscount);
+      pointsToSpend = Math.min(wantedPoints, balance, Math.floor(room / Math.max(1, s.pointValue)));
+      pointsDiscount = Math.max(0, pointsToSpend) * s.pointValue;
+      if (pointsToSpend <= 0) { pointsToSpend = 0; pointsDiscount = 0; }
+    }
+  }
+
+  const { priced, rawTotal, orderItems, scaledTotal, effectiveDiscount } =
+    buildTicket(items, prices, manualDiscount + pointsDiscount);
 
   // QPay: the sale is only booked once the gateway confirms THIS invoice is paid
   // AND the paid amount matches the ticket — so a till can never record an order
@@ -436,24 +477,23 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
     salesChannelId = channels[0]?.id;
   } catch { /* optional */ }
 
-  // The person standing at the till, if the cashier looked them up. Attaching
-  // the order to a real customer is what lets an in-store purchase earn points
-  // — an order with only a typed name belongs to nobody.
-  let customerId: string | null = String(body?.customerId || "").trim() || null;
-  let customerEmail: string | null = null;
-  if (customerId) {
+  const email = customerEmail || String(body?.email || "").trim() || "offline@xmas.mn";
+
+  // Take the points off the ledger before the order is written, so a till can
+  // never hand out a discount it did not debit. If the order then fails to
+  // record, the outer catch gives them back.
+  let pointsEntryId: string | null = null;
+  if (pointsToSpend > 0 && customerId) {
     try {
-      const customerModule = req.scope.resolve(Modules.CUSTOMER);
-      const found = await customerModule.retrieveCustomer(customerId);
-      customerEmail = found?.email || null;
-    } catch {
-      // A stale id from a till left open: sell anyway, unattached, rather than
-      // refusing money at the counter.
-      customerId = null;
+      const r = await debitPointsForTill(req.scope, customerId, pointsToSpend, `Касс — ${pointsDiscount.toLocaleString("mn-MN")}₮`);
+      pointsEntryId = r.entryId;
+      pointsToSpend = r.points;
+    } catch (err: any) {
+      if (claimedInvoiceId) await posReleaseInvoice(claimedInvoiceId);
+      res.status(409).json({ message: err?.message || "Оноо хасаж чадсангүй" });
+      return;
     }
   }
-
-  const email = customerEmail || String(body?.email || "").trim() || "offline@xmas.mn";
 
   try {
     const { result } = await createOrderWorkflow(req.scope).run({
@@ -471,7 +511,10 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
           phone: String(body?.phone || "").slice(0, 40) || null,
           note: String(body?.note || "").slice(0, 500) || null,
           discount: effectiveDiscount || null,
-          discount_code: String(body?.discountCode || "").slice(0, 60) || null,
+          // How much of that discount was paid for with bonus points, so the
+          // day report and the order page can tell the two apart.
+          points_spent: pointsToSpend || null,
+          points_discount: pointsDiscount || null,
           qpay_invoice_id: qpayInvoiceId || null,
           recorded_by: (req as any).auth_context?.actor_id || null,
           // Which till rang this up. Fixed per computer (sent from the POS),
@@ -584,7 +627,7 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
       display_id: (result as any)?.display_id ?? null,
       total: orderTotal,
       paid, fulfilled, stockAdjusted,
-      points: customerId ? { earned: pointsEarned, balance: pointsBalance } : null,
+      points: customerId ? { earned: pointsEarned, balance: pointsBalance, spent: pointsToSpend } : null,
       // For the printable receipt (server is the source of truth on totals).
       receipt: {
         items: priced.map((i: any) => ({ title: i.title, quantity: i.quantity, unit_price: i.unit_price, amount: i.unit_price * i.quantity })),
@@ -593,7 +636,7 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
         total: orderTotal,
         paymentMethod: String(body?.paymentMethod || "cash"),
         customerName: String(body?.customerName || "").slice(0, 120) || null,
-        points: customerId ? { earned: pointsEarned, balance: pointsBalance } : null,
+        points: customerId ? { earned: pointsEarned, balance: pointsBalance, spent: pointsToSpend } : null,
         at: new Date().toISOString(),
       },
     });
@@ -606,6 +649,8 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
     // so the cashier can retry against the SAME invoice instead of charging the
     // customer a second time.
     if (claimedInvoiceId) await posReleaseInvoice(claimedInvoiceId);
+    // The points were debited for a sale that never recorded — give them back.
+    await undoLedgerEntry(req.scope, pointsEntryId);
     res.status(500).json({ message: e?.message || "Борлуулалт бүртгэхэд алдаа гарлаа" });
   }
 }

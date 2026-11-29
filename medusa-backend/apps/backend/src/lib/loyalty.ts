@@ -30,7 +30,7 @@ export type LoyaltySettings = {
 
 export const LOYALTY_DEFAULTS: LoyaltySettings = {
   enabled: true,
-  earnPercent: 3,
+  earnPercent: 10,
   pointValue: 1,
   minRedeem: 5000,
 };
@@ -356,6 +356,48 @@ export async function redeemPoints(scope: any, customerId: string, wanted: numbe
   }
 
   return { code, amount, points, balance: balance - points };
+}
+
+/**
+ * Spend points straight off a till ticket.
+ *
+ * The online cart has to go through a discount code, because a Medusa cart can
+ * only be discounted by a promotion. A till ticket has no cart: the POS prices
+ * the lines itself, so the points come off the ticket directly and the ledger
+ * row is the whole story. No code is minted, which also means no code can be
+ * left lying in a wallet after a sale that was never completed.
+ *
+ * Returns the ledger row so the caller can take it back if the sale then fails
+ * to record — the points must not be gone without an order to show for them.
+ */
+export async function debitPointsForTill(
+  scope: any,
+  customerId: string,
+  points: number,
+  note: string,
+): Promise<{ entryId: string | null; points: number }> {
+  const n = Math.floor(Number(points) || 0);
+  if (!customerId || !Number.isFinite(n) || n <= 0) return { entryId: null, points: 0 };
+
+  const balance = await balanceOf(scope, customerId);
+  if (n > balance) throw new Error(`Харилцагчид ${balance.toLocaleString("mn-MN")} оноо байна.`);
+
+  const entry = await service(scope).createLoyaltyEntries({
+    customer_id: customerId,
+    points: -n,
+    kind: "redeem",
+    note: String(note || "Касс").slice(0, 200),
+  });
+  const entryId = Array.isArray(entry) ? entry[0]?.id ?? null : entry?.id ?? null;
+  return { entryId, points: n };
+}
+
+/** Undo a ledger row, used when the sale it paid for did not record. */
+export async function undoLedgerEntry(scope: any, entryId: string | null): Promise<void> {
+  if (!entryId) return;
+  try {
+    await service(scope).deleteLoyaltyEntries([entryId]);
+  } catch { /* nothing more we can do here; the row is visible in the admin */ }
 }
 
 /** A manual movement from the admin: a goodwill grant or a correction. */
