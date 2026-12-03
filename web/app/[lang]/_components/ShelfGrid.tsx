@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { LocaleLink as Link } from "@/components/LocaleLink";
 import { Photo } from "@/components/Photo";
-import { HeartIcon } from "@/components/Icons";
+import { BagIcon, HeartIcon } from "@/components/Icons";
 import { useQuickView, useWish } from "@/lib/store";
 import { money } from "@/lib/api";
 import { useT } from "@/components/LangProvider";
@@ -118,6 +118,26 @@ export function ShelfGrid({
                   >
                     <HeartIcon width={16} height={16} filled={wished}/>
                   </button>
+
+                  {/* Into the bag. The same round button the shop grid uses,
+                      in the same corner: the shelf used to carry a full-width
+                      bar under every card, so the one row a visitor reads
+                      across — name, price, what it earns — was cut apart by
+                      five orange slabs. It sits on the picture now and the
+                      card is a card. */}
+                  <button
+                    type="button"
+                    disabled={soldOut}
+                    onClick={() => { if (!soldOut) openQuickView(p); }}
+                    aria-label={`${soldOut ? t("common.soldOut") : t("common.addToBag")}: ${p.name}`}
+                    className={`absolute bottom-2.5 right-2.5 grid h-10 w-10 place-items-center rounded-full transition-all duration-200 ease-elegant ${
+                      soldOut
+                        ? "cursor-not-allowed bg-white/50 text-ink/35"
+                        : "bg-accent text-white shadow-[0_8px_20px_-6px_rgba(241,89,43,.6)] hover:scale-110 hover:bg-accent-deep active:scale-95"
+                    }`}
+                  >
+                    <BagIcon width={16} height={16}/>
+                  </button>
                 </div>
 
                 <Link href={`/product/${p.slug}`} className="mt-3 block">
@@ -130,19 +150,6 @@ export function ShelfGrid({
                     </div>
                   )}
                 </Link>
-
-                <button
-                  type="button"
-                  disabled={soldOut}
-                  onClick={() => { if (!soldOut) openQuickView(p); }}
-                  className={`mt-3 w-full rounded-lg py-2 text-[12.5px] font-semibold transition-colors ${
-                    soldOut
-                      ? "cursor-not-allowed bg-mist text-ink/35"
-                      : "bg-accent text-white hover:bg-accent-deep"
-                  }`}
-                >
-                  {soldOut ? t("common.soldOut") : t("common.addToBag")}
-                </button>
               </div>
             );
           })}
