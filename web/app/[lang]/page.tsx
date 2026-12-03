@@ -126,7 +126,14 @@ export default async function HomePage({ params }: { params: { lang: Lang } }) {
 
   // A high-top reads as ankle support, which is what this band's copy claims;
   // the previous pick was an awkwardly angled pair.
-  const saleProduct = bySlug("converse-retro-trainer-burgundy", "converse-suede-low-black") ?? nth(3);
+  // What is actually reduced. A product is on sale when the admin has put an
+  // old price on it (Бараа → Хуучин үнэ) and that price is above what it
+  // sells for. The band used to pick a fixed pair and invent "−30%" by
+  // dividing its price by 0.7 — a discount nobody had given, on a button that
+  // led to an empty page. With nothing marked down, the shop says nothing.
+  const onSale = all.filter(p => p.was != null && p.was > p.price);
+  const saleShelf = onSale.slice(0, 5);
+  const saleProduct = onSale[0];
 
   const SITE = (process.env.NEXT_PUBLIC_SITE_URL || "https://xmas.mn").replace(/\/$/, "");
   const structuredData = [
@@ -166,13 +173,21 @@ export default async function HomePage({ params }: { params: { lang: Lang } }) {
           products={footwear}
           rules={rules}
         />
+        {saleShelf.length > 0 && (
+          <ShelfGrid
+            title={t("home.saleShelf")}
+            cta={t("home.allSale")}
+            href="/shop?filter=sale"
+            products={saleShelf}
+            rules={rules}
+          />
+        )}
         <ShelfGrid
           title={t("home.outerwear")}
           cta={t("home.allOuterwear")}
           href="/shop?type=jackets"
           products={outerwear}
           rules={rules}
-          linkStyle="link"
           swatch
         />
 
@@ -182,7 +197,7 @@ export default async function HomePage({ params }: { params: { lang: Lang } }) {
           image={cms?.bands?.[0]?.img}
           cta={t("home.allSale")}
           href="/shop?filter=sale"
-          oldPrice={saleProduct ? Math.round(saleProduct.price / 0.7) : undefined}
+          oldPrice={saleProduct?.was}
         />
 
         {/* The points scheme: a balance for a member, the rule for everyone else. */}

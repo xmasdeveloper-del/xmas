@@ -44,6 +44,7 @@ const BulkEditPage = () => {
   // Bulk action inputs
   const [setStatus, setSetStatus] = useState("");
   const [setPrice, setSetPrice] = useState("");
+  const [setWas, setSetWas] = useState("");
   const [catAdd, setCatAdd] = useState("");
   const [catRemove, setCatRemove] = useState("");
 
@@ -80,8 +81,8 @@ const BulkEditPage = () => {
   });
 
   const hasChange = useMemo(
-    () => setStatus || setPrice.trim() || catAdd || catRemove,
-    [setStatus, setPrice, catAdd, catRemove],
+    () => setStatus || setPrice.trim() || setWas.trim() || catAdd || catRemove,
+    [setStatus, setPrice, setWas, catAdd, catRemove],
   );
 
   const apply = async () => {
@@ -89,6 +90,8 @@ const BulkEditPage = () => {
     const set: any = {};
     if (setStatus) set.status = setStatus;
     if (setPrice.trim()) set.price = Number(setPrice);
+    // "0" ends the sale; anything else is the price it is marked down from.
+    if (setWas.trim()) set.was_price = setWas.trim() === "0" ? "" : Number(setWas);
     if (catAdd) set.category_add = catAdd;
     if (catRemove) set.category_remove = catRemove;
 
@@ -99,6 +102,8 @@ const BulkEditPage = () => {
     const changes: string[] = [];
     if (set.status) changes.push(`төлөв → ${set.status === "published" ? "Нийтлэгдсэн" : "Ноорог"}`);
     if (set.price != null) changes.push(`ҮНЭ → ₮${nf(set.price)} (бүх хэмжээнд, хуучин үнэ сэргээгдэхгүй)`);
+    if (set.was_price === "") changes.push("хямдрал зогсоох (хуучин үнэ устгана)");
+    else if (set.was_price != null) changes.push(`хуучин үнэ → ₮${nf(set.was_price)} (зарах үнэ өөрчлөгдөхгүй)`);
     if (set.category_add) changes.push(`ангилал нэмэх: ${cats.find((c) => c.id === set.category_add)?.name ?? set.category_add}`);
     if (set.category_remove) changes.push(`ангилал хасах: ${cats.find((c) => c.id === set.category_remove)?.name ?? set.category_remove}`);
     const offPage = [...selected].filter((id) => !products.some((p) => p.id === id)).length;
@@ -114,7 +119,7 @@ const BulkEditPage = () => {
       const parts = Object.keys(r.applied || {});
       toast.success(`${nf(r.count)} бараанд хэрэгжлээ: ${parts.join(", ") || "—"}`);
       if (r.errors) toast.warning(`Алдаа: ${Object.keys(r.errors).join(", ")}`);
-      setSetStatus(""); setSetPrice(""); setCatAdd(""); setCatRemove("");
+      setSetStatus(""); setSetPrice(""); setSetWas(""); setCatAdd(""); setCatRemove("");
       setSelected(new Set());
       await load(offset);
     } catch (e: any) {
@@ -188,6 +193,17 @@ const BulkEditPage = () => {
           <div className="flex flex-col gap-1">
             <Label size="small">Үнэ (₮)</Label>
             <Input value={setPrice} onChange={(e) => setSetPrice(e.target.value)} placeholder="Өөрчлөхгүй" className="w-[120px]" inputMode="numeric" />
+          </div>
+          <div className="flex flex-col gap-1">
+            <Label size="small">Хуучин үнэ (₮)</Label>
+            <Input
+              value={setWas}
+              onChange={(e) => setSetWas(e.target.value)}
+              placeholder="Өөрчлөхгүй"
+              className="w-[120px]"
+              inputMode="numeric"
+            />
+            <Text size="xsmall" className="text-ui-fg-muted">Зарах үнээс дээгүүр бичнэ · 0 = хямдрал зогсоох</Text>
           </div>
           <div className="flex flex-col gap-1">
             <Label size="small">Ангилал нэмэх</Label>

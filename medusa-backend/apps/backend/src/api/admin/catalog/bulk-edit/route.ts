@@ -4,6 +4,7 @@ import {
   updateProductVariantsWorkflow,
   batchLinkProductsToCategoryWorkflow,
 } from "@medusajs/medusa/core-flows";
+import { ContainerRegistrationKeys } from "@medusajs/framework/utils";
 import { audit } from "../../../../lib/audit";
 
 // POST /admin/catalog/bulk-edit
@@ -53,6 +54,41 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
         applied.price = amount;
       } catch (e: any) {
         errors.price = e?.message || "price update failed";
+      }
+    }
+  }
+
+  // Compare-at price — what the pair used to cost, shown struck through beside
+  // the price it sells for now. It is a label and not money: the variant prices
+  // are untouched, so emptying the box simply ends the sale. Stored on the
+  // product’s own metadata, merged rather than replaced, because other features
+  // keep their own keys there.
+  if (set.was_price !== undefined) {
+    const raw = String(set.was_price ?? "").trim();
+    const clearing = raw === "";
+    const amount = Math.round(Number(raw));
+    if (!clearing && (!Number.isFinite(amount) || amount <= 0)) {
+      errors.was_price = "Буруу хуучин үнэ";
+    } else {
+      try {
+        const query = req.scope.resolve(ContainerRegistrationKeys.QUERY);
+        const { data: rows } = await query.graph({
+          entity: "product",
+          fields: ["id", "metadata"],
+          filters: { id: ids } as any,
+          pagination: { take: ids.length, skip: 0 },
+        });
+        for (const row of (rows as any[]) || []) {
+          const meta = { ...(row?.metadata || {}) };
+          if (clearing) delete meta.was_price;
+          else meta.was_price = amount;
+          await updateProductsWorkflow(req.scope).run({
+            input: { selector: { id: row.id }, update: { metadata: meta } },
+          });
+        }
+        applied.was_price = clearing ? null : amount;
+      } catch (e: any) {
+        errors.was_price = e?.message || "was_price update failed";
       }
     }
   }

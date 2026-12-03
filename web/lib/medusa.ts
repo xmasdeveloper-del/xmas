@@ -27,10 +27,20 @@ const H = { "content-type": "application/json", "x-publishable-api-key": PK };
 
 // `revalidate` (seconds) makes the fetch cacheable → the calling page can render
 // statically / ISR (fast LCP). Omit → no-store (fresh; carts, auth, orders).
+// A request that never answers is worse than one that fails: without a deadline
+// a single stuck backend call held the whole page open, which is why the shop
+// would sit blank and then error while another visit loaded fine. Eight seconds
+// is far longer than a healthy answer and far shorter than a visitor's patience.
+const FETCH_TIMEOUT_MS = 8000;
+
 async function mfetch(path: string, retries = 1, revalidate?: number): Promise<any> {
   const cacheOpt = typeof revalidate === "number" ? { next: { revalidate } } : { cache: "no-store" as const };
   try {
-    const res = await fetch(`${URL}/store/${path}`, { headers: H, ...cacheOpt });
+    const res = await fetch(`${URL}/store/${path}`, {
+      headers: H,
+      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+      ...cacheOpt,
+    });
     if (!res.ok) throw new Error(`Medusa ${res.status}`);
     return res.json();
   } catch (e) {
@@ -153,6 +163,14 @@ async function fetchOrders(token: string): Promise<CustomerOrder[]> {
   }));
 }
 
+/** A compare-at price worth showing: a real number, above what it sells for. */
+function wasPrice(m: any, price: number): number | undefined {
+  const raw = Number(m?.metadata?.was_price);
+  if (!Number.isFinite(raw)) return undefined;
+  const was = Math.round(raw);
+  return was > price ? was : undefined;
+}
+
 function map(m: any): Product {
   const handle = m.handle as string;
   // Category comes from Medusa's product categories (source of truth); the
@@ -197,7 +215,11 @@ function map(m: any): Product {
     gender: e.gender,
     season: e.season,
     price,
-    was: e.wasMultiplier ? Math.round(price * e.wasMultiplier) : undefined,
+    // The price before the cut, set per product on the admin’s Бараа page and
+    // kept in the product’s own metadata. It is a label, not money: the selling
+    // price is untouched, so clearing the field simply ends the sale. The
+    // multiplier in enrich stays as a fallback for the seeded demo catalogue.
+    was: wasPrice(m, price) ?? (e.wasMultiplier ? Math.round(price * e.wasMultiplier) : undefined),
     badge: e.badge ?? null,
     colors: e.colors?.length ? e.colors : [e.accent],
     sizes,
@@ -297,7 +319,7 @@ export const medusa = {
       // A gender page also shows Unisex pieces.
       if (gender) list = list.filter(p => p.gender === gender || p.gender === "Unisex");
       if (filter === "new") list = list.filter(p => p.badge === "New");
-      if (filter === "sale") list = list.filter(p => p.badge === "Sale" || p.was != null);
+      if (filter === "sale") list = list.filter(p => p.was != null && p.was > p.price);
       if (color) {
         const c = color.toLowerCase();
         // `?color=` carries a family ("black", "beige"); older links carry a

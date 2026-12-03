@@ -55,7 +55,7 @@ export function SaleBand({
                   </>
                 )}
               </div>
-              <Link href={href} className="mt-6 inline-flex rounded-pill bg-accent px-5 py-2.5 text-[12.5px] font-semibold text-white transition-colors hover:bg-accent-deep">
+              <Link href={href} className="mt-6 inline-flex rounded-pill bg-ink px-5 py-2.5 text-[12.5px] font-semibold text-white transition-colors hover:bg-accent">
                 {cta}
               </Link>
             </div>
