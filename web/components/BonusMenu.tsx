@@ -5,7 +5,7 @@ import { useAuth } from "@/lib/store";
 import { useT } from "@/components/LangProvider";
 import { api } from "@/lib/api";
 import { POINTS_CHANGED } from "@/lib/points-events";
-import type { LoyaltyAccount } from "@/lib/medusa";
+import { medusa, type LoyaltyAccount } from "@/lib/medusa";
 
 /**
  * Бонус — the points balance, in the bar, next to the account button.
@@ -15,8 +15,10 @@ import type { LoyaltyAccount } from "@/lib/medusa";
  * menu: a panel here only repeated what the points page already says in full,
  * and put a dropdown between the owner and the page they wanted.
  *
- * Signed out there is nothing to show, so it renders nothing — the sign-in
- * button beside it is the whole story at that point.
+ * Signed out it still shows, at nought, and leads to the sign-in. A visitor
+ * who has never collected a point is exactly the person the scheme is for, and
+ * hiding it from them until they already had an account meant the one place it
+ * could be noticed was the one place it never appeared.
  */
 
 const nf = (n: number) => Math.round(n || 0).toLocaleString("en-US");
@@ -26,6 +28,20 @@ export function BonusMenu() {
   const token = useAuth(s => s.token);
   const user = useAuth(s => s.user);
   const [data, setData] = useState<LoyaltyAccount | null>(null);
+  // Whether the shop is running the scheme at all. A signed-out visitor has no
+  // account to read it from, and a chip for a scheme that is switched off would
+  // promise something the shop no longer gives.
+  // On unless the shop says otherwise — the scheme ships switched on, and a
+  // settings call that fails is not a reason to take the chip off the bar.
+  const [enabled, setEnabled] = useState(true);
+
+  useEffect(() => {
+    let dropped = false;
+    medusa.loyalty.settings()
+      .then(r => { if (!dropped) setEnabled(r?.enabled !== false); })
+      .catch(() => {});
+    return () => { dropped = true; };
+  }, []);
 
   useEffect(() => {
     if (!token) { setData(null); return; }
@@ -42,17 +58,19 @@ export function BonusMenu() {
     return () => { dropped = true; window.removeEventListener(POINTS_CHANGED, load); };
   }, [token]);
 
-  if (!user || !token || !data) return null;
+  const signedIn = !!user && !!token && !!data;
+  if (!signedIn && !enabled) return null;
+  const balance = signedIn ? data!.balance : 0;
 
   return (
     <Link
-      href="/account?tab=points"
-      aria-label={`${t("bonus.title")}: ${nf(data.balance)}`}
+      href={signedIn ? "/account?tab=points" : "/auth"}
+      aria-label={`${t("bonus.title")}: ${nf(balance)}`}
       className="flex items-center gap-1.5 rounded-pill border border-line bg-white/70 px-3 py-2 text-[12px] font-semibold uppercase tracking-[.1em] text-ink transition-all duration-200 ease-elegant hover:-translate-y-px hover:border-ink/30"
     >
       <SparkIcon />
       <span className="hidden sm:inline">{t("bonus.title")}</span>
-      <span className="num-tabular">{nf(data.balance)}</span>
+      <span className="num-tabular">{nf(balance)}</span>
     </Link>
   );
 }

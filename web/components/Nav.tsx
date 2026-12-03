@@ -185,8 +185,8 @@ export function Nav({ activeHref }: { activeHref?: string } = {}) {
           {Wish}
           {Bag}
           {/* Points live next to the account button, not three clicks inside
-              it — a balance nobody sees is a balance nobody collects. Renders
-              nothing when signed out. */}
+              it — a balance nobody sees is a balance nobody collects. It shows
+              at nought to a visitor who has not signed in, and leads them to. */}
           <BonusMenu />
           <Link href={user ? "/account" : "/auth"} aria-label={t("nav.account")} className="group flex items-center gap-2.5 bg-ink text-white rounded-pill pl-1.5 xl:pl-4 pr-1.5 py-1.5 text-[12px] font-semibold uppercase tracking-[.1em] hover:-translate-y-px hover:shadow-lift active:scale-[.98] transition-all duration-200 ease-elegant">
             <span className="hidden xl:inline">{user ? user.firstName : t("nav.signin")}</span>
