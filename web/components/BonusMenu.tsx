@@ -5,7 +5,8 @@ import { useAuth } from "@/lib/store";
 import { useT } from "@/components/LangProvider";
 import { api } from "@/lib/api";
 import { POINTS_CHANGED } from "@/lib/points-events";
-import { medusa, type LoyaltyAccount } from "@/lib/medusa";
+import { useLoyaltyRules } from "@/lib/useLoyaltyRules";
+import type { LoyaltyAccount } from "@/lib/medusa";
 
 /**
  * Бонус — the points balance, in the bar, next to the account button.
@@ -30,18 +31,11 @@ export function BonusMenu() {
   const [data, setData] = useState<LoyaltyAccount | null>(null);
   // Whether the shop is running the scheme at all. A signed-out visitor has no
   // account to read it from, and a chip for a scheme that is switched off would
-  // promise something the shop no longer gives.
-  // On unless the shop says otherwise — the scheme ships switched on, and a
-  // settings call that fails is not a reason to take the chip off the bar.
-  const [enabled, setEnabled] = useState(true);
-
-  useEffect(() => {
-    let dropped = false;
-    medusa.loyalty.settings()
-      .then(r => { if (!dropped) setEnabled(r?.enabled !== false); })
-      .catch(() => {});
-    return () => { dropped = true; };
-  }, []);
+  // promise something the shop no longer gives. On unless the shop says
+  // otherwise: the scheme ships switched on, and a settings call that has not
+  // answered yet is not a reason to take the chip off the bar.
+  const rules = useLoyaltyRules();
+  const enabled = rules?.enabled !== false;
 
   useEffect(() => {
     if (!token) { setData(null); return; }

@@ -10,6 +10,8 @@ import { ProductVisual } from "./ProductVisual";
 import { productImg } from "@/lib/images";
 import { ArrowUpRight } from "./Icons";
 import { useFocusTrap } from "@/lib/useFocusTrap";
+import { useLoyaltyRules } from "@/lib/useLoyaltyRules";
+import { pointsFor } from "@/lib/medusa";
 
 export function QuickViewModal() {
   const product = useQuickView(s => s.product);
@@ -18,6 +20,8 @@ export function QuickViewModal() {
   const showToast = useToast(s => s.show);
   const openCart = useUI(s => s.openCart);
   const t = useT();
+  const rules = useLoyaltyRules();
+  const earned = product ? pointsFor(product.price, rules) : 0;
 
   const open = !!product;
   const [qty, setQty] = useState(1);
@@ -119,12 +123,23 @@ export function QuickViewModal() {
 
               <div className="flex items-baseline gap-3 mt-4">
                 <span className="font-display text-[26px] text-accent-deep">{money(product.price)}</span>
-                {product.was && <span className="text-subtle line-through num-tabular">{money(product.was)}</span>}
+                {product.was && product.was > product.price && (
+                  <span className="text-subtle line-through num-tabular">{money(product.was)}</span>
+                )}
               </div>
+              {/* The same figure the card behind this panel carries. */}
+              {earned > 0 && (
+                <div className="num-tabular mt-1.5 text-[13px] font-semibold text-accent">
+                  +{Math.round(earned).toLocaleString("en-US")} {t("pts.unit")}
+                </div>
+              )}
 
               <p className="text-muted text-[14px] leading-relaxed mt-4 line-clamp-3">{product.description}</p>
 
-              {/* Colour */}
+              {/* Colour, only where there is a choice. Nearly every pair in the
+                  catalogue is listed in exactly one, and a picker holding a
+                  single swatch asks a question with one answer. */}
+              {product.colors.length > 1 && (
               <div className="mt-5">
                 <div className="text-[13px] font-semibold mb-2">{t("common.colour")}</div>
                 <div className="flex gap-2.5">
@@ -135,6 +150,7 @@ export function QuickViewModal() {
                   ))}
                 </div>
               </div>
+              )}
 
               {/* Size */}
               {sizable && (

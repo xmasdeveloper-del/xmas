@@ -41,7 +41,7 @@ const cats = ["all", "Converse", "Nike", "New Balance", "UGG", "The North Face",
 export default async function ShopPage({
   params,
   searchParams,
-}: { params: { lang: Lang }; searchParams: { category?: string; sort?: string; q?: string; gender?: string; filter?: string; size?: string; tech?: string; minPrice?: string; maxPrice?: string; type?: string } }) {
+}: { params: { lang: Lang }; searchParams: { category?: string; sort?: string; q?: string; gender?: string; filter?: string; size?: string; color?: string; tech?: string; minPrice?: string; maxPrice?: string; type?: string } }) {
   const t = tFor(params.lang);
   // One request, not two. The page used to fetch the whole catalogue a second
   // time just to know which colour families existed — a second full load on
@@ -55,6 +55,9 @@ export default async function ShopPage({
     q: searchParams.q,
     gender: searchParams.gender,
     filter: searchParams.filter,
+    // The colour rail is gone, but links people saved while it was there
+    // carry ?color= — honour it rather than quietly showing them everything.
+    color: searchParams.color,
     tech: searchParams.tech,
     minPrice: searchParams.minPrice,
     maxPrice: searchParams.maxPrice,

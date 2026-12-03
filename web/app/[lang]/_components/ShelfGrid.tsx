@@ -27,7 +27,6 @@ export function ShelfGrid({
   products,
   rules,
   cta,
-  linkStyle = "pill",
   swatch = false,
 }: {
   title: string;
@@ -36,8 +35,6 @@ export function ShelfGrid({
   /** The points rules, so each price can say what it earns. */
   rules: LoyaltyRules | null;
   cta: string;
-  /** The Figma gives the first shelf a dark pill and the second a plain link. */
-  linkStyle?: "pill" | "link";
   /** Show the product's colour as a dot in the corner of the tile. */
   swatch?: boolean;
 }) {
@@ -57,18 +54,12 @@ export function ShelfGrid({
       <div className="mx-auto max-w-[1280px] px-5 sm:px-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-display text-[26px] font-bold tracking-tight text-ink sm:text-[32px]">{title}</h2>
-          {linkStyle === "pill" ? (
-            <Link
-              href={href}
-              className="rounded-pill bg-ink px-4 py-2 text-[12px] font-semibold text-white transition-colors hover:bg-accent"
-            >
-              {cta} →
-            </Link>
-          ) : (
-            <Link href={href} className="text-[12.5px] font-semibold text-accent hover:underline">
-              {cta} →
-            </Link>
-          )}
+          <Link
+            href={href}
+            className="rounded-pill bg-ink px-4 py-2 text-[12px] font-semibold text-white transition-colors hover:bg-accent"
+          >
+            {cta} →
+          </Link>
         </div>
 
         <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-5">

@@ -23,7 +23,7 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
   // exactly the product someone opened this page to fix.
   const { data, metadata } = await query.graph({
     entity: "product",
-    fields: ["id", "title", "status", "thumbnail"],
+    fields: ["id", "title", "status", "thumbnail", "metadata"],
     filters,
     pagination: { take: limit, skip: offset, order: { title: "ASC" } },
   });
@@ -46,6 +46,9 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
       status: p.status,
       thumbnail: p.thumbnail || "",
       price,
+      // What it is marked down from, so the list shows which products are on
+      // sale instead of leaving the owner to remember.
+      was: Number.isFinite(Number(p?.metadata?.was_price)) ? Math.round(Number(p.metadata.was_price)) : null,
       categories: (p.categories || []).map((c: any) => ({ id: c.id, name: c.name })),
     };
   });

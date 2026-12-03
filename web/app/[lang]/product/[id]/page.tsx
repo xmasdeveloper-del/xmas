@@ -5,6 +5,7 @@ import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
 import { ProductCard } from "@/components/ProductCard";
 import { api, money } from "@/lib/api";
+import { medusa, pointsFor } from "@/lib/medusa";
 import { productImg } from "@/lib/images";
 import { Stars } from "@/components/Stars";
 import { Reviews } from "./_Reviews";
@@ -68,6 +69,10 @@ export default async function ProductPage({ params }: { params: { lang: Lang; id
     notFound();
   }
   const img = product.image ?? productImg(product.id);
+  // The earning rule, so this page can say what the pair is worth in points —
+  // the figure every card in the shop already carries.
+  const rules = await medusa.loyalty.settings().catch(() => null);
+  const earnedPoints = pointsFor(product.price, rules);
   // Ratings shown on this page are computed from approved customer reviews only.
   const summary = await api.reviews.forProduct(product.id);
 
@@ -136,13 +141,22 @@ export default async function ProductPage({ params }: { params: { lang: Lang; id
 
               <div className="flex items-baseline gap-3 mt-5">
                 <span className="font-display text-[30px] text-accent-deep">{money(product.price)}</span>
-                {product.was && <span className="text-subtle line-through num-tabular">{money(product.was)}</span>}
-                {product.was && (
+                {product.was && product.was > product.price && (
+                  <span className="text-subtle line-through num-tabular">{money(product.was)}</span>
+                )}
+                {product.was && product.was > product.price && (
                   <span className="bg-accent-soft text-accent-deep px-2.5 py-1 rounded-pill text-xs font-semibold">
                     −{Math.round((1 - product.price / product.was) * 100)}%
                   </span>
                 )}
               </div>
+              {/* What it earns. Every card in the shop says this; the page
+                  where the pair is actually chosen did not. */}
+              {earnedPoints > 0 && (
+                <div className="num-tabular mt-1.5 text-[13px] font-semibold text-accent">
+                  +{Math.round(earnedPoints).toLocaleString("en-US")} {t("pts.unit")}
+                </div>
+              )}
 
               <p className="text-[12px] uppercase tracking-[.16em] text-subtle font-medium mt-5 mb-2">{product.fabric}</p>
               <p className="text-muted text-[15px] leading-relaxed">{product.description}</p>

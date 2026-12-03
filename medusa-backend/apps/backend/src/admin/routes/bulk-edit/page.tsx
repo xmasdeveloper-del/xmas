@@ -7,7 +7,7 @@ import { AccessDenied } from "../../lib/AccessDenied";
 import { PageHeader, Panel } from "../../lib/ui";
 
 type Cat = { id: string; name: string };
-type Prod = { id: string; title: string; status: string; thumbnail: string; price: number | null; categories: Cat[] };
+type Prod = { id: string; title: string; status: string; thumbnail: string; price: number | null; was: number | null; categories: Cat[] };
 
 async function adminFetch(path: string, init?: RequestInit) {
   const res = await fetch(`/admin${path}`, {
@@ -263,7 +263,12 @@ const BulkEditPage = () => {
               <Table.Cell>
                 <Badge color={p.status === "published" ? "green" : "grey"} size="2xsmall">{p.status === "published" ? "Нийтэлсэн" : "Ноорог"}</Badge>
               </Table.Cell>
-              <Table.Cell className="text-right font-medium">{tug(p.price)}</Table.Cell>
+              <Table.Cell className="text-right font-medium">
+                {tug(p.price)}
+                {p.was != null && p.price != null && p.was > p.price && (
+                  <div className="text-ui-fg-muted text-xs line-through">{tug(p.was)}</div>
+                )}
+              </Table.Cell>
               <Table.Cell className="text-ui-fg-subtle text-xs">{p.categories.map((c) => c.name).join(", ") || "—"}</Table.Cell>
             </Table.Row>
           ))}
