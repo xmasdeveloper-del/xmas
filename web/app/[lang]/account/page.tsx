@@ -159,7 +159,7 @@ export default function AccountPage() {
               </span>
               <div className="min-w-0">
                 <h1 className="font-display text-[24px] tracking-tight truncate">{user.firstName} {user.lastName}</h1>
-                <p className="text-muted text-[13px] truncate">{user.email}</p>
+                <p className="text-muted text-[13px] truncate">{user.phone || t("acc.member")}</p>
               </div>
               <button onClick={() => { signOut(); router.push(`/${lang}`); }}
                 className="ml-auto hidden sm:inline-flex btn btn-outline btn-sm">{t("acc.signOut")}</button>
@@ -272,11 +272,7 @@ export default function AccountPage() {
                   className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <Field name="first" label={t("co.firstName")} defaultValue={user.firstName} error={settingsErrors.first}/>
                   <Field name="last" label={t("co.lastName")} defaultValue={user.lastName}/>
-                  <Field name="email" label={t("co.email")} defaultValue={user.email} full type="email" readOnly/>
                   <Field name="phone" label={t("co.phone")} defaultValue={user.phone} full error={settingsErrors.phone}/>
-                  <label className="sm:col-span-2 flex items-center gap-2.5 text-sm text-muted">
-                    <input type="checkbox" defaultChecked className="accent-accent"/> {t("acc.emailOptin")}
-                  </label>
                   {settingsBanner && (
                     <div role="alert" className={`sm:col-span-2 flex items-center gap-2.5 rounded-xl border px-4 py-3 text-[13px] ${settingsBanner.ok ? "border-green-200 bg-green-50 text-green-700" : "border-red-200 bg-red-50 text-red-700"}`}>
                       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" className="shrink-0" aria-hidden>

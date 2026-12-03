@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { ProductCard } from "@/components/ProductCard";
 import { ArrowRight } from "@/components/Icons";
 import { useT } from "@/components/LangProvider";
+import type { LoyaltyRules } from "@/lib/medusa";
 import type { Product } from "@/lib/types";
 
 const PAGE = 24;
@@ -15,7 +16,7 @@ const PAGE = 24;
  * The data is already on the client, so paging is a slice — no extra request,
  * and the first screen stays server-rendered.
  */
-export function ShopGrid({ products }: { products: Product[] }) {
+export function ShopGrid({ products, rules }: { products: Product[]; rules?: LoyaltyRules | null }) {
   const t = useT();
   const [shown, setShown] = useState(PAGE);
 
@@ -28,7 +29,7 @@ export function ShopGrid({ products }: { products: Product[] }) {
   return (
     <>
       <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
-        {visible.map((p, i) => <ProductCard key={p.id} product={p} index={i % PAGE} />)}
+        {visible.map((p, i) => <ProductCard key={p.id} product={p} index={i % PAGE} rules={rules} />)}
       </div>
 
       {left > 0 && (

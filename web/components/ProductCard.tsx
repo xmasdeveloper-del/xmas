@@ -8,10 +8,15 @@ import { useWish, useQuickView } from "@/lib/store";
 import { productImg } from "@/lib/images";
 import { money } from "@/lib/api";
 import { useT } from "./LangProvider";
+import { pointsFor, type LoyaltyRules } from "@/lib/medusa";
 import type { Product } from "@/lib/types";
 import { useEffect, useState } from "react";
 
-export function ProductCard({ product, index = 0 }: { product: Product; index?: number }) {
+const nf = (n: number) => Math.round(n).toLocaleString("en-US");
+
+export function ProductCard(
+  { product, index = 0, rules }: { product: Product; index?: number; rules?: LoyaltyRules | null },
+) {
   const openQuickView = useQuickView(s => s.open);
   const toggleWish = useWish(s => s.toggle);
   const has = useWish(s => s.has);
@@ -26,6 +31,7 @@ export function ProductCard({ product, index = 0 }: { product: Product; index?: 
   // than either. One button, one outcome: the product opens and you confirm.
   const needsPicking = (product.sizes?.length ?? 0) > 1;
   const t = useT();
+  const earned = pointsFor(product.price, rules);
   // Every product sits on a white tile: transparent PNG cutouts are letterboxed
   // with object-contain, promo-card JPGs fill it with object-cover.
 
@@ -110,7 +116,17 @@ export function ProductCard({ product, index = 0 }: { product: Product; index?: 
           </div>
           <div className="text-right shrink-0">
             <span className="font-display text-[15px] sm:text-[16px] num-tabular block leading-tight text-accent-deep">{money(product.price)}</span>
-            {product.was && <span className="tiny line-through num-tabular">{money(product.was)}</span>}
+            {product.was && product.was > product.price && (
+              <span className="tiny line-through num-tabular">{money(product.was)}</span>
+            )}
+            {/* What the pair is worth in points. The shelves on the home page
+                have said this since the scheme started; the shop — where most
+                of the buying happens — did not. */}
+            {earned > 0 && (
+              <span className="num-tabular mt-0.5 block text-[11.5px] font-semibold text-accent">
+                +{nf(earned)} {t("pts.unit")}
+              </span>
+            )}
           </div>
         </div>
       </Link>

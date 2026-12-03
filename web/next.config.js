@@ -36,7 +36,17 @@ const nextConfig = {
   images: {
     // Serve modern formats + responsive sizes; product images are local (public/)
     // in dev and move to R2/CDN in prod (remotePatterns above).
-    formats: ["image/avif", "image/webp"],
+    // WebP only. AVIF encodes several times slower than WebP for a few percent
+    // of file size, and the optimizer transcodes on the first request for each
+    // image at each width — on a one-box deployment that is exactly the wait a
+    // shopper sees as "the pictures take forever". The saving was never worth
+    // what it cost to produce.
+    formats: ["image/webp"],
+    // Fewer widths to produce and to keep warm. The grid asks for 50vw/25vw
+    // and the cards are never wider than ~640 real pixels; the default ladder
+    // climbs to 3840 and multiplies the work for sizes nothing requests.
+    deviceSizes: [360, 480, 640, 828, 1080, 1440, 1920],
+    imageSizes: [96, 160, 240, 320],
     // The optimizer defaults to a 60-second cache, so the browser re-fetched
     // every product shot roughly once a minute — which is what made the grid
     // feel slow on every visit even though the files are tiny. Product images

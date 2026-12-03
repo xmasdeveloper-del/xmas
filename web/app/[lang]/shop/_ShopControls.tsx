@@ -4,7 +4,6 @@ import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useT } from "@/components/LangProvider";
 import { TYPES } from "@/lib/taxonomy";
-import type { ColorFamily } from "@/lib/colors";
 
 // Values match Product.fabric (the sneaker silhouette type) — filtered in medusa.list.
 const TECH_TAGS = [
@@ -48,6 +47,32 @@ export function SortSelect() {
   );
 }
 
+/**
+ * The category, beside the sort rather than only down the rail.
+ *
+ * The rail is off-screen on a phone and behind a button; the one control a
+ * visitor reaches for first should not be. Same URL parameter as the rail, so
+ * the two always agree.
+ */
+export function TypeSelect() {
+  const sp = useSearchParams();
+  const t = useT();
+  const setParams = useSetParams();
+  return (
+    <select
+      value={sp.get("type") ?? ""}
+      onChange={(e) => setParams({ type: e.target.value || null })}
+      aria-label={t("shop.fCategory")}
+      className="h-10 cursor-pointer rounded-pill border border-line bg-white pl-4 pr-2 text-[13px] font-medium outline-none"
+    >
+      <option value="">{t("shop.allCats")}</option>
+      {TYPES.map(({ key }) => (
+        <option key={key} value={key}>{t(`type.${key}` as any)}</option>
+      ))}
+    </select>
+  );
+}
+
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="border-t border-line pt-4 first:border-t-0 first:pt-0">
@@ -81,7 +106,7 @@ function Row({ href, active, children }: { href: string; active: boolean; childr
  * browse, and a sheet on a phone where there is no room for one.
  */
 export function ShopFilters(
-  { colors = [], cats = [] }: { colors?: { key: ColorFamily; swatch: string }[]; cats?: string[] },
+  { sizes = [], cats = [] }: { sizes?: string[]; cats?: string[] },
 ) {
   const sp = useSearchParams();
   const pathname = usePathname();
@@ -90,11 +115,11 @@ export function ShopFilters(
 
   const activeCategory = sp.get("category");
   const activeType = sp.get("type");
-  const activeColor = sp.get("color");
+  const activeSize = sp.get("size");
   const activeTech = sp.get("tech");
   const minParam = sp.get("minPrice") ?? "";
   const maxParam = sp.get("maxPrice") ?? "";
-  const filtersActive = !!(activeCategory || activeType || activeColor || activeTech || minParam || maxParam);
+  const filtersActive = !!(activeCategory || activeType || activeSize || activeTech || minParam || maxParam);
 
   const [min, setMin] = useState(minParam);
   const [max, setMax] = useState(maxParam);
@@ -176,25 +201,23 @@ export function ShopFilters(
         </button>
       </Section>
 
-      {colors.length > 0 && (
-        <Section title={t("common.colour")}>
-          <div className="flex flex-col gap-0.5">
-            {colors.map(({ key, swatch }) => {
-              const on = activeColor?.toLowerCase() === key;
+      {/* Size, not colour. A shoe shop is picked through by what fits: the
+          colour rail listed families nobody browses by, while somebody who
+          takes a 42 had no way to see only the pairs that come in one. */}
+      {sizes.length > 0 && (
+        <Section title={t("shop.fSize")}>
+          <div className="grid grid-cols-4 gap-1.5">
+            {sizes.map(sz => {
+              const on = activeSize === sz;
               return (
                 <button
-                  key={key} onClick={() => setParams({ color: on ? null : key })} aria-pressed={on}
-                  className={`flex items-center gap-2.5 rounded-lg px-2.5 py-[6px] text-left text-[13.5px] transition-colors ${
-                    on ? "bg-ink font-semibold text-white" : "text-muted hover:bg-surface-2 hover:text-ink"
+                  key={sz} onClick={() => setParams({ size: on ? null : sz })} aria-pressed={on}
+                  className={`num-tabular h-9 rounded-lg border text-[13px] font-medium transition-colors ${
+                    on
+                      ? "border-ink bg-ink font-semibold text-white"
+                      : "border-line text-muted hover:border-ink/30 hover:text-ink"
                   }`}
-                >
-                  <span
-                    aria-hidden
-                    className="h-4 w-4 shrink-0 rounded-full"
-                    style={{ background: swatch, boxShadow: "inset 0 0 0 1px rgba(14,15,16,.18)" }}
-                  />
-                  {t(`color.${key}` as any)}
-                </button>
+                >{sz}</button>
               );
             })}
           </div>

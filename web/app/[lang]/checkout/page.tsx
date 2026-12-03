@@ -79,8 +79,6 @@ export default function CheckoutPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mounted, items, shipOptionId]);
 
-  const selectedShip = shipOptions.find(o => o.id === shipOptionId);
-
   // The summary, built so the four lines actually add up.
   //
   // It does NOT show Medusa's discount_total. That figure counts every
@@ -93,9 +91,15 @@ export default function CheckoutPage() {
   // The bonus line is measured instead: what the order costs with the bonus
   // on it, against what it costs without. Nothing to show until the shopper
   // asks for it, and what is shown is exactly what the button saved them.
+  // Until the order has been priced there is no delivery figure to show, and
+  // guessing one is worse than waiting: the page used to print the shipping
+  // option's own ₮5,000 and then replace it a second later with whatever the
+  // priced cart said, so a number appeared and vanished on the way into the
+  // checkout. A row with nothing in it yet says so.
   const base = quote;
+  const pricing = items.length > 0 && !base;
   const subtotal = base ? base.itemTotal : localSubtotal;
-  const shipping = base ? base.shippingTotal : (selectedShip ? selectedShip.amount : 0);
+  const shipping = base ? base.shippingTotal : 0;
   const total = bonus ? bonus.total : (base ? base.total : localSubtotal + shipping);
   const discount = bonus && base ? Math.max(0, base.total - bonus.total) : 0;
 
@@ -347,12 +351,12 @@ export default function CheckoutPage() {
 
             <Row k={t("cart.subtotal")} v={money(subtotal)}/>
             {discount > 0 && <Row k={t("co.bonusRow")} v={`− ${money(discount)}`}/>}
-            <Row k={t("cart.shipping")} v={money(shipping)}/>
+            <Row k={t("cart.shipping")} v={pricing ? "…" : money(shipping)}/>
             <div className="mt-3 flex items-baseline justify-between border-t border-border pt-4 text-[17px] font-semibold">
               <span>{t("cart.total")}</span>
               <span className="num-tabular overflow-hidden text-[22px] text-accent">
-                <motion.span key={total} initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, ease: EASE }} className="inline-block">
-                  {money(total)}
+                <motion.span key={pricing ? "pricing" : total} initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, ease: EASE }} className="inline-block">
+                  {pricing ? "…" : money(total)}
                 </motion.span>
               </span>
             </div>
