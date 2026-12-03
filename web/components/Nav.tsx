@@ -125,6 +125,11 @@ export function Nav({ activeHref }: { activeHref?: string } = {}) {
             }
           />
         </div>
+        {/* The balance travels on a phone too. It lived only in the desktop
+            bar, so the device most of the shopping happens on was the one
+            that never mentioned the scheme. Compact here: the spark and the
+            number, no word. */}
+        <BonusMenu compact />
         {Wish}
         {Bag}
       </div>

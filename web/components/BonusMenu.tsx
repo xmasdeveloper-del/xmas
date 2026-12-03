@@ -24,7 +24,7 @@ import type { LoyaltyAccount } from "@/lib/medusa";
 
 const nf = (n: number) => Math.round(n || 0).toLocaleString("en-US");
 
-export function BonusMenu() {
+export function BonusMenu({ compact = false }: { compact?: boolean } = {}) {
   const t = useT();
   const token = useAuth(s => s.token);
   const user = useAuth(s => s.user);
@@ -60,10 +60,12 @@ export function BonusMenu() {
     <Link
       href={signedIn ? "/account?tab=points" : "/auth"}
       aria-label={`${t("bonus.title")}: ${nf(balance)}`}
-      className="flex items-center gap-1.5 rounded-pill border border-line bg-white/70 px-3 py-2 text-[12px] font-semibold uppercase tracking-[.1em] text-ink transition-all duration-200 ease-elegant hover:-translate-y-px hover:border-ink/30"
+      className={`flex shrink-0 items-center gap-1.5 rounded-pill border border-line bg-white/70 font-semibold uppercase tracking-[.1em] text-ink transition-all duration-200 ease-elegant hover:-translate-y-px hover:border-ink/30 ${
+        compact ? "h-11 px-3 text-[12.5px]" : "px-3 py-2 text-[12px]"
+      }`}
     >
       <SparkIcon />
-      <span className="hidden sm:inline">{t("bonus.title")}</span>
+      {!compact && <span className="hidden sm:inline">{t("bonus.title")}</span>}
       <span className="num-tabular">{nf(balance)}</span>
     </Link>
   );
