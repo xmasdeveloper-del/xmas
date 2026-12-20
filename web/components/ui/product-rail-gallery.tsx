@@ -59,6 +59,21 @@ export interface ClothingRailHeroProps extends React.ComponentProps<"section"> {
   /** Drawn hanger. Use "none" when your photos already include a hanger with its hook at the top. */
   hanger?: "wood" | "matte" | "none";
   /**
+   * The shape of the photos, as width / height, when every piece is shot on one
+   * canvas.
+   *
+   * Without it the stage assumes each photo fills its box, reserves the whole
+   * canvas, and then shrinks — by about two fifths — the moment the first
+   * measurement lands. Everything below the rail jumps up with it, which on
+   * this page was a layout shift of 0.56 on its own and the only thing keeping
+   * the home page off a green score. Told the shape up front, the first render
+   * is already the right height and nothing moves.
+   *
+   * It is a starting point, not a promise: a photo that measures smaller still
+   * shrinks the stage, exactly as before.
+   */
+  shotRatio?: number;
+  /**
    * Tallest a piece may hang, in pixels. The rail already sizes itself to the
    * width it is given; this is the ceiling for a wide screen, where otherwise
    * the pieces would grow past the fold. It is only a ceiling — the rail still
@@ -589,6 +604,7 @@ export function ClothingRailHero({
   autoplay = false,
   interval = 2600,
   hanger = "wood",
+  shotRatio,
   maxHeight = MAX_H,
   spread = false,
   labels = DEFAULT_LABELS,
@@ -626,6 +642,15 @@ export function ClothingRailHero({
   // canvas, and a measurement only ever shrinks it, so the rail never grows
   // taller once it has settled.
   const [fits, setFits] = React.useState({} as Record<string, number>);
+  // The same arithmetic Photo's own measurement does, run on the stated shape
+  // rather than on a loaded file. Photo reports 0.08 + 0.92 x contained for a
+  // hung piece and `contained` for a full-bleed one; the hung figure is the
+  // larger, and a later measurement may only shrink the stage, so seeding with
+  // it is safe for both.
+  const seededFit = React.useMemo(() => {
+    if (!shotRatio || !(shotRatio > 0)) return 1;
+    return 0.08 + 0.92 * Math.min(1, ASPECT / shotRatio);
+  }, [shotRatio]);
   const reportFit = React.useCallback((src: string, fraction: number) => {
     setFits((old) => {
       if ((old[src] ?? 1) <= fraction + 0.001) return old;
@@ -1019,7 +1044,7 @@ export function ClothingRailHero({
     ? Math.max(...items.map((item) => {
         if (!item.image) return SIDE[item.kind ?? "tee"].hem + 8;
         const faces = [item.image, item.backImage, item.sideImage].filter(Boolean) as string[];
-        return VB_H * Math.max(...faces.map((src) => fits[src] ?? 1));
+        return VB_H * Math.max(...faces.map((src) => fits[src] ?? seededFit));
       })) / VB_H
     : 1;
 

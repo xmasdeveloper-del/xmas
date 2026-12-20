@@ -5,7 +5,7 @@ import { orDefault, urlOrDefault } from "@/lib/cms-text";
 import type { HomepageCms } from "@/lib/medusa";
 import type { Product } from "@/lib/types";
 import { money } from "@/lib/api";
-import { railShotsFor } from "@/lib/hero-side-shots";
+import { railShotsFor, RAIL_SHOT_RATIO } from "@/lib/hero-side-shots";
 import { tFor, type Lang } from "@/lib/i18n";
 
 /* ---------------------------------------------------------------------------
@@ -79,6 +79,13 @@ export function HeroRail({
   // outerwear yet) — render nothing rather than an empty rail with a caption.
   if (items.length === 0) return null;
 
+  // Only when the whole row is rail photography. The rail pads itself with
+  // catalogue shots when too few pieces have been photographed for it, and
+  // those have their own shapes — telling the stage they are all one shape
+  // would reserve too little for them, and it may only shrink from what it is
+  // told.
+  const oneCanvas = items.every((g) => !!g.sideImage);
+
   return (
     <HeroRailStage
       items={items}
@@ -86,6 +93,7 @@ export function HeroRail({
       // straight to that jacket.
       hrefs={items.map((g) => `/product/${g.id}`)}
       hanger="none"
+      shotRatio={oneCanvas ? RAIL_SHOT_RATIO : undefined}
       // This is the page's hero, so the rail is allowed to fill it. The
       // component's own 400 is sized for a strip inside a page and leaves the
       // pieces clustered in the middle of a wide screen; it still shrinks to a

@@ -42,6 +42,20 @@ export const SIDE_SHOTS = RAIL_SHOTS;
  */
 export const REST_WIDTH = 0.54;
 
+/**
+ * The shape of a rail photo: width / height.
+ *
+ * Every ‑rail and ‑side file is produced on the same 720 x 613 canvas, so the
+ * rail can reserve its true height before a single photo has arrived instead
+ * of reserving the whole canvas and shrinking once they land. That shrink was
+ * the home page’s layout shift almost entirely — 0.56 of a 0.59 total.
+ *
+ * Only pass it to the rail when every piece hanging on it is one of these; a
+ * catalogue photo standing in for a missing rail shot has its own shape, and
+ * the stage may only shrink from what it is told.
+ */
+export const RAIL_SHOT_RATIO = 720 / 613;
+
 export type RailShots = { image?: string; sideImage?: string; restWidth?: number };
 
 /**
