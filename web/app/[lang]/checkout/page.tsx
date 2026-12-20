@@ -91,16 +91,28 @@ export default function CheckoutPage() {
   // The bonus line is measured instead: what the order costs with the bonus
   // on it, against what it costs without. Nothing to show until the shopper
   // asks for it, and what is shown is exactly what the button saved them.
-  // Until the order has been priced there is no delivery figure to show, and
-  // guessing one is worse than waiting: the page used to print the shipping
-  // option's own ₮5,000 and then replace it a second later with whatever the
-  // priced cart said, so a number appeared and vanished on the way into the
-  // checkout. A row with nothing in it yet says so.
+  // Two sources, and the page uses whichever it has.
+  //
+  // The authoritative one is the priced cart, and it costs four round trips:
+  // open a cart, give it an address, ask what delivery is available, put a
+  // method on it. On this server that is well over a second before a total
+  // can be printed, and waiting the whole way for it left the summary blank
+  // long enough that people pressing through from the basket thought it had
+  // hung.
+  //
+  // The delivery options arrive in two of those trips, and the basket’s own
+  // prices are already here — so the total is known, and right, before the
+  // priced cart answers. The one thing it cannot know is a promotion the shop
+  // applies by itself, which is the only case where the two disagree; when
+  // the priced cart lands it wins, quietly. Nothing is shown only while
+  // neither is in yet.
+  const selectedShip = shipOptions.find(o => o.id === shipOptionId);
+  const shipKnown = selectedShip ? selectedShip.amount : null;
   const base = quote;
-  const pricing = items.length > 0 && !base;
+  const pricing = items.length > 0 && !base && shipKnown === null;
   const subtotal = base ? base.itemTotal : localSubtotal;
-  const shipping = base ? base.shippingTotal : 0;
-  const total = bonus ? bonus.total : (base ? base.total : localSubtotal + shipping);
+  const shipping = base ? base.shippingTotal : (shipKnown ?? 0);
+  const total = bonus ? bonus.total : (base ? base.total : localSubtotal + (shipKnown ?? 0));
   const discount = bonus && base ? Math.max(0, base.total - bonus.total) : 0;
 
   // The signed-in customer's points. Nothing is taken off the order here:
