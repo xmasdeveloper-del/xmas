@@ -78,7 +78,7 @@ export type Order = {
   subtotal: number;
   shipping: number;
   total: number;
-  status: "processing" | "shipped" | "delivered";
+  status: "processing" | "shipped" | "delivered" | "canceled";
   createdAt: string;
   estimatedDelivery: string;
 };

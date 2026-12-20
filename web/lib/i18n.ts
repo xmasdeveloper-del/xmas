@@ -303,7 +303,7 @@ const en: Dict = {
   // account
   "acc.defaultHome": "Default · Home", "acc.expires": "Expires", "acc.addAddress": "Add address",
   "acc.wishEmpty": "Your wishlist is empty", "acc.ordersWord": "orders", "acc.emailOptin": "Email me about drops & restocks",
-  "acc.status_processing": "Processing", "acc.status_shipped": "Shipped", "acc.status_delivered": "Delivered",
+  "acc.status_processing": "Processing", "acc.status_shipped": "Shipped", "acc.status_delivered": "Delivered", "acc.status_canceled": "Cancelled",
   "acc.requestReturn": "Request return", "acc.returnPick": "Choose items to return", "acc.returnNote": "Reason (optional)",
   "acc.returnSubmit": "Submit request", "acc.returnSent": "Return request submitted", "acc.returnFailed": "Return could not be requested", "acc.returnRequested": "Return requested",
   // shop
@@ -599,7 +599,7 @@ const mn: Dict = {
   // account
   "acc.defaultHome": "Үндсэн · Гэр", "acc.expires": "Дуусах", "acc.addAddress": "Хаяг нэмэх",
   "acc.wishEmpty": "Таны хадгалсан жагсаалт хоосон байна", "acc.ordersWord": "захиалга", "acc.emailOptin": "Шинэ drop, нөөцийн талаар имэйл авах",
-  "acc.status_processing": "Боловсруулж байна", "acc.status_shipped": "Илгээсэн", "acc.status_delivered": "Хүргэгдсэн",
+  "acc.status_processing": "Боловсруулж байна", "acc.status_shipped": "Илгээсэн", "acc.status_delivered": "Хүргэгдсэн", "acc.status_canceled": "Цуцалсан",
   "acc.requestReturn": "Буцаах хүсэлт", "acc.returnPick": "Буцаах бараагаа сонго", "acc.returnNote": "Шалтгаан (заавал биш)",
   "acc.returnSubmit": "Хүсэлт илгээх", "acc.returnSent": "Буцаалтын хүсэлт илгээгдлээ", "acc.returnFailed": "Буцаалт илгээж чадсангүй", "acc.returnRequested": "Буцаалт хүссэн",
   // shop

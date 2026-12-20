@@ -30,6 +30,7 @@ const statusStyle: Record<string, string> = {
   processing: "bg-amber-100 text-amber-700",
   shipped: "bg-blue-100 text-blue-700",
   delivered: "bg-green-100 text-green-700",
+  canceled: "bg-neutral-200 text-neutral-600",
 };
 
 export default function AccountPage() {

@@ -6,6 +6,8 @@ import { useAuth, useToast } from "@/lib/store";
 import { useT } from "@/components/LangProvider";
 import { api } from "@/lib/api";
 import type { Review, ReviewSummary } from "@/lib/types";
+import { formatCount, formatDate } from "@/lib/format";
+import type { Lang } from "@/lib/i18n";
 
 const MAX_BODY = 1200;
 
@@ -19,7 +21,7 @@ function Avatar({ name }: { name: string }) {
   );
 }
 
-function ReviewRow({ r, lang }: { r: Review; lang: string }) {
+function ReviewRow({ r, lang }: { r: Review; lang: Lang }) {
   const t = useT();
   return (
     <li className="flex gap-3.5 border-t border-line py-5 first:border-t-0 first:pt-0">
@@ -33,7 +35,7 @@ function ReviewRow({ r, lang }: { r: Review; lang: string }) {
             </span>
           )}
           <time className="text-[12px] text-subtle" dateTime={r.created_at}>
-            {new Date(r.created_at).toLocaleDateString(lang === "mn" ? "mn-MN" : "en-GB", { year: "numeric", month: "short", day: "numeric" })}
+            {formatDate(r.created_at, lang)}
           </time>
         </div>
         <Stars rating={r.rating} size={13} />
@@ -70,7 +72,7 @@ function RatingInput({ value, onChange, label }: { value: number; onChange: (n: 
 export function Reviews({ productId, summary, lang }: {
   productId: string;
   summary: ReviewSummary;
-  lang: string;
+  lang: Lang;
 }) {
   const t = useT();
   const token = useAuth(s => s.token);
@@ -129,7 +131,7 @@ export function Reviews({ productId, summary, lang }: {
               <Stars rating={mean} size={16} />
               <span className="num-tabular text-[15px] font-bold text-ink">{mean}</span>
               <span className="text-[13px] text-muted">
-                {count.toLocaleString()} {count === 1 ? t("rev.countOne") : t("rev.countMany")}
+                {formatCount(count)} {count === 1 ? t("rev.countOne") : t("rev.countMany")}
               </span>
             </div>
           ) : (

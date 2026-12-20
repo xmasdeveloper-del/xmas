@@ -2,13 +2,14 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { api, money } from "@/lib/api";
-import { useT } from "@/components/LangProvider";
+import { useLang, useT } from "@/components/LangProvider";
 import { useAuth, useToast } from "@/lib/store";
 import { Skeleton } from "@/components/Skeleton";
 import { CountUp } from "@/components/CountUp";
 import type { LoyaltyAccount } from "@/lib/medusa";
 import { POINTS_CHANGED } from "@/lib/points-events";
 import { walletOf } from "@/lib/wallet";
+import { formatDate } from "@/lib/format";
 
 /**
  * Оноо — the points tab.
@@ -24,6 +25,7 @@ const nf = (n: number) => Math.round(n || 0).toLocaleString("en-US");
 
 export function PointsPanel() {
   const t = useT();
+  const lang = useLang();
   const token = useAuth(s => s.token);
   const showToast = useToast(s => s.show);
 
@@ -144,7 +146,7 @@ export function PointsPanel() {
                       : t("pts.kindAdjust")}
                   </div>
                   <div className="tiny truncate">
-                    {new Date(e.created_at).toLocaleDateString()}
+                    {formatDate(e.created_at, lang)}
                     {/* No code and no note. Both are the shop's own
                         bookkeeping, and the note on rows written before today
                         still reads "…₮ купон" — a word this shop no longer

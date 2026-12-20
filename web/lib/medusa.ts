@@ -150,13 +150,18 @@ async function fetchOrders(token: string): Promise<CustomerOrder[]> {
     id: o.display_id ? `#${o.display_id}` : o.id,
     orderId: o.id,
     total: Math.round(o.total ?? 0),
-    // Medusa fulfillment_status drives the visible order state.
-    status: /delivered/.test(o.fulfillment_status) ? "delivered"
+    // Medusa fulfillment_status drives the visible order state — except that a
+    // cancelled order has no fulfillment at all, so it fell through to
+    // "processing" and told the customer their money was being turned into a
+    // parcel. Cancellation is the one state they most need to read correctly.
+    status: o.status === "canceled" || o.status === "archived" ? "canceled"
+      : /delivered/.test(o.fulfillment_status) ? "delivered"
       : /shipped|fulfilled/.test(o.fulfillment_status) ? "shipped" : "processing",
     createdAt: o.created_at,
     items: (o.items || []).map((it: any) => ({
       id: it.id,
-      name: it.product_title || it.title || "Бараа",
+      // A dash, not a Mongolian word: this line is read in both languages.
+      name: it.product_title || it.title || "—",
       quantity: it.quantity,
       amount: Math.round(Number(it.total ?? (it.unit_price * it.quantity)) || 0),
     })),

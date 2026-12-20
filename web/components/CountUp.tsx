@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { formatCount } from "@/lib/format";
 
 const prefersReduced = () =>
   typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -13,7 +14,7 @@ export function CountUp({
 }: { value: number; duration?: number; format?: (n: number) => string }) {
   const [n, setN] = useState(value);
   const raf = useRef<number>();
-  const fmt = format ?? ((x: number) => Math.round(x).toLocaleString());
+  const fmt = format ?? formatCount;
 
   useEffect(() => {
     if (prefersReduced() || value === 0) { setN(value); return; }

@@ -14,6 +14,7 @@ import { Tabs } from "./_Tabs";
 import { Gallery } from "./_Gallery";
 import { Reveal } from "@/app/[lang]/_components/Reveal";
 import { tFor, type Lang, LOCALES } from "@/lib/i18n";
+import { formatCount } from "@/lib/format";
 
 // ISR: cacheable data fetches + no cookies() → product pages render statically
 // and revalidate in the background (fast LCP).
@@ -135,7 +136,7 @@ export default async function ProductPage({ params }: { params: { lang: Lang; id
                   <Stars rating={summary.rating} size={14} />
                   <span className="num-tabular font-semibold text-ink">{summary.rating}</span>
                   <span className="opacity-40" aria-hidden>·</span>
-                  <span className="num-tabular">{summary.count.toLocaleString()} {t("common.reviews")}</span>
+                  <span className="num-tabular">{formatCount(summary.count)} {t("common.reviews")}</span>
                 </a>
               )}
 

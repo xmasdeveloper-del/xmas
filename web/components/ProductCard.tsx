@@ -11,6 +11,7 @@ import { useT } from "./LangProvider";
 import { pointsFor, type LoyaltyRules } from "@/lib/medusa";
 import type { Product } from "@/lib/types";
 import { useEffect, useState } from "react";
+import { catLabel } from "@/lib/format";
 
 const nf = (n: number) => Math.round(n).toLocaleString("en-US");
 
@@ -112,7 +113,7 @@ export function ProductCard(
         <div className="flex items-start justify-between gap-2 mt-2.5 px-0.5">
           <div className="min-w-0">
             <div className="font-semibold text-[13px] sm:text-[14px] text-ink truncate leading-tight group-hover:text-accent-deep transition-colors">{product.name}</div>
-            <p className="tiny truncate mt-0.5">{t(`cat.${product.category}`)}</p>
+            <p className="tiny truncate mt-0.5">{catLabel(t, product.category)}</p>
           </div>
           <div className="text-right shrink-0">
             <span className="font-display text-[15px] sm:text-[16px] num-tabular block leading-tight text-accent-deep">{money(product.price)}</span>

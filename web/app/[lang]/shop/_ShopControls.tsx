@@ -4,6 +4,7 @@ import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useT } from "@/components/LangProvider";
 import { TYPES } from "@/lib/taxonomy";
+import { catLabel } from "@/lib/format";
 
 // Values match Product.fabric (the sneaker silhouette type) — filtered in medusa.list.
 const TECH_TAGS = [
@@ -160,7 +161,7 @@ export function ShopFilters(
               const active = all ? !activeCategory : activeCategory === c;
               return (
                 <Row key={c} href={hrefWith({ category: all ? null : c })} active={active}>
-                  {t(`cat.${c}` as any)}
+                  {all ? t("cat.all") : catLabel(t, c)}
                 </Row>
               );
             })}
