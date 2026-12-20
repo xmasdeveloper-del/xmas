@@ -103,7 +103,13 @@ export default async function ShopPage({
         <div className="max-w-[1280px] mx-auto">
           {/* Tell the nav which of its links this page is, so a brand page
               lights that brand instead of the generic Дэлгүүр. */}
-          <Nav activeHref={`/${params.lang}/shop${activeCategory ? `?category=${encodeURIComponent(activeCategory)}` : ""}`} />
+          {/* The nav reads this rather than the query string, which would opt
+              every page carrying it out of static rendering. Хямдрал lives in
+              the query, so without it here the sale page was the one page in
+              the shop whose own menu item never lit up. */}
+          <Nav activeHref={`/${params.lang}/shop${
+            searchParams.filter === "sale" ? "?filter=sale" : activeCategory ? `?category=${encodeURIComponent(activeCategory)}` : ""
+          }`} />
 
           {/* Title */}
           <header className="mt-6 sm:mt-8">

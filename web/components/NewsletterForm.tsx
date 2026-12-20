@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useToast } from "@/lib/store";
 import { useT, useLang } from "@/components/LangProvider";
 import { api } from "@/lib/api";
+import { isEmail } from "@/lib/validate";
 
 /**
  * White capsule with the CTA tucked inside — sits on the dark footer card.
@@ -24,7 +25,11 @@ export function NewsletterForm() {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     const address = email.trim();
-    if (!address || busy) return;
+    if (busy) return;
+    // It used to post anything that was not empty, so a list kept for sending
+    // mail could fill with text nobody can send mail to.
+    if (!address) { setError(t("common.required")); return; }
+    if (!isEmail(address)) { setError(t("auth.invalidEmail")); return; }
     setBusy(true);
     setError("");
     try {

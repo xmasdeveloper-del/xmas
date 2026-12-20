@@ -150,7 +150,7 @@ const LoyaltyPage = () => {
     <Container className="divide-y p-0">
       <PageHeader
         title="Онооны систем"
-        description="Худалдан авалт бүрээс оноо цуглуулж, дараагийн худалдан авалтад купон болгон хэрэглэнэ. Сайт болон кассанд адил ажиллана."
+        description="Худалдан авалт бүрээс оноо цуглуулж, дараагийн төлбөрөөс шууд хасна. Сайт болон кассанд адил ажиллана."
         actions={<Button size="small" variant="secondary" onClick={() => void loadOverview()} isLoading={loading}>Шинэчлэх</Button>}
       />
 
@@ -176,7 +176,7 @@ const LoyaltyPage = () => {
               <div>
                 <Text size="small" weight="plus">Оноо цуглуулах</Text>
                 <Text size="xsmall" className="text-ui-fg-subtle">
-                  Хаавал шинэ оноо цугларахаа болино. Цугларсан оноо болон гаргасан купон хүчинтэй хэвээр.
+                  Хаавал шинэ оноо цугларахаа болино. Цугларсан оноо хүчинтэй хэвээр.
                 </Text>
               </div>
               <Switch checked={draft.enabled} onCheckedChange={v => setDraft({ ...draft, enabled: v })} />

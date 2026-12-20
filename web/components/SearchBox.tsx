@@ -30,12 +30,21 @@ export function SearchBox({
   iconSize = 16,
   trailing,
   panelClassName = "",
+  autoFocus = false,
+  onDismiss,
 }: {
   className?: string;
   inputClassName?: string;
   iconSize?: number;
   trailing?: React.ReactNode;
   panelClassName?: string;
+  /** Focus the field as soon as it appears — for the header's icon, which
+      opens this in place of itself and would otherwise open it empty and
+      unfocused, costing a second tap. */
+  autoFocus?: boolean;
+  /** Called on Escape, or on a click outside an empty field, so a header that
+      opened this can put its icon back. */
+  onDismiss?: () => void;
 }) {
   const router = useRouter();
   const t = useT();
@@ -48,6 +57,7 @@ export function SearchBox({
   const [busy, setBusy] = useState(false);
   const [active, setActive] = useState(-1);
   const box = useRef<HTMLDivElement | null>(null);
+  const field = useRef<HTMLInputElement | null>(null);
 
   // Debounced lookup. An empty field previews the popular strip instead, so the
   // dropdown has something to show the moment it opens.
@@ -99,6 +109,22 @@ export function SearchBox({
     go(term ? `/${lang}/shop?q=${encodeURIComponent(term)}` : `/${lang}/shop`);
   }
 
+  // Opened from the header's icon: take the caret with it.
+  useEffect(() => { if (autoFocus) field.current?.focus(); }, [autoFocus]);
+
+  // A field that opened in place of an icon has to be able to close again, and
+  // Escape is where every hand reaches for that.
+  useEffect(() => {
+    if (!onDismiss) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onDismiss(); };
+    const onDown = (e: MouseEvent) => {
+      if (!box.current?.contains(e.target as Node) && !field.current?.value) onDismiss();
+    };
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("mousedown", onDown);
+    return () => { window.removeEventListener("keydown", onKey); window.removeEventListener("mousedown", onDown); };
+  }, [onDismiss]);
+
   function onKeyDown(e: React.KeyboardEvent) {
     if (!open || !items.length) return;
     if (e.key === "ArrowDown") {
@@ -119,6 +145,7 @@ export function SearchBox({
           <SearchIcon width={iconSize} height={iconSize} />
         </button>
         <input
+          ref={field}
           value={q}
           onChange={e => { setQ(e.target.value); setOpen(true); }}
           onFocus={() => setOpen(true)}

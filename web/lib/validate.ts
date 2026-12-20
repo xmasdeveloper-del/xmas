@@ -19,3 +19,23 @@ export const isPhone = (raw: string): boolean => {
   const d = phoneDigits(raw);
   return d.length === 8 && /^[5-9]/.test(d);
 };
+
+/**
+ * An address that could be delivered to.
+ *
+ * Every form in the shop used to accept a single character for a street or a
+ * city, because the only question asked was whether the box was empty. A
+ * courier cannot find "a".
+ */
+export const isText = (raw: string, min = 2): boolean =>
+  String(raw || "").trim().replace(/\s+/g, " ").length >= min;
+
+/**
+ * An e-mail address, by the one rule the whole shop uses.
+ *
+ * The sign-in page checked the shape; the newsletter box took whatever was
+ * typed and posted it, so a list meant for sending mail could fill with text
+ * nobody can send mail to.
+ */
+export const isEmail = (raw: string): boolean =>
+  /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(raw || "").trim());

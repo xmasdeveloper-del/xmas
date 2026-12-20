@@ -13,7 +13,7 @@ import { POINTS_CHANGED } from "@/lib/points-events";
 import type { LoyaltyAccount } from "@/lib/medusa";
 import { medusa } from "@/lib/medusa";
 import { walletOf } from "@/lib/wallet";
-import { isPhone } from "@/lib/validate";
+import { isPhone, isText } from "@/lib/validate";
 import { botxon } from "@/lib/botxon";
 import { BonusPanel } from "./_BonusPanel";
 
@@ -212,8 +212,12 @@ export default function CheckoutPage() {
     // Only the four fields the shop actually needs to deliver: name, address,
     // city and phone. No email (synthesised from the phone below), no surname
     // or postcode.
-    for (const f of ["first_name", "address_1", "city"]) {
-      if (!String(fd.get(f) || "").trim()) er[f] = t("common.required");
+    // Empty was the only thing these rejected, so a single letter counted as a
+    // street and as a city. A courier cannot find "a".
+    for (const [f, min] of [["first_name", 2], ["address_1", 5], ["city", 2]] as const) {
+      const v = String(fd.get(f) || "").trim();
+      if (!v) er[f] = t("common.required");
+      else if (!isText(v, min)) er[f] = t("common.tooShort");
     }
     const phone = String(fd.get("phone") || "").trim();
     if (!phone) er.phone = t("common.required");

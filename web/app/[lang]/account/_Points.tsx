@@ -13,11 +13,10 @@ import { walletOf } from "@/lib/wallet";
 /**
  * Оноо — the points tab.
  *
- * Spending points does not discount the cart. It mints a single-use code worth
- * `points × pointValue`, which is why this panel is built around one action:
- * turn a balance into a code you can read out at the till or paste at
- * checkout. Showing the code immediately, with a copy button, is the whole
- * point — a number that cannot be turned into anything is just a score.
+ * The balance, how it is earned, and where it went. Nothing else: the shopper
+ * does not make a code here and does not carry one to the checkout, because
+ * the checkout spends the balance itself. A code is how a cart applies a
+ * discount — the shop's plumbing, which this page used to put on display.
  */
 
 const EASE: [number, number, number, number] = [0.22, 0.61, 0.36, 1];
@@ -50,16 +49,6 @@ export function PointsPanel() {
   useEffect(() => { void load(); }, [token]);
 
 
-  const copy = async (code: string) => {
-    try {
-      await navigator.clipboard.writeText(code);
-      showToast(t("pts.copied").replace("{code}", code));
-    } catch {
-      // Clipboard blocked (http, or permission denied): the code is on screen,
-      // so say so rather than failing silently.
-      showToast(code);
-    }
-  };
 
   if (loading && !data) {
     return (
@@ -156,8 +145,10 @@ export function PointsPanel() {
                   </div>
                   <div className="tiny truncate">
                     {new Date(e.created_at).toLocaleDateString()}
-                    {e.code ? ` · ${e.code}` : ""}
-                    {e.note ? ` · ${e.note}` : ""}
+                    {/* No code and no note. Both are the shop's own
+                        bookkeeping, and the note on rows written before today
+                        still reads "…₮ купон" — a word this shop no longer
+                        uses. The date and the figure are the line. */}
                   </div>
                 </div>
                 <div className={`shrink-0 text-sm font-bold num-tabular ${e.points > 0 ? "text-green-700" : "text-muted"}`}>

@@ -15,7 +15,7 @@ import { api, money } from "@/lib/api";
 import type { Product } from "@/lib/types";
 import type { CustomerOrder } from "@/lib/medusa";
 import { PointsPanel } from "./_Points";
-import { isPhone } from "@/lib/validate";
+import { isPhone, isText } from "@/lib/validate";
 
 const EASE: [number, number, number, number] = [0.22, 0.61, 0.36, 1];
 
@@ -111,6 +111,7 @@ export default function AccountPage() {
     // “saved”.
     const er: Record<string, string> = {};
     if (!first) er.first = t("common.required");
+    else if (!isText(first, 2)) er.first = t("common.tooShort");
     if (!phone) er.phone = t("common.required");
     else if (!isPhone(phone)) er.phone = t("co.phoneInvalid");
     setSettingsErrors(er);

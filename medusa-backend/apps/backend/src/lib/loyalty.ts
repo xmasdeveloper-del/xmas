@@ -314,7 +314,7 @@ export async function redeemPoints(scope: any, customerId: string, wanted: numbe
     points: -points,
     kind: "redeem",
     code,
-    note: `${amount.toLocaleString("mn-MN")}₮ купон`,
+    note: `${amount.toLocaleString("mn-MN")}₮ хасалт`,
   });
   const entryId = Array.isArray(entry) ? entry[0]?.id : entry?.id;
 

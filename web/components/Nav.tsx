@@ -3,7 +3,7 @@ import { LocaleLink as Link } from "@/components/LocaleLink";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { BagIcon, UserIcon, HeartIcon } from "./Icons";
+import { BagIcon, UserIcon, HeartIcon, SearchIcon } from "./Icons";
 import { SearchBox } from "./SearchBox";
 import { useAuth, useCart, useWish, useUI } from "@/lib/store";
 import { useT, useLang } from "./LangProvider";
@@ -29,9 +29,6 @@ const NAV_LINKS: [href: string, key: string][] = [
   ["/shop?category=The%20North%20Face", "cat.The North Face"],
 ];
 
-// The last of them is the longest word in the row. Between 1280 and 1536 it is
-// what pushes the row into the search box, so below that width it stands down.
-const WIDE_ONLY = NAV_LINKS.length - 1;
 
 // Small circular icon button that carries an animated count badge (shared by the
 // wishlist + cart controls).
@@ -81,6 +78,13 @@ export function Nav({ activeHref }: { activeHref?: string } = {}) {
   // Хямдрал is not one of the brand links — it is a state of the shop, not a
   // corner of it — so it lights from the query rather than from that list.
   const saleHref = "/shop?filter=sale";
+  // The search waits as an icon and opens when it is asked for. It used to hold
+  // 200px at every size and the links gave way instead, so Хямдрал came out
+  // sliced in half behind the field. Widening the window does not help: the bar
+  // is a pill that stops at 1248px, so past that there is no more room to find
+  // — only room to stop spending on a field nobody is typing in. A menu item
+  // either belongs in the bar or does not; it is never half there.
+  const [searchOpen, setSearchOpen] = useState(false);
   const saleActive = here.includes("filter=sale");
 
   // Keyboard: Cmd/Ctrl+K or "/" focuses the visible search input.
@@ -147,7 +151,7 @@ export function Nav({ activeHref }: { activeHref?: string } = {}) {
           always has reserved space and can never be overlapped by the side
           content. Secondary links, search width and the account name scale down
           between lg and xl so nothing ever collides at tighter widths. */}
-      <nav className="hidden lg:flex items-center gap-4 xl:gap-5 pl-4 pr-3 py-0.5">
+      <nav className="relative hidden lg:flex items-center gap-4 xl:gap-5 pl-4 pr-3 py-0.5">
         <Link href="/" aria-label="X-MAS" className="group flex shrink-0 items-center">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/logo.png" alt="X-MAS" className="h-14 xl:h-16 w-auto object-contain transition-transform duration-300 ease-spring group-hover:scale-105" />
@@ -162,7 +166,7 @@ export function Nav({ activeHref }: { activeHref?: string } = {}) {
 
             Below xl they would crowd the search and the account button off the
             bar, so the single Дэлгүүр link carries that width on its own. */}
-        <div className="hidden min-w-0 items-center gap-0.5 xl:flex">
+        <div className={`${searchOpen ? "hidden" : "hidden xl:flex"} shrink-0 items-center gap-0.5`}>
           {NAV_LINKS.map(([href, key], i) => {
             const here = i === activeLink;
             return (
@@ -172,8 +176,6 @@ export function Nav({ activeHref }: { activeHref?: string } = {}) {
                 aria-current={here ? "page" : undefined}
                 prefetch
                 className={`whitespace-nowrap rounded-pill px-4 py-2.5 text-[13.5px] leading-none transition-colors ${
-                  i === WIDE_ONLY ? "hidden 2xl:inline-flex" : ""
-                } ${
                   here ? "bg-ink font-semibold text-white" : "text-muted hover:bg-white/70 hover:text-ink"
                 }`}
               >
@@ -201,22 +203,41 @@ export function Nav({ activeHref }: { activeHref?: string } = {}) {
           // pathname is locale-prefixed ("/mn/shop"), so the old
           // `pathname === "/shop"` was a comparison that could never be true.
           aria-current={activeLink === 0 ? "page" : undefined}
-          className={`relative whitespace-nowrap text-[12px] uppercase tracking-[.12em] font-medium transition-colors xl:hidden ${activeLink === 0 ? "text-ink" : "text-muted hover:text-ink"}`}
+          className={`relative whitespace-nowrap text-[12px] uppercase tracking-[.12em] font-medium transition-colors xl:hidden ${searchOpen ? "hidden" : ""} ${activeLink === 0 ? "text-ink" : "text-muted hover:text-ink"}`}
         >{t("nav.shop")}</Link>
         <Link
           href={saleHref}
           aria-current={saleActive ? "page" : undefined}
-          className={`whitespace-nowrap text-[12px] uppercase tracking-[.12em] font-medium transition-colors xl:hidden ${
+          className={`whitespace-nowrap text-[12px] uppercase tracking-[.12em] font-medium transition-colors xl:hidden ${searchOpen ? "hidden" : ""} ${
             saleActive ? "text-ink" : "text-muted hover:text-ink"
           }`}
         >{t("nav.sale")}</Link>
 
-        <div className="ml-auto flex items-center gap-2 xl:gap-2.5">
+        <div className="ml-auto flex min-w-0 flex-1 items-center justify-end gap-2 xl:gap-2.5">
+          {/* Wide enough for both, and the field stands open. Narrower, it
+              waits as an icon and opens over the links when it is tapped —
+              the bar gives the room back to the menu, which is what a person
+              came to the bar to read. */}
+          {!searchOpen && (
+            <button
+              type="button"
+              onClick={() => setSearchOpen(true)}
+              aria-label={t("nav.search")}
+              aria-expanded={false}
+              className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-surface-2 text-subtle transition-colors hover:bg-white hover:text-ink active:scale-95"
+            >
+              <SearchIcon width={16} height={16} />
+            </button>
+          )}
+          <div className={searchOpen ? "min-w-0 flex-1" : "hidden"}>
           <SearchBox
-            className="flex w-[132px] items-center gap-2.5 rounded-pill border border-transparent bg-surface-2 px-4 py-2.5 transition-all duration-300 focus-within:w-[190px] focus-within:border-line focus-within:bg-white xl:w-[160px] xl:focus-within:w-[220px] 2xl:w-[200px] 2xl:focus-within:w-[260px]"
+            autoFocus={searchOpen}
+            onDismiss={searchOpen ? () => setSearchOpen(false) : undefined}
+            className="flex w-full items-center gap-2.5 rounded-pill border border-line bg-white px-4 py-2.5 shadow-soft"
             inputClassName="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-subtle"
             panelClassName="min-w-[320px]"
           />
+          </div>
           <LangToggle/>
           {Wish}
           {Bag}

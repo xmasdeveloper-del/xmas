@@ -6,6 +6,7 @@ import { useAuth, useToast } from "@/lib/store";
 import { useT, useLang } from "@/components/LangProvider";
 import { api } from "@/lib/api";
 import { EyeIcon, EyeOffIcon, ChevronLeft } from "@/components/Icons";
+import { isEmail, isText } from "@/lib/validate";
 
 function pwScore(pw: string): 0 | 1 | 2 | 3 {
   if (!pw) return 0;
@@ -69,7 +70,8 @@ export default function AuthPage() {
   function validate() {
     const er: Record<string, string> = {};
     if (isReg && !form.name.trim()) er.name = t("common.required");
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) er.email = t("auth.invalidEmail");
+    else if (isReg && !isText(form.name, 2)) er.name = t("common.tooShort");
+    if (!isEmail(form.email)) er.email = t("auth.invalidEmail");
     if (!isForgot && form.password.length < (isReg ? 8 : 1)) er.password = isReg ? t("auth.min8") : t("common.required");
     setErrors(er);
     return Object.keys(er).length === 0;
