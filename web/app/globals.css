@@ -378,3 +378,13 @@ html.lenis, html.lenis body { height: auto; }
     0 6px 16px -10px rgba(22, 21, 21, 0.5);
 }
 .liquid-chip:hover { background: rgba(255, 255, 255, 0.78); }
+
+/* The shop's filter rail, when it is taller than the screen. A full-width
+   system scrollbar beside a 236px column reads as a second page; this is the
+   thin, quiet kind that most shops use, and it only appears on hover. */
+.rail-scroll { scrollbar-width: thin; scrollbar-color: transparent transparent; }
+.rail-scroll:hover { scrollbar-color: rgba(22, 21, 21, .22) transparent; }
+.rail-scroll::-webkit-scrollbar { width: 6px; }
+.rail-scroll::-webkit-scrollbar-track { background: transparent; }
+.rail-scroll::-webkit-scrollbar-thumb { background: transparent; border-radius: 999px; }
+.rail-scroll:hover::-webkit-scrollbar-thumb { background: rgba(22, 21, 21, .22); }

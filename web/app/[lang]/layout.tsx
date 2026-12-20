@@ -8,6 +8,7 @@ import { CartDrawer } from "@/components/CartDrawer";
 import { QuickViewModal } from "@/components/QuickViewModal";
 import { FlyLayer } from "@/components/FlyLayer";
 import { SmoothScroll } from "@/components/SmoothScroll";
+import { TopOnReload } from "@/components/TopOnReload";
 import { SessionKeeper } from "@/components/SessionKeeper";
 import { NavProgress } from "@/components/NavProgress";
 import { LangProvider } from "@/components/LangProvider";
@@ -49,6 +50,7 @@ export default function LangLayout({ children, params }: { children: React.React
         <LangProvider lang={lang}>
           <NavProgress />
           <SmoothScroll />
+          <TopOnReload />
           <SessionKeeper />
           <main id="main">{children}</main>
           <Toast />

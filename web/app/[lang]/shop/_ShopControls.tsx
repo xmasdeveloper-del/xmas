@@ -266,11 +266,16 @@ export function ShopFilters(
         {filtersActive && <span className="h-1.5 w-1.5 rounded-full bg-accent"/>}
       </button>
 
-      {/* Desktop: the rail, which stays with you down the page. */}
-      {/* No inner scroller. Pinning a column that is taller than the window
-          puts a second scrollbar on the page and hides its own bottom, so the
-          rail simply travels with the page, as the filters on any shop do. */}
-      <aside className="hidden lg:block lg:w-[236px] lg:shrink-0">
+      {/* Desktop: the rail, pinned beside the results.
+          It used to travel with the page, so three rows into the grid the
+          filters had scrolled off the top and changing one meant going back up
+          for them. It stays now. The objection to pinning was that a column
+          taller than the window hides its own bottom — so it carries its own
+          scrollbar, and only when it needs one: it is as tall as its contents
+          up to the height of the screen, and scrolls within itself after that.
+          `data-lenis-prevent` keeps the page’s smooth-scrolling from
+          swallowing the wheel while the pointer is over it. */}
+      <aside className="hidden lg:block lg:w-[236px] lg:shrink-0 lg:sticky lg:top-[92px] lg:max-h-[calc(100vh-108px)] lg:overflow-y-auto lg:overscroll-contain rail-scroll" data-lenis-prevent>
         <div className="rounded-2xl border border-line bg-white p-4 shadow-soft">
           {heading}
           <div className="mt-4">{panel}</div>
