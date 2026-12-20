@@ -559,7 +559,7 @@ function Photo({ src, alt, full, onFit }: { src: string; alt: string; full: bool
   // complete before React attaches anything, so its load event never fires and
   // the measurement would never arrive.
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src={src} alt={alt} draggable={false} ref={measure} onLoad={(e) => measure(e.currentTarget)} className={`pointer-events-none absolute inset-x-0 bottom-0 size-auto w-full select-none object-contain object-top ${full ? "top-0 h-full" : "top-[8%] h-[92%]"}`} />;
+  return <img src={src} alt={alt} draggable={false} decoding="async" ref={measure} onLoad={(e) => measure(e.currentTarget)} className={`pointer-events-none absolute inset-x-0 bottom-0 size-auto w-full select-none object-contain object-top ${full ? "top-0 h-full" : "top-[8%] h-[92%]"}`} />;
 }
 
 type Sim = {
