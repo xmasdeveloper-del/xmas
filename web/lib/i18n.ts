@@ -243,7 +243,7 @@ const en: Dict = {
   "cookie.text": "We use essential cookies to run the store and, with your consent, analytics to improve it.",
   "cookie.accept": "Accept", "cookie.decline": "Essential only",
   "common.decrease": "Decrease quantity", "common.increase": "Increase quantity", "common.rating": "Rating",
-  "common.quickView": "Quick view", "common.viewDetails": "View details",
+  "common.quickView": "View product", "common.viewDetails": "View details",
   "common.chooseSize": "Choose a size",
   "sg.eu": "EU", "sg.us": "US", "sg.uk": "UK", "sg.cm": "Foot (cm)",
   "sg.note": "Measure your foot heel-to-toe in cm. Between sizes? Size up for a roomier fit.",
@@ -332,7 +332,7 @@ const en: Dict = {
   "shop.tLifestyle": "Lifestyle", "shop.tRunning": "Running", "shop.tSkate": "Skate", "shop.tCanvas": "Canvas",
   "shop.emptyTitle": "Nothing here yet", "shop.emptyDesc": "Try a different brand.", "shop.reset": "Reset", "shop.loadMore": "Load more",
   // mobile tab bar
-  "tab.home": "Home", "tab.shop": "Shop", "tab.cart": "Cart", "tab.me": "Me",
+  "tab.home": "Home", "tab.shop": "Search", "tab.cart": "Cart", "tab.me": "Me",
 };
 
 const mn: Dict = {
@@ -552,7 +552,7 @@ const mn: Dict = {
   "cookie.text": "Дэлгүүрийг ажиллуулахад зайлшгүй cookie, таны зөвшөөрлөөр сайжруулах аналитик ашиглана.",
   "cookie.accept": "Зөвшөөрөх", "cookie.decline": "Зөвхөн шаардлагатай",
   "common.decrease": "Тоо хорогдуулах", "common.increase": "Тоо нэмэгдүүлэх", "common.rating": "Үнэлгээ",
-  "common.quickView": "Хурдан үзэх", "common.viewDetails": "Дэлгэрэнгүй үзэх",
+  "common.quickView": "Бараа үзэх", "common.viewDetails": "Дэлгэрэнгүй үзэх",
   "common.chooseSize": "Хэмжээгээ сонгох",
   "sg.eu": "EU", "sg.us": "US", "sg.uk": "UK", "sg.cm": "Улын урт (см)",
   "sg.note": "Хөлийнхөө уртыг өсгийнөөс хурууны үзүүр хүртэл см-ээр хэмжинэ. Хоёр хэмжээний дунд бол томыг сонго.",
@@ -641,7 +641,7 @@ const mn: Dict = {
   "shop.tLifestyle": "Lifestyle", "shop.tRunning": "Гүйлт", "shop.tSkate": "Скейт", "shop.tCanvas": "Даавуу",
   "shop.emptyTitle": "Энд одоохондоо юм алга", "shop.emptyDesc": "Өөр брэнд сонгож үзнэ үү.", "shop.reset": "Шинэчлэх", "shop.loadMore": "Цааш үзэх",
   // mobile tab bar
-  "tab.home": "Нүүр", "tab.shop": "Дэлгүүр", "tab.cart": "Сагс", "tab.me": "Би",
+  "tab.home": "Нүүр", "tab.shop": "Бараа хайх", "tab.cart": "Сагс", "tab.me": "Би",
 };
 
 const DICTS: Record<Lang, Dict> = { en, mn };
