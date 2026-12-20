@@ -18,7 +18,7 @@ type Dict = Record<string, string>;
 
 const en: Dict = {
   // nav
-  "nav.shop": "Shop", "nav.men": "Men", "nav.women": "Women", "nav.trending": "Trending",
+  "nav.shop": "Shop", "nav.sale": "Sale", "nav.men": "Men", "nav.women": "Women", "nav.trending": "Trending",
   "nav.seasonal": "New drops", "nav.accessories": "Sale",
   "nav.search": "Search sneakers…", "nav.searchShort": "Search…", "nav.signin": "Sign in",
   "nav.searchSuggest": "Popular right now", "nav.searchResults": "Matches",
@@ -336,7 +336,7 @@ const en: Dict = {
 };
 
 const mn: Dict = {
-  "nav.shop": "Дэлгүүр", "nav.men": "Эрэгтэй", "nav.women": "Эмэгтэй", "nav.trending": "Тренд",
+  "nav.shop": "Дэлгүүр", "nav.sale": "Хямдрал", "nav.men": "Эрэгтэй", "nav.women": "Эмэгтэй", "nav.trending": "Тренд",
   "nav.seasonal": "Шинэ бараа", "nav.accessories": "Хямдрал",
   "nav.search": "Пүүз хайх…", "nav.searchShort": "Хайх…", "nav.signin": "Нэвтрэх",
   "nav.searchSuggest": "Эрэлттэй байгаа", "nav.searchResults": "Илэрц",

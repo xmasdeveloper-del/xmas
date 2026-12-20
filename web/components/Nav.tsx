@@ -74,6 +74,10 @@ export function Nav({ activeHref }: { activeHref?: string } = {}) {
   // page opened with Дэлгүүр lit as though that were where you are.
   const here = activeHref ?? pathname;
   const activeLink = NAV_LINKS.findIndex(([h]) => localePath(h, lang) === here);
+  // Хямдрал is not one of the brand links — it is a state of the shop, not a
+  // corner of it — so it lights from the query rather than from that list.
+  const saleHref = "/shop?filter=sale";
+  const saleActive = here.includes("filter=sale");
 
   // Keyboard: Cmd/Ctrl+K or "/" focuses the visible search input.
   useEffect(() => {
@@ -125,6 +129,24 @@ export function Nav({ activeHref }: { activeHref?: string } = {}) {
             }
           />
         </div>
+        {/* Хямдрал on a phone. The bar below lg carries no links at all —
+            logo, search, then the controls — so without this the one thing the
+            shop most wants pointed at was reachable on a desktop and nowhere
+            else. Short, because the room here is the search box’s. */}
+        <Link
+          href={saleHref}
+          aria-label={t("nav.sale")}
+          aria-current={saleActive ? "page" : undefined}
+          className={`grid h-11 w-11 shrink-0 place-items-center rounded-pill text-[15px] font-bold leading-none text-white transition-colors sm:w-auto sm:px-3 sm:text-[11px] sm:font-semibold sm:uppercase sm:tracking-[.08em] ${
+            saleActive ? "bg-accent-deep" : "bg-accent hover:bg-accent-deep"
+          }`}
+        >
+          {/* The bar at 375px is the logo, the search and three controls; the
+              word would take the search’s last inch. A per cent sign says
+              sale in any language and costs a circle. */}
+          <span aria-hidden className="sm:hidden">%</span>
+          <span className="hidden sm:inline">{t("nav.sale")}</span>
+        </Link>
         {/* The balance travels on a phone too. It lived only in the desktop
             bar, so the device most of the shopping happens on was the one
             that never mentioned the scheme. Compact here: the spark and the
@@ -171,6 +193,19 @@ export function Nav({ activeHref }: { activeHref?: string } = {}) {
               </Link>
             );
           })}
+          {/* Set apart on purpose. The brand links say where to look; this one
+              says what is cheap, and a shop that is running a sale should not
+              make you go looking for it. */}
+          <Link
+            href={saleHref}
+            aria-current={saleActive ? "page" : undefined}
+            prefetch
+            className={`ml-1 whitespace-nowrap rounded-pill px-4 py-2.5 text-[13.5px] font-semibold uppercase leading-none tracking-[.06em] transition-colors ${
+              saleActive ? "bg-accent-deep text-white" : "bg-accent text-white hover:bg-accent-deep"
+            }`}
+          >
+            {t("nav.sale")}
+          </Link>
         </div>
         <Link
           href="/shop"
@@ -179,6 +214,13 @@ export function Nav({ activeHref }: { activeHref?: string } = {}) {
           aria-current={activeLink === 0 ? "page" : undefined}
           className={`relative whitespace-nowrap text-[12px] uppercase tracking-[.12em] font-medium transition-colors xl:hidden ${activeLink === 0 ? "text-ink" : "text-muted hover:text-ink"}`}
         >{t("nav.shop")}</Link>
+        <Link
+          href={saleHref}
+          aria-current={saleActive ? "page" : undefined}
+          className={`whitespace-nowrap rounded-pill px-3 py-1.5 text-[11px] font-semibold uppercase leading-none tracking-[.1em] text-white transition-colors xl:hidden ${
+            saleActive ? "bg-accent-deep" : "bg-accent hover:bg-accent-deep"
+          }`}
+        >{t("nav.sale")}</Link>
 
         <div className="ml-auto flex items-center gap-2 xl:gap-2.5">
           <SearchBox
