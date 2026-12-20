@@ -1185,9 +1185,25 @@ export function ClothingRailHero({
           the call to action — sat underneath a jacket. Pressing "see all the
           products" opened the jacket that happened to be over it. */}
       <div className="relative z-40 flex flex-col items-center gap-3 px-6 pb-6 pt-1 text-center">
-        <div id={`${uid}-caption`} aria-live="polite" className="min-h-[2.75rem]">
-          <p key={current?.id ?? "caption"} className="animate-fade-in text-sm font-medium motion-reduce:animate-none">{current ? current.name : caption}</p>
-          {current?.description && <p key={`${current.id}-d`} className="mx-auto mt-1 max-w-[42ch] text-[13px] leading-relaxed text-muted-foreground">{current.description}</p>}
+        {/* A fixed height, not a floor.
+            This line is the page's whole layout shift. It held one line of
+            caption until a piece turned to the front, then took the piece's
+            name — which wraps to two or three lines on a phone — and grew a
+            description underneath it, and everything below the rail moved. It
+            moved again each time the rail turned the next piece, and again
+            when the web fonts arrived and the wrapping changed: Lighthouse
+            named this element and those font files together, 0.573 of a 0.575
+            total.
+            So the box is the size of its worst case from the first frame, and
+            the text is clamped so it can never ask for more. Nothing below it
+            can be pushed by what it is saying. */}
+        <div
+          id={`${uid}-caption`}
+          aria-live="polite"
+          className="h-[5.5rem] overflow-hidden sm:h-[4.75rem]"
+        >
+          <p key={current?.id ?? "caption"} className="animate-fade-in line-clamp-2 text-sm font-medium motion-reduce:animate-none">{current ? current.name : caption}</p>
+          {current?.description && <p key={`${current.id}-d`} className="mx-auto mt-1 line-clamp-2 max-w-[42ch] text-[13px] leading-relaxed text-muted-foreground">{current.description}</p>}
         </div>
         {action}
       </div>
