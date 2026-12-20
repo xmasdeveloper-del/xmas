@@ -15,6 +15,7 @@ import { api, money } from "@/lib/api";
 import type { Product } from "@/lib/types";
 import type { CustomerOrder } from "@/lib/medusa";
 import { PointsPanel } from "./_Points";
+import { isPhone } from "@/lib/validate";
 
 const EASE: [number, number, number, number] = [0.22, 0.61, 0.36, 1];
 
@@ -104,10 +105,14 @@ export default function AccountPage() {
     const first = String(fd.get("first") || "").trim();
     const last = String(fd.get("last") || "").trim();
     const phone = String(fd.get("phone") || "").trim();
-    // Inline validation — first name required, phone format-checked when present.
+    // The telephone is how the shop reaches a customer — there is no e-mail on
+    // this profile — so an empty one is not something to save quietly. It used
+    // to be optional here, and pressing save over a blank field answered
+    // “saved”.
     const er: Record<string, string> = {};
     if (!first) er.first = t("common.required");
-    if (phone && !/^[0-9+()\-\s]{6,}$/.test(phone)) er.phone = t("co.phoneInvalid");
+    if (!phone) er.phone = t("common.required");
+    else if (!isPhone(phone)) er.phone = t("co.phoneInvalid");
     setSettingsErrors(er);
     if (Object.keys(er).length) { setSettingsBanner({ ok: false, text: t("co.checkFields") }); return; }
     setSettingsBanner(null);
@@ -272,7 +277,7 @@ export default function AccountPage() {
                   className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <Field name="first" label={t("co.firstName")} defaultValue={user.firstName} error={settingsErrors.first}/>
                   <Field name="last" label={t("co.lastName")} defaultValue={user.lastName}/>
-                  <Field name="phone" label={t("co.phone")} defaultValue={user.phone} full error={settingsErrors.phone}/>
+                  <Field name="phone" label={t("co.phone")} defaultValue={user.phone} full required error={settingsErrors.phone}/>
                   {settingsBanner && (
                     <div role="alert" className={`sm:col-span-2 flex items-center gap-2.5 rounded-xl border px-4 py-3 text-[13px] ${settingsBanner.ok ? "border-green-200 bg-green-50 text-green-700" : "border-red-200 bg-red-50 text-red-700"}`}>
                       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" className="shrink-0" aria-hidden>
@@ -407,10 +412,10 @@ function Empty({ msg, cta }: { msg: string; cta?: boolean }) {
     </div>
   );
 }
-function Field({ label, defaultValue, full, type = "text", name, readOnly, error }: { label: string; defaultValue?: string; full?: boolean; type?: string; name?: string; readOnly?: boolean; error?: string }) {
+function Field({ label, defaultValue, full, type = "text", name, readOnly, required, error }: { label: string; defaultValue?: string; full?: boolean; type?: string; name?: string; readOnly?: boolean; required?: boolean; error?: string }) {
   return (
     <label className={`field group flex flex-col gap-1.5 ${full ? "sm:col-span-2" : ""} ${error ? "[&_input]:border-red-400 [&_input:focus]:border-red-400" : ""}`}>
-      <span className="text-xs font-medium text-muted transition-colors group-focus-within:text-accent-deep">{label}</span>
+      <span className="text-xs font-medium text-muted transition-colors group-focus-within:text-accent-deep">{label}{required && <span aria-hidden className="text-accent"> *</span>}</span>
       <input type={type} name={name} defaultValue={defaultValue} readOnly={readOnly} aria-invalid={!!error} className={readOnly ? "opacity-60 cursor-not-allowed" : undefined}/>
       {error && <span role="alert" className="text-[11px] text-red-500">{error}</span>}
     </label>

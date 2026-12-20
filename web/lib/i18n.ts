@@ -3,7 +3,6 @@ export const LANGS: Lang[] = ["mn", "en"];
 export const LOCALES = LANGS;
 export const DEFAULT_LANG: Lang = "mn";
 export const isLang = (v: unknown): v is Lang => v === "mn" || v === "en";
-
 /**
  * An internal path inside the current locale — what `LocaleLink` does to an
  * href, for the places that push a route by hand instead of rendering a link.
@@ -13,9 +12,7 @@ export function localePath(href: string, lang: string) {
   if (href === `/${lang}` || href.startsWith(`/${lang}/`)) return href;
   return href === "/" ? `/${lang}` : `/${lang}${href}`;
 }
-
 type Dict = Record<string, string>;
-
 const en: Dict = {
   // nav
   "nav.shop": "Shop", "nav.sale": "Sale", "nav.men": "Men", "nav.women": "Women", "nav.trending": "Trending",
@@ -66,7 +63,6 @@ const en: Dict = {
   "home.trendingBlurb": "UGG sheepskin boots and slippers, in stock in Ulaanbaatar. Standard delivery 3–5 working days, express 1–2.",
   "home.bestSeller": "Best seller", "home.fanFav": "Fan favorite",
   "home.vibe": "Choose your vibe",
-
   // ===== Selkirk-style sneaker collection landing =====
   "strike.badge": "X-MAS · WINTER 2026",
   // ===== Editorial hero =====
@@ -152,7 +148,7 @@ const en: Dict = {
   "co.wireTitle": "QPay & bank apps", "co.wireSub": "Scan with QPay or pay from any Mongolian bank app",
   "co.wireNote": "You'll get a QR to scan (or tap your bank app) — this page confirms automatically.",
   "co.payWire": "Pay with QPay", "co.starting": "Starting payment…",
-  "co.phoneInvalid": "Enter a valid phone number", "co.checkFields": "Please check the highlighted fields.",
+  "co.phoneInvalid": "Enter an 8-digit phone number", "co.checkFields": "Please check the highlighted fields.",
   "co.terms": "By placing this order you agree to our Terms & Privacy.",
   "co.termsPre": "By placing this order you agree to our", "co.termsPost": ".",
   "co.order": "Order",
@@ -182,7 +178,6 @@ const en: Dict = {
   "wish.title": "Your favorites", "wish.items": "saved", "wish.emptyTitle": "No favorites yet",
   "wish.emptyDesc": "Tap the heart on any sneaker to keep it here for later.", "wish.browse": "Explore the shop", "wish.clear": "Clear all",
   "acc.statOrders": "Orders", "acc.statSpent": "Spent", "acc.statWishlist": "Wishlist", "acc.statPoints": "Points",
-
   "home.footwear": "Footwear", "home.allFootwear": "All footwear",
   "home.outerwear": "Outerwear", "home.allOuterwear": "All outerwear",
   "home.saleShelf": "On sale", "home.allSale": "See the sale",
@@ -192,31 +187,21 @@ const en: Dict = {
   // points (Оноо)
   "acc.points": "Points",
   "bonus.title": "Bonus", "bonus.balance": "Your bonus points",
-  "bonus.toGo": "{n} more to your first coupon", "bonus.ready": "Ready for a {amount} coupon",
   "bonus.recent": "Latest", "bonus.empty": "Nothing yet — your next purchase starts it off.",
   "bonus.manage": "History and spending",
   "pts.balance": "Your points", "pts.unit": "pts",
-  "pts.toGo": "{n} more points to your first coupon (from {min}).",
-  "pts.spendable": "Ready to turn into a {amount} coupon.",
+  "pts.spendable": "Worth {amount} at the checkout.",
   "pts.howTitle": "How points work",
   "pts.how1": "Every purchase earns {pct}% back — a ₮100,000 order is {points} points.",
   "pts.how2": "1 point = {value} when you spend it.",
-  "pts.how3": "Turn {min} points or more into a single-use coupon code.",
-  "pts.paused": "Earning is paused for now. Your points and coupons stay valid.",
-  "pts.spendTitle": "Turn points into a coupon",
-  "pts.spendNote": "You get a one-time code worth your points. Use it at checkout or read it out in the shop.",
+  "pts.paused": "Earning is paused for now. The points you have stay valid.",
   "pts.all": "All of it", "pts.amountLabel": "Points to spend",
-  "pts.redeem": "Make a coupon", "pts.minting": "Making…",
-  "pts.willMint": "You get a {amount} coupon.",
   "pts.tooFew": "At least {min} points.", "pts.tooMany": "You have {n} points.",
-  "pts.yourCode": "Your coupon code", "pts.copy": "Copy",
-  "pts.codeWorth": "Worth {amount} — one use.",
   "pts.copied": "{code} copied", "pts.minted": "{code} is yours",
-  "pts.couponsTitle": "Coupons in hand", "pts.until": "until",
   "pts.historyTitle": "Points history", "pts.historyEmpty": "Nothing yet. Your next purchase starts it off.",
-  "pts.kindEarn": "Earned on a purchase", "pts.kindRedeem": "Turned into a coupon",
+  "pts.kindEarn": "Earned on a purchase", "pts.kindRedeem": "Spent on an order",
   "pts.kindAdjust": "Added by the shop", "pts.kindRevert": "Returned",
-  "pts.loadError": "Could not load your points.", "pts.redeemError": "Could not make a coupon.",
+  "pts.loadError": "Could not load your points.", "pts.redeemError": "Could not use your points.",
   "pts.retry": "Try again",
   "acc.statAddresses": "Addresses", "acc.summary": "Summary", "acc.totalSpent": "Total spent", "acc.noAddress": "No saved addresses yet.", "acc.address": "Address", "acc.qpayNote": "Paid securely via bank apps", "acc.saveError": "Could not save. Try again.",
   "acc.dangerZone": "Danger zone", "acc.deleteDesc": "Request deletion of your personal data. Order records are kept as required by law; an admin will process your request.", "acc.deleteRequest": "Request data deletion", "acc.deleteConfirm": "Request deletion of your account data? You will be signed out.", "acc.deleteRequested": "Deletion request submitted.",
@@ -334,7 +319,6 @@ const en: Dict = {
   // mobile tab bar
   "tab.home": "Home", "tab.shop": "Search", "tab.cart": "Cart", "tab.me": "Me",
 };
-
 const mn: Dict = {
   "nav.shop": "Дэлгүүр", "nav.sale": "Хямдрал", "nav.men": "Эрэгтэй", "nav.women": "Эмэгтэй", "nav.trending": "Тренд",
   "nav.seasonal": "Шинэ бараа", "nav.accessories": "Хямдрал",
@@ -381,7 +365,6 @@ const mn: Dict = {
   "home.trendingBlurb": "UGG хонин ноосон гутал, гэрийн шаахай — Улаанбаатарт бэлэн. Стандарт хүргэлт 3–5 ажлын өдөр, шуурхай нь 1–2.",
   "home.bestSeller": "Шилдэг борлуулалт", "home.fanFav": "Фенүүдийн сонголт",
   "home.vibe": "Хэв маягаа сонго",
-
   // ===== Selkirk-style sneaker collection landing =====
   "strike.badge": "X-MAS · ӨВӨЛ 2026",
   // ===== Нүүр хуудасны үндсэн хэсэг =====
@@ -465,7 +448,7 @@ const mn: Dict = {
   "co.wireTitle": "QPay ба банкны апп", "co.wireSub": "QPay-аар уншуулах эсвэл дурын банкны аппаар төлөх",
   "co.wireNote": "Уншуулах QR код гарна (эсвэл банкны аппаа дарна) — энэ хуудас автоматаар баталгаажна.",
   "co.payWire": "QPay-ээр төлөх", "co.starting": "Төлбөр эхлүүлж байна…",
-  "co.phoneInvalid": "Зөв утасны дугаар оруулна уу", "co.checkFields": "Улаанаар тэмдэглэсэн талбаруудыг шалгана уу.",
+  "co.phoneInvalid": "8 оронтой утасны дугаар оруулна уу", "co.checkFields": "Улаанаар тэмдэглэсэн талбаруудыг шалгана уу.",
   "co.terms": "Захиалга өгснөөр та Үйлчилгээний нөхцөл, Нууцлалыг зөвшөөрнө.",
   "co.termsPre": "Захиалга өгснөөр та", "co.termsPost": "-ыг зөвшөөрнө.",
   "co.order": "Захиалга",
@@ -492,7 +475,6 @@ const mn: Dict = {
   "wish.title": "Таны дуртай", "wish.items": "хадгалсан", "wish.emptyTitle": "Одоохондоо хоосон байна",
   "wish.emptyDesc": "Пүүзний зүрх дээр дарж энд хадгалж, дараа үзээрэй.", "wish.browse": "Дэлгүүр үзэх", "wish.clear": "Бүгдийг цэвэрлэх",
   "acc.statOrders": "Захиалга", "acc.statSpent": "Зарцуулсан", "acc.statWishlist": "Хадгалсан", "acc.statPoints": "Оноо",
-
   "home.footwear": "Гутал", "home.allFootwear": "Бүх гутлыг үзэх",
   "home.outerwear": "Хувцас", "home.allOuterwear": "Бүх хувцсыг үзэх",
   "home.saleShelf": "Хямдрал", "home.allSale": "Бүх хямдралыг үзэх",
@@ -502,27 +484,17 @@ const mn: Dict = {
   // points (Оноо)
   "acc.points": "Оноо",
   "bonus.title": "Бонус", "bonus.balance": "Таны бонус оноо",
-  "bonus.toGo": "Эхний купон хүртэл {n} оноо", "bonus.ready": "{amount}-ийн купон болгоход бэлэн",
   "bonus.recent": "Сүүлийн хөдөлгөөн", "bonus.empty": "Хоосон — дараагийн худалдан авалтаас эхэлнэ.",
   "bonus.manage": "Түүх, зарцуулалт",
   "pts.balance": "Таны оноо", "pts.unit": "оноо",
-  "pts.toGo": "Эхний купон хүртэл {n} оноо дутуу ({min} оноогоос).",
-  "pts.spendable": "{amount}-ийн купон болгоход бэлэн.",
+  "pts.spendable": "Төлбөрөөс {amount} хасагдана.",
   "pts.howTitle": "Оноо хэрхэн ажилладаг",
   "pts.how1": "Худалдан авалт бүрээс {pct}% оноо — 100,000₮ худалдан авалт {points} оноо.",
   "pts.how2": "Хэрэглэхэд 1 оноо = {value}.",
-  "pts.how3": "{min} ба түүнээс дээш оноог нэг удаа хэрэглэх купон болгоно.",
-  "pts.paused": "Шинэ оноо цуглуулахыг түр хаасан. Цугларсан оноо, купон хүчинтэй хэвээр.",
-  "pts.spendTitle": "Оноогоо купон болгох",
-  "pts.spendNote": "Оноондоо тэнцэх, нэг удаа хэрэглэх код гарна. Сайт дээр эсвэл дэлгүүрт уншуулж хэрэглэнэ.",
+  "pts.paused": "Шинэ оноо цуглуулахыг түр хаасан. Цугларсан оноо хүчинтэй хэвээр.",
   "pts.all": "Бүгдийг", "pts.amountLabel": "Хэрэглэх оноо",
-  "pts.redeem": "Купон болгох", "pts.minting": "Үүсгэж байна…",
-  "pts.willMint": "{amount}-ийн купон гарна.",
   "pts.tooFew": "Хамгийн багадаа {min} оноо.", "pts.tooMany": "Танд {n} оноо байна.",
-  "pts.yourCode": "Таны купоны код", "pts.copy": "Хуулах",
-  "pts.codeWorth": "{amount} — нэг удаа хэрэглэнэ.",
   "pts.copied": "{code} хуулагдлаа", "pts.minted": "{code} код гарлаа",
-  "pts.couponsTitle": "Хэрэглээгүй купон", "pts.until": "хүртэл",
   "pts.historyTitle": "Онооны хөдөлгөөн", "pts.historyEmpty": "Хоосон байна. Дараагийн худалдан авалтаас оноо цуглана.",
   "pts.kindEarn": "Худалдан авалтаас", "pts.kindRedeem": "Купон болгосон",
   "pts.kindAdjust": "Дэлгүүрээс нэмсэн", "pts.kindRevert": "Буцаалт",
@@ -643,9 +615,7 @@ const mn: Dict = {
   // mobile tab bar
   "tab.home": "Нүүр", "tab.shop": "Бараа хайх", "tab.cart": "Сагс", "tab.me": "Би",
 };
-
 const DICTS: Record<Lang, Dict> = { en, mn };
-
 export function tFor(lang: Lang) {
   const d = DICTS[lang] || mn;
   return (key: string) => d[key] ?? en[key] ?? key;

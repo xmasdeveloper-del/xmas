@@ -29,6 +29,10 @@ const NAV_LINKS: [href: string, key: string][] = [
   ["/shop?category=The%20North%20Face", "cat.The North Face"],
 ];
 
+// The last of them is the longest word in the row. Between 1280 and 1536 it is
+// what pushes the row into the search box, so below that width it stands down.
+const WIDE_ONLY = NAV_LINKS.length - 1;
+
 // Small circular icon button that carries an animated count badge (shared by the
 // wishlist + cart controls).
 function CountBadge({ count }: { count: number }) {
@@ -129,24 +133,6 @@ export function Nav({ activeHref }: { activeHref?: string } = {}) {
             }
           />
         </div>
-        {/* Хямдрал on a phone. The bar below lg carries no links at all —
-            logo, search, then the controls — so without this the one thing the
-            shop most wants pointed at was reachable on a desktop and nowhere
-            else. Short, because the room here is the search box’s. */}
-        <Link
-          href={saleHref}
-          aria-label={t("nav.sale")}
-          aria-current={saleActive ? "page" : undefined}
-          className={`grid h-11 w-11 shrink-0 place-items-center rounded-pill text-[15px] font-bold leading-none text-white transition-colors sm:w-auto sm:px-3 sm:text-[11px] sm:font-semibold sm:uppercase sm:tracking-[.08em] ${
-            saleActive ? "bg-accent-deep" : "bg-accent hover:bg-accent-deep"
-          }`}
-        >
-          {/* The bar at 375px is the logo, the search and three controls; the
-              word would take the search’s last inch. A per cent sign says
-              sale in any language and costs a circle. */}
-          <span aria-hidden className="sm:hidden">%</span>
-          <span className="hidden sm:inline">{t("nav.sale")}</span>
-        </Link>
         {/* The balance travels on a phone too. It lived only in the desktop
             bar, so the device most of the shopping happens on was the one
             that never mentioned the scheme. Compact here: the spark and the
@@ -186,6 +172,8 @@ export function Nav({ activeHref }: { activeHref?: string } = {}) {
                 aria-current={here ? "page" : undefined}
                 prefetch
                 className={`whitespace-nowrap rounded-pill px-4 py-2.5 text-[13.5px] leading-none transition-colors ${
+                  i === WIDE_ONLY ? "hidden 2xl:inline-flex" : ""
+                } ${
                   here ? "bg-ink font-semibold text-white" : "text-muted hover:bg-white/70 hover:text-ink"
                 }`}
               >
@@ -193,15 +181,16 @@ export function Nav({ activeHref }: { activeHref?: string } = {}) {
               </Link>
             );
           })}
-          {/* Set apart on purpose. The brand links say where to look; this one
-              says what is cheap, and a shop that is running a sale should not
-              make you go looking for it. */}
+          {/* Хямдрал reads as one of the links, because that is what it is.
+              It was an accent pill, which at this width pushed the row into
+              the search box and came out clipped behind it — and a coloured
+              badge among plain links is a shout where the others speak. */}
           <Link
             href={saleHref}
             aria-current={saleActive ? "page" : undefined}
             prefetch
-            className={`ml-1 whitespace-nowrap rounded-pill px-4 py-2.5 text-[13.5px] font-semibold uppercase leading-none tracking-[.06em] transition-colors ${
-              saleActive ? "bg-accent-deep text-white" : "bg-accent text-white hover:bg-accent-deep"
+            className={`whitespace-nowrap rounded-pill px-4 py-2.5 text-[13.5px] leading-none transition-colors ${
+              saleActive ? "bg-ink font-semibold text-white" : "text-muted hover:bg-white/70 hover:text-ink"
             }`}
           >
             {t("nav.sale")}
@@ -217,8 +206,8 @@ export function Nav({ activeHref }: { activeHref?: string } = {}) {
         <Link
           href={saleHref}
           aria-current={saleActive ? "page" : undefined}
-          className={`whitespace-nowrap rounded-pill px-3 py-1.5 text-[11px] font-semibold uppercase leading-none tracking-[.1em] text-white transition-colors xl:hidden ${
-            saleActive ? "bg-accent-deep" : "bg-accent hover:bg-accent-deep"
+          className={`whitespace-nowrap text-[12px] uppercase tracking-[.12em] font-medium transition-colors xl:hidden ${
+            saleActive ? "text-ink" : "text-muted hover:text-ink"
           }`}
         >{t("nav.sale")}</Link>
 

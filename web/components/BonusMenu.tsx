@@ -6,6 +6,7 @@ import { useT } from "@/components/LangProvider";
 import { api } from "@/lib/api";
 import { POINTS_CHANGED } from "@/lib/points-events";
 import { useLoyaltyRules } from "@/lib/useLoyaltyRules";
+import { walletOf } from "@/lib/wallet";
 import type { LoyaltyAccount } from "@/lib/medusa";
 
 /**
@@ -54,7 +55,10 @@ export function BonusMenu({ compact = false }: { compact?: boolean } = {}) {
 
   const signedIn = !!user && !!token && !!data;
   if (!signedIn && !enabled) return null;
-  const balance = signedIn ? data!.balance : 0;
+  // The same figure the checkout will spend — the ledger plus anything already
+  // minted from it. The bar used to show only the ledger, so a shopper holding
+  // a minted bonus saw a smaller number here than the checkout took off.
+  const balance = signedIn ? walletOf(data).points : 0;
 
   return (
     <Link

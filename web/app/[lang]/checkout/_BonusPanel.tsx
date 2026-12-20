@@ -30,7 +30,7 @@ export function BonusPanel({
   canUse,
   busy,
   error,
-  appliedCode,
+  applied,
   onUse,
   onClear,
 }: {
@@ -40,14 +40,14 @@ export function BonusPanel({
   canUse: boolean;
   busy: boolean;
   error?: string;
-  /** Set once a bonus is on the order. */
-  appliedCode?: string | null;
+  /** True once the bonus is on the order. */
+  applied?: boolean;
   onUse: () => void;
   onClear: () => void;
 }) {
   const t = useT();
 
-  if (appliedCode) {
+  if (applied) {
     return (
       <div className="flex items-center justify-between gap-2 rounded-xl border border-emerald-200/70 bg-emerald-50/70 px-3.5 py-3">
         <span className="flex items-center gap-2 text-[13px] font-semibold text-emerald-800">

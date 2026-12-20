@@ -12,6 +12,8 @@ import { api, money } from "@/lib/api";
 import { POINTS_CHANGED } from "@/lib/points-events";
 import type { LoyaltyAccount } from "@/lib/medusa";
 import { medusa } from "@/lib/medusa";
+import { walletOf } from "@/lib/wallet";
+import { isPhone } from "@/lib/validate";
 import { botxon } from "@/lib/botxon";
 import { BonusPanel } from "./_BonusPanel";
 
@@ -38,7 +40,7 @@ export default function CheckoutPage() {
   // Bonus points. There is no discount-code box: points are the only thing a
   // shopper can take off an order, so the page spends them itself. The code
   // that carries the money is minted behind the scenes and never shown.
-  const [bonusCode, setBonusCode] = useState<string | null>(null);
+  const [bonusCodes, setBonusCodes] = useState<string[] | null>(null);
   const [bonus, setBonus] = useState<{ itemTotal: number; discountTotal: number; shippingTotal: number; total: number } | null>(null);
   const [bonusBusy, setBonusBusy] = useState(false);
   const bonusRef = useRef(false);
@@ -119,7 +121,7 @@ export default function CheckoutPage() {
   // points only come off when the shopper presses the button, because money
   // leaving their account without them asking is not a kindness.
   useEffect(() => {
-    if (!token) { setPoints(null); setBonusCode(null); setBonus(null); return; }
+    if (!token) { setPoints(null); setBonusCodes(null); setBonus(null); return; }
     let dropped = false;
     api.loyalty.get(token)
       .then(d => { if (!dropped) setPoints(d); })
@@ -131,7 +133,9 @@ export default function CheckoutPage() {
 
   // A bonus they already hold from an earlier redemption — points that have
   // left the balance and are waiting to be spent.
-  const held = points?.coupons.find(c => c.state === "usable") ?? null;
+  // One figure for everything the shopper can spend — the ledger balance plus
+  // anything already minted from it and not yet used. See lib/wallet.
+  const wallet = walletOf(points);
 
   // Put the bonus on this order. If they are holding one it is used; otherwise
   // the balance is turned into one first. Either way it is minted and kept, so
@@ -145,9 +149,18 @@ export default function CheckoutPage() {
     setBonusBusy(true);
     setBonusErr("");
     try {
-      const code = held ? held.code : (await api.loyalty.redeem(token, points.balance)).code;
-      await applyBonus(code);
-      if (!held) {
+      // Everything at once. Anything already minted is spent first, and
+      // whatever is still loose in the ledger is minted and spent with it, so
+      // the figure on the panel is the figure that comes off the order.
+      const codes = [...wallet.held];
+      let minted = false;
+      if (wallet.loose > 0) {
+        codes.push((await api.loyalty.redeem(token, wallet.loose)).code);
+        minted = true;
+      }
+      if (!codes.length) return;
+      await applyBonus(codes);
+      if (minted) {
         const fresh = await api.loyalty.get(token).catch(() => null);
         if (fresh) setPoints(fresh);
         // The header carries the same balance.
@@ -161,22 +174,19 @@ export default function CheckoutPage() {
     }
   }
 
-  // Price the order with the bonus on it. Note it does not touch bonusBusy:
-  // that flag belongs to the button that spends the points, and releasing it
-  // here would re-enable the button while the spend was still in flight.
-  async function applyBonus(code: string) {
-    const c = code.trim();
-    if (!c) return;
+  async function applyBonus(codes: string[]) {
+    const list = codes.map(c => c.trim()).filter(Boolean);
+    if (!list.length) return;
     const li = lineItemsFor();
     // Nothing left to price: drop the figures rather than keep quoting a
     // basket that no longer exists.
     if (li.length === 0) { setBonus(null); return; }
     setBonusErr("");
     try {
-      const res = await medusa.previewPromo({ items: li, shippingOptionId: shipOptionId || undefined, promoCode: c });
-      if (!res.valid) { setBonus(null); setBonusCode(null); setBonusErr(t("pts.redeemError")); return; }
+      const res = await medusa.previewPromo({ items: li, shippingOptionId: shipOptionId || undefined, promoCodes: list });
+      if (!res.valid) { setBonus(null); setBonusCodes(null); setBonusErr(t("pts.redeemError")); return; }
       setBonus({ itemTotal: res.itemTotal, discountTotal: res.discountTotal, shippingTotal: res.shippingTotal, total: res.total });
-      setBonusCode(res.code);
+      setBonusCodes(res.codes);
     } catch { /* leave the order at full price rather than guess */ }
   }
 
@@ -186,14 +196,14 @@ export default function CheckoutPage() {
   // with no delivery in it, and the invoice would come to more than the page
   // said.
   useEffect(() => {
-    if (!bonusCode) return;
-    void applyBonus(bonusCode);
+    if (!bonusCodes?.length) return;
+    void applyBonus(bonusCodes);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [items, shipOptionId]);
 
   // Take the bonus back off this order. The points are already spent, so the
   // bonus stays in the customer's account and is offered again next time.
-  function clearBonus() { setBonus(null); setBonusCode(null); setBonusErr(""); }
+  function clearBonus() { setBonus(null); setBonusCodes(null); setBonusErr(""); }
 
   // Inline validation — custom messages (consistent with the design) instead of
   // the browser's native popups. Returns true when the form is good to submit.
@@ -207,7 +217,7 @@ export default function CheckoutPage() {
     }
     const phone = String(fd.get("phone") || "").trim();
     if (!phone) er.phone = t("common.required");
-    else if (!/^[0-9+()\-\s]{6,}$/.test(phone)) er.phone = t("co.phoneInvalid");
+    else if (!isPhone(phone)) er.phone = t("co.phoneInvalid");
     setErrors(er);
     return Object.keys(er).length === 0;
   }
@@ -247,7 +257,7 @@ export default function CheckoutPage() {
     setBusy(true);
     try {
       // 1. Build the Medusa cart (not completed yet)
-      const { cartId, total: cartTotal } = await medusa.prepareCart({ email: orderEmail, items: lineItems, shippingOptionId: shipOptionId || undefined, address, token: token ?? undefined, promoCode: bonusCode ?? undefined });
+      const { cartId, total: cartTotal } = await medusa.prepareCart({ email: orderEmail, items: lineItems, shippingOptionId: shipOptionId || undefined, address, token: token ?? undefined, promoCodes: bonusCodes ?? undefined });
       // 2. Create a Botxon invoice (QPay / bank apps) — money to the merchant's QPay.
       const invoice = await botxon.createInvoice({ cartId, amount: cartTotal, email: orderEmail, shippingMethod: "standard", description: "X-MAS" });
       // 3. Stash QR + deeplinks for the pay page, then show the QR and poll status.
@@ -265,9 +275,8 @@ export default function CheckoutPage() {
   // running — not only to those holding points today. Hiding it from someone
   // on nought tells them nothing; showing it tells them the scheme exists.
   // There is no threshold: whatever they have, they may spend.
-  const bonusWorth = held?.value ?? (points ? points.balance * points.pointValue : 0);
   const showBonus = !!points && points.enabled;
-  const canUse = showBonus && !bonusCode && (!!held || points!.balance > 0);
+  const canUse = showBonus && !bonusCodes?.length && wallet.points > 0;
 
   return (
     <>
@@ -346,15 +355,15 @@ export default function CheckoutPage() {
             </div>
 
             {/* The points scheme, stated on the order it applies to. */}
-            {mounted && (showBonus || bonusCode) && (
+            {mounted && (showBonus || bonusCodes?.length) && (
               <div className="mb-4">
                 <BonusPanel
-                  balance={points?.balance ?? 0}
-                  worth={bonusWorth}
+                  balance={wallet.points}
+                  worth={wallet.worth}
                   canUse={canUse}
                   busy={bonusBusy}
                   error={bonusErr}
-                  appliedCode={bonusCode}
+                  applied={!!bonusCodes?.length}
                   onUse={useBonus}
                   onClear={clearBonus}
                 />

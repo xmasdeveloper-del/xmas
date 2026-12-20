@@ -8,6 +8,7 @@ import { Skeleton } from "@/components/Skeleton";
 import { CountUp } from "@/components/CountUp";
 import type { LoyaltyAccount } from "@/lib/medusa";
 import { POINTS_CHANGED } from "@/lib/points-events";
+import { walletOf } from "@/lib/wallet";
 
 /**
  * Оноо — the points tab.
@@ -30,9 +31,6 @@ export function PointsPanel() {
   const [data, setData] = useState<LoyaltyAccount | null>(null);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState<string | null>(null);
-  const [want, setWant] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [minted, setMinted] = useState<{ code: string; amount: number } | null>(null);
   const liveRef = useRef<HTMLDivElement>(null);
 
   const load = async () => {
@@ -42,8 +40,6 @@ export function PointsPanel() {
       const d = await api.loyalty.get(token);
       setData(d);
       setFailed(null);
-      // Default the box to everything spendable, which is what people want.
-      setWant(d.balance > 0 ? String(d.balance) : "");
     } catch (e: any) {
       setFailed(e?.message || t("pts.loadError"));
     } finally {
@@ -53,29 +49,6 @@ export function PointsPanel() {
 
   useEffect(() => { void load(); }, [token]);
 
-  const wanted = Math.max(0, Math.floor(Number(want.replace(/[^0-9]/g, "")) || 0));
-  const canRedeem = !!data && data.enabled && wanted > 0 && wanted <= data.balance;
-  const worth = (p: number) => (data ? p * data.pointValue : 0);
-
-  const usable = useMemo(() => (data?.coupons || []).filter(c => c.state === "usable"), [data]);
-
-  const redeem = async () => {
-    if (!token || !data || !canRedeem) return;
-    setBusy(true);
-    try {
-      const r = await api.loyalty.redeem(token, wanted);
-      setMinted({ code: r.code, amount: r.amount });
-      showToast(t("pts.minted").replace("{code}", r.code));
-      await load();
-      // The header carries the same balance and fetched it when it mounted;
-      // without this it keeps showing what the points were before this click.
-      window.dispatchEvent(new Event(POINTS_CHANGED));
-    } catch (e: any) {
-      showToast(e?.message || t("pts.redeemError"));
-    } finally {
-      setBusy(false);
-    }
-  };
 
   const copy = async (code: string) => {
     try {
@@ -110,6 +83,10 @@ export function PointsPanel() {
 
   if (!data) return null;
 
+  // What the checkout will actually spend: the ledger plus anything already
+  // minted from it and not yet used.
+  const wallet = walletOf(data);
+
 
   return (
     <div className="space-y-4">
@@ -126,15 +103,15 @@ export function PointsPanel() {
           <div className="text-[11px] font-semibold uppercase tracking-[.18em] text-white/70">{t("pts.balance")}</div>
           <div className="mt-1 flex items-end gap-2">
             <div className="font-display text-[44px] leading-none tracking-tight num-tabular">
-              <CountUp value={data.balance} format={nf} />
+              <CountUp value={wallet.points} format={nf} />
             </div>
             <div className="pb-1.5 text-sm font-semibold text-white/80">{t("pts.unit")}</div>
           </div>
-          <div className="mt-1 text-sm text-white/80 num-tabular">≈ {money(worth(data.balance))}</div>
+          <div className="mt-1 text-sm text-white/80 num-tabular">≈ {money(wallet.worth)}</div>
 
           <div className="mt-4 text-xs text-white/80 num-tabular" ref={liveRef} aria-live="polite">
-            {data.balance > 0
-              ? t("pts.spendable").replace("{amount}", money(worth(data.balance)))
+            {wallet.points > 0
+              ? t("pts.spendable").replace("{amount}", money(wallet.worth))
               : t("co.pointsEarn")}
           </div>
         </div>
@@ -154,106 +131,12 @@ export function PointsPanel() {
         )}
       </div>
 
-      {/* Spend them */}
-      {data.enabled && data.balance > 0 && (
-        <div className="rounded-[1.4rem] border border-line bg-white p-5">
-          <h3 className="font-display text-[17px] tracking-tight">{t("pts.spendTitle")}</h3>
-          <p className="mt-1 text-sm text-muted">{t("pts.spendNote")}</p>
-
-          <div className="mt-3 flex flex-wrap gap-2">
-            {[Math.floor(data.balance / 4), Math.floor(data.balance / 2), data.balance]
-              .filter((v, i, a) => v > 0 && v <= data.balance && a.indexOf(v) === i)
-              .map(v => (
-                <button
-                  key={v}
-                  onClick={() => setWant(String(v))}
-                  className={`rounded-full border px-3 py-1.5 text-sm font-semibold num-tabular transition ${
-                    wanted === v ? "border-ink bg-ink text-white" : "border-line text-muted hover:text-ink"
-                  }`}
-                >
-                  {v === data.balance ? t("pts.all") : nf(v)}
-                </button>
-              ))}
-          </div>
-
-          <div className="mt-3 flex flex-wrap items-center gap-2">
-            <label className="flex-1 min-w-[160px]">
-              <span className="sr-only">{t("pts.amountLabel")}</span>
-              <input
-                inputMode="numeric"
-                value={want}
-                onChange={e => setWant(e.target.value.replace(/[^0-9]/g, ""))}
-                placeholder={nf(data.balance)}
-                aria-label={t("pts.amountLabel")}
-                className="w-full rounded-xl border border-line bg-surface-2 px-4 py-3 text-sm num-tabular outline-none focus:border-ink"
-              />
-            </label>
-            <button
-              onClick={() => void redeem()}
-              disabled={!canRedeem || busy}
-              className="rounded-xl bg-ink px-5 py-3 text-sm font-semibold text-white transition disabled:opacity-40"
-            >
-              {busy ? t("pts.minting") : t("pts.redeem")}
-            </button>
-          </div>
-
-          <div className="mt-2 text-xs text-muted num-tabular" aria-live="polite">
-            {wanted > data.balance
-              ? t("pts.tooMany").replace("{n}", nf(data.balance))
-              : wanted > 0
-                ? t("pts.willMint").replace("{amount}", money(worth(wanted)))
-                : ""}
-          </div>
-
-          {minted && (
-            <motion.div
-              initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.25, ease: EASE }}
-              className="mt-4 rounded-xl border border-dashed border-ink/30 bg-surface-2 p-4"
-            >
-              <div className="text-[11px] font-semibold uppercase tracking-[.18em] text-muted">
-                {t("pts.yourCode")}
-              </div>
-              <div className="mt-1 flex flex-wrap items-center justify-between gap-3">
-                <div className="font-mono text-[22px] font-bold tracking-[.12em]">{minted.code}</div>
-                <button onClick={() => void copy(minted.code)} className="rounded-full border border-line px-3 py-1.5 text-sm font-semibold hover:border-ink">
-                  {t("pts.copy")}
-                </button>
-              </div>
-              <div className="mt-1 text-sm text-muted num-tabular">
-                {t("pts.codeWorth").replace("{amount}", money(minted.amount))}
-              </div>
-            </motion.div>
-          )}
-        </div>
-      )}
-
-      {/* Codes in hand */}
-      {usable.length > 0 && (
-        <div className="rounded-[1.4rem] border border-line bg-white p-5">
-          <h3 className="font-display text-[17px] tracking-tight">{t("pts.couponsTitle")}</h3>
-          <div className="mt-3 divide-y divide-line">
-            {usable.map(c => (
-              <div key={c.code} className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
-                <div>
-                  <div className="font-mono text-[15px] font-bold tracking-[.1em]">{c.code}</div>
-                  <div className="tiny num-tabular">
-                    {c.type === "fixed" && c.value != null
-                      ? money(c.value)
-                      : c.type === "percentage" && c.value != null
-                        ? `${c.value}%`
-                        : c.note || ""}
-                    {c.expires_at ? ` · ${t("pts.until")} ${new Date(c.expires_at).toLocaleDateString()}` : ""}
-                  </div>
-                </div>
-                <button onClick={() => void copy(c.code)} className="rounded-full border border-line px-3 py-1.5 text-sm font-semibold hover:border-ink">
-                  {t("pts.copy")}
-                </button>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
+      {/* No code to make and none to keep.
+          Turning points into a code by hand, copying it, and carrying it to
+          the checkout was the shop's plumbing showing through: a code is how
+          the cart applies a discount, not something anyone asked for. The
+          checkout spends the balance on its own now, so this page is the
+          balance, how it is earned, and where it went. */}
 
       {/* The ledger */}
       <div className="rounded-[1.4rem] border border-line bg-white p-5">
