@@ -1,9 +1,9 @@
 import { ReceiptPercent } from "@medusajs/icons";
-import { Container, Text, Table, Badge, Button, toast } from "@medusajs/ui";
+import { Text, Table, Badge, Button, toast } from "@medusajs/ui";
 import { useEffect, useState } from "react";
 import { usePermissions } from "../../lib/perms";
 import { AccessDenied } from "../../lib/AccessDenied";
-import { PageHeader, Panel } from "../../lib/ui";
+import { Page, PageHeader, Panel } from "../../lib/ui";
 import { mnNum } from "../../../lib/mn-format";
 
 type Cart = { id: string; email: string; updated_at: string; value: number; items: { title: string; quantity: number }[] };
@@ -41,7 +41,7 @@ const MarketingPage = () => {
   }
 
   return (
-    <Container className="divide-y p-0">
+    <Page>
       <PageHeader
         title="Маркетинг"
         description="Орхисон сагс — борлуулалт сэргээх."
@@ -78,7 +78,7 @@ const MarketingPage = () => {
           </Table>
         )}
       </Panel>
-    </Container>
+    </Page>
   );
 };
 

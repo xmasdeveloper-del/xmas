@@ -1,10 +1,10 @@
 import { defineRouteConfig } from "@medusajs/admin-sdk";
 import { ChatBubbleLeftRight } from "@medusajs/icons";
-import { Container, Text, Table, Badge, Button, toast } from "@medusajs/ui";
+import { Text, Table, Badge, Button, toast } from "@medusajs/ui";
 import { useEffect, useState } from "react";
 import { usePermissions } from "../../lib/perms";
 import { AccessDenied } from "../../lib/AccessDenied";
-import { PageHeader, Panel } from "../../lib/ui";
+import { Page, PageHeader, Panel } from "../../lib/ui";
 import { mnDateTime } from "../../../lib/mn-format";
 
 type Status = "pending" | "approved" | "rejected";
@@ -103,7 +103,7 @@ const ReviewsPage = () => {
   const fmt = (iso: string) => mnDateTime(iso);
 
   return (
-    <Container className="divide-y p-0">
+    <Page>
       <PageHeader
         title="Сэтгэгдэл"
         description="Хэрэглэгчийн сэтгэгдлийг шалгаж нийтэлнэ. Зөвшөөрсөн сэтгэгдэл л дэлгүүрт харагдана."
@@ -189,7 +189,7 @@ const ReviewsPage = () => {
           </Table>
         )}
       </Panel>
-    </Container>
+    </Page>
   );
 };
 

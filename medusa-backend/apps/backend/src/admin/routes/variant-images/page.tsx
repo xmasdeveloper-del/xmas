@@ -1,9 +1,9 @@
 import { Photo } from "@medusajs/icons";
-import { Container, Text, Button, Input, Badge, toast } from "@medusajs/ui";
+import { Text, Button, Input, Badge, toast } from "@medusajs/ui";
 import { useEffect, useRef, useState } from "react";
 import { usePermissions } from "../../lib/perms";
 import { AccessDenied } from "../../lib/AccessDenied";
-import { PageHeader, Panel, EmptyState } from "../../lib/ui";
+import { Page, PageHeader, Panel, EmptyState } from "../../lib/ui";
 import { optimizeImage, uploadImages } from "../../lib/upload";
 
 /**
@@ -122,7 +122,7 @@ const VariantImagesPage = () => {
   }
 
   return (
-    <Container className="divide-y p-0">
+    <Page>
       <PageHeader
         title="Хувилбарын зураг"
         description="Хэмжээ (40, 41, 42…) тус бүрд өөр зураг оруулна. Худалдан авагч тухайн хэмжээг сонгоход дэлгүүрт тэр зураг нь харагдана. Оруулаагүй бол барааны үндсэн зураг хэвээр байна."
@@ -200,7 +200,7 @@ const VariantImagesPage = () => {
           )}
         </Panel>
       )}
-    </Container>
+    </Page>
   );
 };
 

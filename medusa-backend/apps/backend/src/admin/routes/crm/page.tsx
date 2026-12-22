@@ -1,10 +1,10 @@
 import { defineRouteConfig } from "@medusajs/admin-sdk";
 import { Users } from "@medusajs/icons";
-import { Container, Text, Table, Badge, Button, Input, Select, Textarea, Label, FocusModal, toast } from "@medusajs/ui";
+import { Text, Table, Badge, Button, Input, Select, Textarea, Label, FocusModal, toast } from "@medusajs/ui";
 import { useEffect, useState } from "react";
 import { usePermissions } from "../../lib/perms";
 import { AccessDenied } from "../../lib/AccessDenied";
-import { PageHeader, Panel } from "../../lib/ui";
+import { Page, PageHeader, Panel } from "../../lib/ui";
 import { mnNum } from "../../../lib/mn-format";
 
 type Row = {
@@ -92,7 +92,7 @@ const CrmPage = () => {
   const segs: Row["segment"][] = ["vip", "new", "active", "inactive", "none"];
 
   return (
-    <Container className="divide-y p-0">
+    <Page>
       <PageHeader
         title="Харилцагч"
         description="Аль харилцагч хэдийг авсан, хэзээ сүүлд ирсэн."
@@ -193,7 +193,7 @@ const CrmPage = () => {
           </FocusModal.Body>
         </FocusModal.Content>
       </FocusModal>
-    </Container>
+    </Page>
   );
 };
 

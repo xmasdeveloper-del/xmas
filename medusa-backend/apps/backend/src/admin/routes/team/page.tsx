@@ -4,7 +4,7 @@ import { Container, Heading, Text, Table, Badge, Select, toast } from "@medusajs
 import { useEffect, useState } from "react";
 import { ROLES, Role } from "../../../lib/rbac";
 import { usePermissions } from "../../lib/perms";
-import { PageHeader, Panel } from "../../lib/ui";
+import { Page, PageHeader, Panel } from "../../lib/ui";
 
 type AdminUser = {
   id: string;
@@ -83,7 +83,7 @@ const TeamPage = () => {
   const soleAdmin = roleless.length === 1 && users.length === 1;
 
   return (
-    <Container className="divide-y p-0">
+    <Page>
       <PageHeader
         title="Баг ба эрх"
         description="Ажилтнуудад дүр (role) оноож, админ хэсгийн эрхийг хязгаарлана. Шинээр урьсан хэрэглэгч дүр оноох хүртэл ЯМАР Ч эрхгүй — доороос дүрийг нь сонгож өгнө үү."
@@ -189,7 +189,7 @@ const TeamPage = () => {
           ))}
         </div>
       </div>
-    </Container>
+    </Page>
   );
 };
 

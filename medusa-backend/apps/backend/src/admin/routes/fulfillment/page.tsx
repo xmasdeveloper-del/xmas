@@ -1,10 +1,10 @@
 import { defineRouteConfig } from "@medusajs/admin-sdk";
 import { HandTruck } from "@medusajs/icons";
-import { Container, Text, Table, Badge, Button, Checkbox, Input, Label, FocusModal, toast } from "@medusajs/ui";
+import { Text, Table, Badge, Button, Checkbox, Input, Label, FocusModal, toast } from "@medusajs/ui";
 import { useEffect, useMemo, useState } from "react";
 import { usePermissions } from "../../lib/perms";
 import { AccessDenied } from "../../lib/AccessDenied";
-import { PageHeader, Panel } from "../../lib/ui";
+import { Page, PageHeader, Panel } from "../../lib/ui";
 import { mnDate, mnDateTime, mnNum } from "../../../lib/mn-format";
 
 type QItem = { id: string; title: string; variant: string; sku: string; quantity: number; thumbnail: string };
@@ -218,7 +218,7 @@ const FulfillmentPage = () => {
   const printOrders = selected.size ? orders.filter((o) => selected.has(o.id)) : orders;
 
   return (
-    <Container className="divide-y p-0">
+    <Page>
       <PageHeader
         title="Илгээх бараа"
         description="Шинэ захиалгыг биелүүлж, tracking-тэй илгээнэ. Түүвэрлэх/баглах жагсаалт хэвлэнэ."
@@ -376,7 +376,7 @@ const FulfillmentPage = () => {
           </FocusModal.Body>
         </FocusModal.Content>
       </FocusModal>
-    </Container>
+    </Page>
   );
 };
 

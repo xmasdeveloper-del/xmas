@@ -1,9 +1,9 @@
 import { ChartBar } from "@medusajs/icons";
-import { Container, Text, Button, Table, Badge, toast } from "@medusajs/ui";
+import { Text, Button, Table, Badge, toast } from "@medusajs/ui";
 import { useEffect, useState } from "react";
 import { usePermissions } from "../../lib/perms";
 import { AccessDenied } from "../../lib/AccessDenied";
-import { PageHeader, StatGrid, StatCard, Panel } from "../../lib/ui";
+import { Page, PageHeader, StatGrid, StatCard, Panel } from "../../lib/ui";
 import { mnNum } from "../../../lib/mn-format";
 
 type Overview = {
@@ -57,7 +57,7 @@ const AnalyticsPage = () => {
   const maxRev = Math.max(1, ...(data?.topProducts || []).map(p => p.revenue));
 
   return (
-    <Container className="divide-y p-0">
+    <Page>
       <PageHeader
         title="Аналитик"
         description="Борлуулалтын тойм, тэргүүлэх бараа, сүүлийн захиалга."
@@ -67,7 +67,7 @@ const AnalyticsPage = () => {
       {/* KPI cards */}
       <div>
         <StatGrid cols={4}>
-          <StatCard icon={<IcoRevenue />} tone="green" label="Нийт орлого" value={data ? tug(data.revenue) : ""} loading={loading} />
+          <StatCard accent icon={<IcoRevenue />} tone="green" label="Нийт орлого" value={data ? tug(data.revenue) : ""} loading={loading} />
           <StatCard icon={<IcoOrders />} tone="blue" label="Захиалга" value={data ? nf(data.orders) : ""} loading={loading} />
           <StatCard icon={<IcoAvg />} tone="orange" label="Дундаж захиалга" value={data ? tug(data.avgOrder) : ""} loading={loading} />
           <StatCard icon={<IcoCustomers />} tone="purple" label="Харилцагч" value={data ? nf(data.customers) : ""} loading={loading} />
@@ -162,7 +162,7 @@ const AnalyticsPage = () => {
             </Table.Body>
           </Table>
       </Panel>
-    </Container>
+    </Page>
   );
 };
 

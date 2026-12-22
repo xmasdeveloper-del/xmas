@@ -1,10 +1,10 @@
 import { defineRouteConfig } from "@medusajs/admin-sdk";
 import { PencilSquare } from "@medusajs/icons";
-import { Container, Text, Table, Badge, Button, Checkbox, Input, Select, Label, toast } from "@medusajs/ui";
+import { Text, Table, Badge, Button, Checkbox, Input, Select, Label, toast } from "@medusajs/ui";
 import { useEffect, useMemo, useState } from "react";
 import { usePermissions } from "../../lib/perms";
 import { AccessDenied } from "../../lib/AccessDenied";
-import { PageHeader, Panel } from "../../lib/ui";
+import { Page, PageHeader, Panel } from "../../lib/ui";
 import { mnNum } from "../../../lib/mn-format";
 
 type Cat = { id: string; name: string };
@@ -138,7 +138,7 @@ const BulkEditPage = () => {
   const pages = Math.max(1, Math.ceil(count / PAGE));
 
   return (
-    <Container className="divide-y p-0">
+    <Page>
       <PageHeader
         title="Үнэ, нөөц"
         description="Олон бараа сонгоод үнэ, төлөв, ангиллыг нэг дор өөрчилнө (олон мянган бараанд зориулав)."
@@ -285,7 +285,7 @@ const BulkEditPage = () => {
           <Button variant="secondary" size="small" disabled={offset + PAGE >= count || loading} onClick={() => load(offset + PAGE)}>Дараах</Button>
         </div>
       </div>
-    </Container>
+    </Page>
   );
 };
 

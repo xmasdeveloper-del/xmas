@@ -1,10 +1,10 @@
 import { defineRouteConfig } from "@medusajs/admin-sdk";
 import { Gift } from "@medusajs/icons";
-import { Container, Text, Table, Button, Input, Badge, Switch, toast } from "@medusajs/ui";
+import { Text, Table, Button, Input, Badge, Switch, toast } from "@medusajs/ui";
 import { useEffect, useState } from "react";
 import { usePermissions } from "../../lib/perms";
 import { AccessDenied } from "../../lib/AccessDenied";
-import { PageHeader, Panel, StatCard, StatGrid } from "../../lib/ui";
+import { Page, PageHeader, Panel, StatCard, StatGrid } from "../../lib/ui";
 import { mnDate, mnNum } from "../../../lib/mn-format";
 
 /**
@@ -148,7 +148,7 @@ const LoyaltyPage = () => {
   const worth = (points: number) => (settings ? points * settings.pointValue : points);
 
   return (
-    <Container className="divide-y p-0">
+    <Page>
       <PageHeader
         title="Онооны систем"
         description="Худалдан авалт бүрээс оноо цуглуулж, дараагийн төлбөрөөс шууд хасна. Сайт болон кассанд адил ажиллана."
@@ -157,6 +157,7 @@ const LoyaltyPage = () => {
 
       <StatGrid cols={4}>
         <StatCard
+          accent
           label="Нийт үлдэгдэл оноо"
           tone="orange"
           loading={loading}
@@ -353,7 +354,7 @@ const LoyaltyPage = () => {
           </Table>
         )}
       </Panel>
-    </Container>
+    </Page>
   );
 };
 

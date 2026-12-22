@@ -1,9 +1,9 @@
 import { Envelope } from "@medusajs/icons";
-import { Container, Text, Table, Button, toast } from "@medusajs/ui";
+import { Text, Table, Button, toast } from "@medusajs/ui";
 import { useEffect, useState } from "react";
 import { usePermissions } from "../../lib/perms";
 import { AccessDenied } from "../../lib/AccessDenied";
-import { PageHeader, Panel } from "../../lib/ui";
+import { Page, PageHeader, Panel } from "../../lib/ui";
 import { mnDate, mnNum } from "../../../lib/mn-format";
 
 type Subscriber = {
@@ -77,7 +77,7 @@ const NewsletterPage = () => {
   if (!allowed) return <AccessDenied title="Мэдээллийн захидал" perm="customers.read" />;
 
   return (
-    <Container className="divide-y p-0">
+    <Page>
       <PageHeader
         title="Мэдээллийн захидал"
         description="Сайтын хөл хэсэгт имэйлээ үлдээсэн хүмүүс. Шинэ бараа ирэхэд эдгээр хаяг руу бичнэ."
@@ -118,7 +118,7 @@ const NewsletterPage = () => {
           </Table>
         )}
       </Panel>
-    </Container>
+    </Page>
   );
 };
 

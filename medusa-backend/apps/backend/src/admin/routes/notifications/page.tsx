@@ -1,10 +1,10 @@
 import { defineRouteConfig } from "@medusajs/admin-sdk";
 import { BellAlert } from "@medusajs/icons";
-import { Container, Heading, Text, Badge, Button, Table, toast } from "@medusajs/ui";
+import { Badge, Button, Table, toast } from "@medusajs/ui";
 import { useEffect, useState } from "react";
 import { usePermissions } from "../../lib/perms";
 import { AccessDenied } from "../../lib/AccessDenied";
-import { PageHeader, Panel } from "../../lib/ui";
+import { Page, PageHeader, Panel, StatGrid, StatCard } from "../../lib/ui";
 import { mnNum } from "../../../lib/mn-format";
 
 type Item = { key: string; label: string; count: number; tone: string; href: string };
@@ -42,24 +42,29 @@ const NotificationsPage = () => {
     tone === "warning" ? (count ? "orange" : "green") : tone === "info" ? "blue" : "green";
 
   return (
-    <Container className="divide-y p-0">
+    <Page>
       <PageHeader
         title="Өнөөдөр"
         description="Анхаарал шаардсан зүйлс: нөөц, буцаалт, шинэ захиалга."
         actions={<Button variant="secondary" size="small" onClick={load} disabled={loading}>Сэргээх</Button>}
       />
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-px bg-ui-border-base">
+      {/* One card per thing that might need attention. The count used to be
+          printed twice — once in a badge and once as the figure under it — so
+          the badge is now a dot that only carries the colour: orange while
+          something is waiting, green once nothing is. */}
+      <StatGrid cols={3}>
         {items.map((it) => (
-          <a key={it.key} href={it.href} className="bg-ui-bg-base px-6 py-5 hover:bg-ui-bg-base-hover transition-colors">
-            <div className="flex items-center justify-between">
-              <Text className="text-ui-fg-subtle" size="small">{it.label}</Text>
-              <Badge color={toneColor(it.tone, it.count)} size="2xsmall">{nf(it.count)}</Badge>
-            </div>
-            <Heading level="h2" className="mt-1">{nf(it.count)}</Heading>
+          <a key={it.key} href={it.href} className="block transition-transform hover:-translate-y-0.5">
+            <StatCard
+              tone={toneColor(it.tone, it.count)}
+              icon={<span className="block h-2.5 w-2.5 rounded-full bg-current" />}
+              label={it.label}
+              value={nf(it.count)}
+            />
           </a>
         ))}
-      </div>
+      </StatGrid>
 
       {lowStock.length > 0 && (
         <Panel title="Бага нөөцтэй бараа">
@@ -81,7 +86,7 @@ const NotificationsPage = () => {
           </Table>
         </Panel>
       )}
-    </Container>
+    </Page>
   );
 };
 

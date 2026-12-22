@@ -5,7 +5,7 @@ import { Photo, ArrowUpTray } from "@medusajs/icons";
 import { useEffect, useRef, useState } from "react";
 import { usePermissions } from "../../lib/perms";
 import { AccessDenied } from "../../lib/AccessDenied";
-import { PageHeader, Panel } from "../../lib/ui";
+import { Page, PageHeader, Panel } from "../../lib/ui";
 
 type Bi = { mn: string; en: string };
 type HeroImage = { img: string; alt: Bi };
@@ -178,7 +178,7 @@ const ContentPage = () => {
   const changedImages = h.images.filter((i) => i.img).length;
 
   return (
-    <Container className="divide-y p-0">
+    <Page>
       <PageHeader
         title="Контент — Нүүр хуудас"
         description="Нүүр хуудсан дээрх текст, зургийг MN/EN-ээр өөрчилнө. Хоосон орхисон талбар өгөгдмөл хэвээр үлдэнэ."
@@ -291,7 +291,7 @@ const ContentPage = () => {
           ))}
         </div>
       </Panel>
-    </Container>
+    </Page>
   );
 };
 

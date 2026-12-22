@@ -1,10 +1,10 @@
 import { defineRouteConfig } from "@medusajs/admin-sdk";
 import { HandTruck } from "@medusajs/icons";
-import { Container, Text, Button, Input, Badge, toast } from "@medusajs/ui";
+import { Text, Button, Input, Badge, toast } from "@medusajs/ui";
 import { useEffect, useState } from "react";
 import { usePermissions } from "../../lib/perms";
 import { AccessDenied } from "../../lib/AccessDenied";
-import { PageHeader, Panel } from "../../lib/ui";
+import { Page, PageHeader, Panel } from "../../lib/ui";
 import { mnNum } from "../../../lib/mn-format";
 
 /**
@@ -145,7 +145,7 @@ const DeliveryPage = () => {
   };
 
   return (
-    <Container className="divide-y p-0">
+    <Page>
       <PageHeader
         title="Хүргэлт"
         description="Дэлгүүр нэг хүргэлттэй. Энд бичсэн төлбөр захиалгын дүн дээр нэмэгдэнэ."
@@ -200,7 +200,7 @@ const DeliveryPage = () => {
           </div>
         </Panel>
       )}
-    </Container>
+    </Page>
   );
 };
 

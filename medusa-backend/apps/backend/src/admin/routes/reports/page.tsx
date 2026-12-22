@@ -1,10 +1,10 @@
 import { defineRouteConfig } from "@medusajs/admin-sdk";
 import { ChartBar } from "@medusajs/icons";
-import { Container, Text, Table, Button, Input, Label, toast } from "@medusajs/ui";
+import { Text, Table, Button, Input, Label, toast } from "@medusajs/ui";
 import { useEffect, useState } from "react";
 import { usePermissions } from "../../lib/perms";
 import { AccessDenied } from "../../lib/AccessDenied";
-import { PageHeader, StatGrid, StatCard, Panel, Bar, AreaChart } from "../../lib/ui";
+import { Page, PageHeader, StatGrid, StatCard, Panel, Bar, AreaChart } from "../../lib/ui";
 import { mnNum } from "../../../lib/mn-format";
 
 type Report = {
@@ -102,7 +102,7 @@ const ReportsPage = () => {
   const maxDay = Math.max(1, ...(data?.daily || []).map((d) => d.revenue));
 
   return (
-    <Container className="divide-y p-0">
+    <Page>
       <PageHeader
         title="Борлуулалтын тайлан"
         description="Хугацаа, ангилал, бараагаар."
@@ -151,7 +151,7 @@ const ReportsPage = () => {
 
       {/* Totals */}
       <StatGrid cols={3}>
-        <StatCard label="Нийт борлуулалт" value={data ? tug(data.totals.revenue) : "…"} loading={loading} tone="green" />
+        <StatCard accent label="Нийт борлуулалт" value={data ? tug(data.totals.revenue) : "…"} loading={loading} tone="green" />
         <StatCard label="Захиалга" value={data ? nf(data.totals.orders) : "…"} loading={loading} tone="blue" />
         <StatCard label="Дундаж захиалга" value={data ? tug(data.totals.aov) : "…"} loading={loading} tone="orange" />
       </StatGrid>
@@ -255,7 +255,7 @@ const ReportsPage = () => {
           </Text>
         )}
       </Panel>
-    </Container>
+    </Page>
   );
 };
 

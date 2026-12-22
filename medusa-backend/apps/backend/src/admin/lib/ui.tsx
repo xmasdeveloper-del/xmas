@@ -1,10 +1,23 @@
-import { Heading, Text } from "@medusajs/ui";
-import type { ReactNode } from "react";
+import { Text } from "@medusajs/ui";
+import { useEffect, type CSSProperties, type ReactNode } from "react";
+import { ensureBrandTheme } from "./theme";
 
 /**
- * Shared admin UI kit — keeps every custom route on the same visual language
- * (card-based KPIs with colored icon badges, bordered table panels, skeleton
- * loaders). Built only on verified @medusajs/ui Tailwind tokens.
+ * Shared admin UI kit — one visual language for every custom route.
+ *
+ * The shape of a page here: a <Page> column on the admin's sheet, opened by a
+ * <PageHeader>, then a stack of cards. A card is a <StatCard> (one figure) or
+ * a <Panel> (a table or a block of controls). Nothing draws its own frame
+ * outside those two, so a page cannot drift from the rest of the admin by
+ * accident.
+ *
+ * The page used to be one tall white sheet with hairlines ruled across it, and
+ * every block inside it was flat. Cards read better: each one is a thing you
+ * can point at, and a figure that matters can be lifted out of the row in
+ * accent without re-laying anything out.
+ *
+ * Built on verified @medusajs/ui tokens plus the few custom properties
+ * lib/theme.ts defines, so light and dark both follow from the same markup.
  */
 
 export const TONES: Record<string, string> = {
@@ -25,15 +38,33 @@ export const BAR_TONE: Record<string, string> = {
   interactive: "bg-ui-fg-interactive",
 };
 
+/** The card surface, in one place: hairline, radius and lift all come from
+ *  lib/theme.ts's `.shadow-elevation-card-rest` rule, which Medusa's own
+ *  cards use too — so ours and theirs cannot drift apart. */
+const CARD = "rounded-[16px] border border-ui-border-base bg-ui-bg-base shadow-elevation-card-rest";
+
+/**
+ * A page. Replaces the single white <Container> the routes used to open with:
+ * the sheet is the admin itself now, and the page is just a column on it.
+ *
+ * It is also where the theme gets injected, so a cold load straight to a
+ * custom route is styled without having passed through one of Medusa's own
+ * pages first.
+ */
+export function Page({ children, className = "" }: { children: ReactNode; className?: string }) {
+  useEffect(() => { ensureBrandTheme(); }, []);
+  return <div className={`flex w-full flex-col pb-6 ${className}`}>{children}</div>;
+}
+
 /** Page header row: title + subtitle on the left, actions on the right. */
 export function PageHeader({ title, description, actions }: { title: string; description?: string; actions?: ReactNode }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-4">
-      <div>
-        <Heading level="h1">{title}</Heading>
-        {description && <Text className="text-ui-fg-subtle" size="small">{description}</Text>}
+    <div className="flex flex-wrap items-end justify-between gap-3 px-6 pb-5 pt-6">
+      <div className="min-w-0">
+        <h1 className="text-ui-fg-base truncate text-[26px] font-semibold leading-tight tracking-tight">{title}</h1>
+        {description && <Text className="mt-1 text-ui-fg-subtle" size="small">{description}</Text>}
       </div>
-      {actions && <div className="flex items-center gap-2">{actions}</div>}
+      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>
   );
 }
@@ -45,59 +76,122 @@ export function StatGrid({ children, cols = 4 }: { children: ReactNode; cols?: 3
     4: "sm:grid-cols-2 xl:grid-cols-4",
     5: "sm:grid-cols-3 xl:grid-cols-5",
   };
-  return <div className={`grid grid-cols-1 ${map[cols]} gap-4 px-6 py-5`}>{children}</div>;
+  return <div className={`grid grid-cols-1 ${map[cols]} gap-4 px-6 pb-2 pt-1`}>{children}</div>;
 }
 
-/** A single KPI card with an optional colored icon badge + skeleton state. */
-export function StatCard({ icon, tone = "blue", label, value, loading }: { icon?: ReactNode; tone?: string; label: string; value: ReactNode; loading?: boolean }) {
+/**
+ * One figure, as a card: a quiet label and a colored icon chip on top, the
+ * number large underneath, an optional line of context below that.
+ *
+ * `accent` paints the card in the brand gradient and the text white. One card
+ * per grid at most: it is how the page says which of four numbers is the one
+ * the owner opened the page for.
+ */
+export function StatCard({
+  icon,
+  tone = "blue",
+  label,
+  value,
+  hint,
+  accent,
+  loading,
+}: {
+  icon?: ReactNode;
+  tone?: string;
+  label: string;
+  value: ReactNode;
+  hint?: string;
+  accent?: boolean;
+  loading?: boolean;
+}) {
+  const skin = accent
+    ? "rounded-[16px] border border-transparent text-white shadow-elevation-card-rest"
+    : `${CARD} text-ui-fg-base`;
+  const style: CSSProperties | undefined = accent
+    ? { backgroundImage: "linear-gradient(135deg, #FF8A3D 0%, #E8550A 100%)" }
+    : undefined;
+
   return (
-    <div className="rounded-lg border border-ui-border-base bg-ui-bg-subtle p-4 transition-shadow hover:shadow-elevation-card-rest">
-      <div className="flex items-center justify-between gap-2">
-        <Text className="text-ui-fg-subtle" size="small">{label}</Text>
-        {icon && <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg ${TONES[tone] || TONES.blue}`}>{icon}</span>}
+    <div className={`${skin} p-5`} style={style}>
+      <div className="flex items-start justify-between gap-2">
+        <span className={accent ? "text-sm text-white/85" : "text-sm text-ui-fg-subtle"}>{label}</span>
+        {icon && (
+          <span
+            className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl ${
+              accent ? "bg-white/20 text-white" : TONES[tone] || TONES.blue
+            }`}
+          >
+            {icon}
+          </span>
+        )}
       </div>
-      {loading
-        ? <div className="mt-2 h-8 w-28 rounded bg-ui-bg-component animate-pulse" />
-        : <Heading level="h2" className="mt-2 tabular-nums">{value}</Heading>}
-    </div>
-  );
-}
-
-/** A titled section card — use to wrap tables or content blocks. */
-export function Panel({ title, actions, children, bodyClassName = "" }: { title?: string; actions?: ReactNode; children: ReactNode; bodyClassName?: string }) {
-  return (
-    <div className="px-6 py-5">
-      {(title || actions) && (
-        <div className="mb-3 flex items-center justify-between gap-2">
-          {title && <Text weight="plus" size="small">{title}</Text>}
-          {actions && <div className="flex items-center gap-2">{actions}</div>}
-        </div>
+      {loading ? (
+        <div className={`mt-4 h-7 w-28 rounded-full ${accent ? "bg-white/25" : "bg-ui-bg-component"} animate-pulse`} />
+      ) : (
+        <div className="mt-3 text-[26px] font-semibold leading-none tracking-tight tabular-nums">{value}</div>
       )}
-      {/* Scroll, do not clip. A table of seven Mongolian columns is wider than
-          this box on a laptop, and `overflow-hidden` cut the last ones off
-          with no scrollbar, no wheel and no drag to reach them — the data was
-          simply gone unless the window was wide enough. The y axis stays
-          clipped, as it was, so the rounded corners still hold. */}
-      <div className={`overflow-x-auto overflow-y-hidden rounded-lg border border-ui-border-base ${bodyClassName}`}>{children}</div>
+      {hint && <div className={`mt-2 text-xs ${accent ? "text-white/75" : "text-ui-fg-muted"}`}>{hint}</div>}
     </div>
   );
 }
 
-/** Bordered wrapper for a bare <Table> without a title. */
+/** A titled card — wraps a table, a form row, or any block of content. */
+export function Panel({
+  title,
+  description,
+  actions,
+  children,
+  bodyClassName = "",
+}: {
+  title?: string;
+  description?: string;
+  actions?: ReactNode;
+  children: ReactNode;
+  bodyClassName?: string;
+}) {
+  return (
+    <div className="px-6 py-3">
+      <div className={`${CARD} overflow-hidden`}>
+        {(title || actions) && (
+          <div className="flex flex-wrap items-center justify-between gap-2 px-5 pb-3 pt-4">
+            <div className="min-w-0">
+              {title && <Text weight="plus">{title}</Text>}
+              {description && <Text size="small" className="text-ui-fg-subtle">{description}</Text>}
+            </div>
+            {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+          </div>
+        )}
+        {/* Scroll, do not clip. A table of seven Mongolian columns is wider
+            than this card on a laptop, and `overflow-hidden` cut the last ones
+            off with no scrollbar, no wheel and no drag to reach them — the data
+            was simply gone unless the window was wide enough. The card above
+            keeps clipping both axes so its corners hold; the body scrolls
+            sideways inside it. */}
+        <div className={`overflow-x-auto overflow-y-hidden ${bodyClassName}`}>{children}</div>
+      </div>
+    </div>
+  );
+}
+
+/** A card around a bare <Table>, with no title above it. */
 export function TableCard({ children }: { children: ReactNode }) {
-  return <div className="overflow-x-auto overflow-y-hidden rounded-lg border border-ui-border-base">{children}</div>;
+  return (
+    <div className={`${CARD} overflow-hidden`}>
+      <div className="overflow-x-auto overflow-y-hidden">{children}</div>
+    </div>
+  );
 }
 
 /** A small skeleton bar, e.g. inside table cells while loading. */
 export function Skeleton({ className = "" }: { className?: string }) {
-  return <div className={`rounded bg-ui-bg-component animate-pulse ${className}`} />;
+  return <div className={`rounded-full bg-ui-bg-component animate-pulse ${className}`} />;
 }
 
 /** A horizontal proportion bar (value/max). */
 export function Bar({ value, max, tone = "orange", className = "" }: { value: number; max: number; tone?: string; className?: string }) {
   const pct = Math.max(2, Math.round((value / Math.max(1, max)) * 100));
   return (
-    <div className={`h-1.5 w-full overflow-hidden rounded-full bg-ui-bg-component ${className}`}>
+    <div className={`h-2 w-full overflow-hidden rounded-full bg-ui-bg-component ${className}`}>
       <div className={`h-full rounded-full ${BAR_TONE[tone] || BAR_TONE.orange}`} style={{ width: `${pct}%` }} />
     </div>
   );
@@ -193,13 +287,13 @@ export function AreaChart({
   );
 }
 
-/** Placeholder for a panel with nothing in it yet — a list before its first
+/** Placeholder for a card with nothing in it yet — a list before its first
  *  row, or a search that matched nothing. Keeps "empty" looking deliberate
  *  rather than broken, and gives the next action somewhere to sit. */
 export function EmptyState({ icon, title, hint, action }: { icon?: ReactNode; title: string; hint?: string; action?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center justify-center gap-2 px-4 py-10 text-center">
-      {icon && <span className="mb-1 grid h-10 w-10 place-items-center rounded-full bg-ui-bg-component text-ui-fg-muted">{icon}</span>}
+    <div className="flex flex-col items-center justify-center gap-2 px-4 py-12 text-center">
+      {icon && <span className="mb-1 grid h-12 w-12 place-items-center rounded-full bg-ui-bg-component text-ui-fg-muted">{icon}</span>}
       <Text size="small" weight="plus">{title}</Text>
       {hint && <Text size="small" className="max-w-sm text-ui-fg-subtle">{hint}</Text>}
       {action && <div className="mt-2">{action}</div>}

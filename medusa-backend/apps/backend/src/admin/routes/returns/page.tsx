@@ -1,10 +1,10 @@
 import { defineRouteConfig } from "@medusajs/admin-sdk";
 import { ArrowUturnLeft } from "@medusajs/icons";
-import { Container, Table, Button, Badge, Text, toast } from "@medusajs/ui";
+import { Table, Button, Badge, Text, toast } from "@medusajs/ui";
 import { useEffect, useState } from "react";
 import { usePermissions } from "../../lib/perms";
 import { AccessDenied } from "../../lib/AccessDenied";
-import { PageHeader, Panel } from "../../lib/ui";
+import { Page, PageHeader, Panel } from "../../lib/ui";
 
 type ReturnItem = {
   quantity: number;
@@ -116,7 +116,7 @@ const ReturnsPage = () => {
   }
 
   return (
-    <Container className="divide-y p-0">
+    <Page>
       <PageHeader
         title="Буцаалтын хүсэлт"
         description="Хэрэглэгчийн буцаалтын хүсэлтийг зөвшөөрч, хүлээн авна уу."
@@ -206,7 +206,7 @@ const ReturnsPage = () => {
         </Table.Body>
       </Table>
       </Panel>
-    </Container>
+    </Page>
   );
 };
 

@@ -1,10 +1,10 @@
 import { defineRouteConfig } from "@medusajs/admin-sdk";
 import { Photo } from "@medusajs/icons";
-import { Container, Text, Button, Input, Badge, toast } from "@medusajs/ui";
+import { Text, Button, Input, Badge, toast } from "@medusajs/ui";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePermissions } from "../../lib/perms";
 import { AccessDenied } from "../../lib/AccessDenied";
-import { PageHeader, Panel } from "../../lib/ui";
+import { Page, PageHeader, Panel } from "../../lib/ui";
 
 // "Зураг оруулах" — give products their pictures from the admin.
 // A product with no image is hidden from shoppers (lib/image-visibility);
@@ -204,7 +204,7 @@ const ImagesPage = () => {
   const replaceCount = plan.groups.length - newCount;
 
   return (
-    <Container className="divide-y p-0">
+    <Page>
       <PageHeader
         title="Зураг оруулах"
         description="Зураггүй бараа дэлгүүрт харагддаггүй. Зураг нэмэхэд тухайн бараа автоматаар нийтлэгдэнэ. Байгаа зургийг солихын тулд доороос хайна уу."
@@ -302,7 +302,7 @@ const ImagesPage = () => {
           </div>
         )}
       </Panel>
-    </Container>
+    </Page>
   );
 };
 

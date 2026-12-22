@@ -1,10 +1,10 @@
 import { defineRouteConfig } from "@medusajs/admin-sdk";
 import { EllipsisHorizontal } from "@medusajs/icons";
-import { Container, Heading, Text } from "@medusajs/ui";
+import { Heading, Text } from "@medusajs/ui";
 import { Link } from "react-router-dom";
 import { usePermissions } from "../../lib/perms";
 import type { Permission } from "../../../lib/rbac";
-import { PageHeader } from "../../lib/ui";
+import { Page, PageHeader } from "../../lib/ui";
 
 /**
  * "Бусад" — the pages that are not part of a normal day.
@@ -57,17 +57,17 @@ const OtherPage = () => {
   const visible = ENTRIES.filter(e => !e.perm || can(e.perm));
 
   return (
-    <Container className="divide-y p-0">
+    <Page>
       <PageHeader
         title="Бусад"
         description="Өдөр бүр хэрэггүй, гэхдээ байх ёстой хуудсууд."
       />
-      <div className="grid grid-cols-1 gap-3 px-6 py-6 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 px-6 pb-6 pt-1 md:grid-cols-2">
         {visible.map(e => (
           <Link
             key={e.href}
             to={e.href}
-            className="rounded-lg border border-ui-border-base bg-ui-bg-subtle px-4 py-4 transition-colors hover:bg-ui-bg-base-hover"
+            className="rounded-[16px] border border-ui-border-base bg-ui-bg-base p-5 shadow-elevation-card-rest transition-colors hover:bg-ui-bg-base-hover"
           >
             <Heading level="h3" className="mb-1">{e.label}</Heading>
             <Text size="small" className="text-ui-fg-subtle">{e.what}</Text>
@@ -79,7 +79,7 @@ const OtherPage = () => {
           </Text>
         )}
       </div>
-    </Container>
+    </Page>
   );
 };
 

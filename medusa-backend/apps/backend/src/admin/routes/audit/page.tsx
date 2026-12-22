@@ -1,9 +1,9 @@
 import { ClockSolid } from "@medusajs/icons";
-import { Container, Text, Table, Badge, Button, toast } from "@medusajs/ui";
+import { Text, Table, Badge, Button, toast } from "@medusajs/ui";
 import { useEffect, useState } from "react";
 import { usePermissions } from "../../lib/perms";
 import { AccessDenied } from "../../lib/AccessDenied";
-import { PageHeader, Panel } from "../../lib/ui";
+import { Page, PageHeader, Panel } from "../../lib/ui";
 import { mnDateTime } from "../../../lib/mn-format";
 
 type Entry = { at: number; actor: string; action: string; target?: string; meta?: Record<string, any> };
@@ -42,7 +42,7 @@ const AuditPage = () => {
   const fmt = (ms: number) => mnDateTime(ms);
 
   return (
-    <Container className="divide-y p-0">
+    <Page>
       <PageHeader
         title="Аудит лог"
         description="Чухал үйлдлүүд: эрх, багц засвар, биелүүлэлт, контент. (Сүүлийн 500)"
@@ -75,7 +75,7 @@ const AuditPage = () => {
         </Table.Body>
       </Table>
       </Panel>
-    </Container>
+    </Page>
   );
 };
 

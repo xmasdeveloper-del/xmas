@@ -1,10 +1,10 @@
 import { defineRouteConfig } from "@medusajs/admin-sdk";
 import { ReceiptPercent } from "@medusajs/icons";
-import { Container, Text, Button, Input, Badge, Table } from "@medusajs/ui";
+import { Text, Button, Input, Badge, Table } from "@medusajs/ui";
 import { useCallback, useEffect, useState } from "react";
 import { usePermissions } from "../../lib/perms";
 import { AccessDenied } from "../../lib/AccessDenied";
-import { PageHeader, Panel, TableCard } from "../../lib/ui";
+import { Page, PageHeader, Panel, TableCard, StatGrid, StatCard } from "../../lib/ui";
 import { tug, PAY_LABEL, printReceipt } from "../../lib/receipt";
 import { mnTime } from "../../../lib/mn-format";
 
@@ -118,7 +118,7 @@ const DayReportPage = () => {
   const methods = report ? Object.entries(report.byMethod) : [];
 
   return (
-    <Container className="divide-y p-0">
+    <Page>
       <PageHeader
         title="Өдрийн хаалт"
         description="Тухайн өдрийн дэлгүүрийн (касс) борлуулалтыг төлбөрийн хэлбэрээр задалж харна. Ээлж хаах, тулгалт хийхэд ашиглана."
@@ -135,24 +135,27 @@ const DayReportPage = () => {
         }
       />
 
-      {/* Totals */}
-      <div className="grid gap-4 px-6 py-5 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-xl border border-ui-border-base bg-ui-bg-subtle px-4 py-3">
-          <Text size="small" className="text-ui-fg-subtle">Нийт борлуулалт</Text>
-          <Text className="mt-1 text-2xl font-semibold tabular-nums">{tug(report?.total || 0)}</Text>
-          <Text size="small" className="text-ui-fg-muted">{report?.count || 0} зарлага</Text>
-        </div>
+      {/* Totals — the day's takings, then the same split by how it was paid. */}
+      <StatGrid cols={5}>
+        <StatCard
+          accent
+          label="Нийт борлуулалт"
+          value={tug(report?.total || 0)}
+          hint={`${report?.count || 0} зарлага`}
+        />
         {["cash", "card", "qpay", "transfer"].map(m => {
           const v = report?.byMethod?.[m];
           return (
-            <div key={m} className="rounded-xl border border-ui-border-base px-4 py-3">
-              <Text size="small" className="text-ui-fg-subtle">{PAY_LABEL[m]}</Text>
-              <Text className="mt-1 text-xl font-semibold tabular-nums">{tug(v?.total || 0)}</Text>
-              <Text size="small" className="text-ui-fg-muted">{v?.count || 0} зарлага</Text>
-            </div>
+            <StatCard
+              key={m}
+              tone="grey"
+              label={PAY_LABEL[m]}
+              value={tug(v?.total || 0)}
+              hint={`${v?.count || 0} зарлага`}
+            />
           );
         })}
-      </div>
+      </StatGrid>
 
       {/* Other payment methods, if any beyond the four known */}
       {methods.some(([m]) => !PAY_LABEL[m]) && (
@@ -258,7 +261,7 @@ const DayReportPage = () => {
           </TableCard>
         )}
       </Panel>
-    </Container>
+    </Page>
   );
 };
 

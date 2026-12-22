@@ -1,10 +1,10 @@
 import { defineRouteConfig } from "@medusajs/admin-sdk";
 import { Tag } from "@medusajs/icons";
-import { Container, Text, Button, Table, Badge, Textarea, Input, toast } from "@medusajs/ui";
+import { Text, Button, Table, Badge, Textarea, Input, toast } from "@medusajs/ui";
 import { useEffect, useRef, useState } from "react";
 import { usePermissions } from "../../lib/perms";
 import { AccessDenied } from "../../lib/AccessDenied";
-import { PageHeader, StatGrid, StatCard, Panel } from "../../lib/ui";
+import { Page, PageHeader, StatGrid, StatCard, Panel } from "../../lib/ui";
 import { mnDateTime, mnNum } from "../../../lib/mn-format";
 
 type Stats = {
@@ -148,7 +148,7 @@ const CatalogPage = () => {
   }
 
   return (
-    <Container className="divide-y p-0">
+    <Page>
       <PageHeader
         title="Барааны жагсаалт"
         description="Барааны нэгдсэн тойм + CSV импорт/экспорт (олон мянган бараанд)."
@@ -157,7 +157,7 @@ const CatalogPage = () => {
 
       {/* Stats */}
       <StatGrid cols={3}>
-        <StatCard tone="blue" label="Нийт бараа" value={stats ? nf(stats.total) : ""} loading={!stats} />
+        <StatCard accent tone="blue" label="Нийт бараа" value={stats ? nf(stats.total) : ""} loading={!stats} />
         <StatCard tone="green" label="Нийтэлсэн" value={stats ? nf(stats.published) : ""} loading={!stats} />
         <StatCard tone="orange" label="Ноорог" value={stats ? nf(stats.draft) : ""} loading={!stats} />
       </StatGrid>
@@ -336,7 +336,7 @@ const CatalogPage = () => {
           </Table>
         )}
       </Panel>
-    </Container>
+    </Page>
   );
 };
 
