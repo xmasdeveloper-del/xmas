@@ -2,6 +2,7 @@ import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils";
 import { createPromotionsWorkflow } from "@medusajs/medusa/core-flows";
 import { LOYALTY_MODULE } from "../modules/loyalty";
 import { grantCoupon } from "./coupons";
+import { mnNum } from "./mn-format";
 
 /* ---------------------------------------------------------------------------
  * Points: earned on every purchase, spent on the next one.
@@ -303,7 +304,7 @@ export async function redeemPoints(scope: any, customerId: string, wanted: numbe
 
   const balance = await balanceOf(scope, customerId);
   if (points > balance) {
-    throw new Error(`Танд ${balance.toLocaleString("mn-MN")} оноо байна.`);
+    throw new Error(`Танд ${mnNum(balance)} оноо байна.`);
   }
 
   const amount = points * s.pointValue;
@@ -314,7 +315,7 @@ export async function redeemPoints(scope: any, customerId: string, wanted: numbe
     points: -points,
     kind: "redeem",
     code,
-    note: `${amount.toLocaleString("mn-MN")}₮ хасалт`,
+    note: `${mnNum(amount)}₮ хасалт`,
   });
   const entryId = Array.isArray(entry) ? entry[0]?.id : entry?.id;
 
@@ -338,7 +339,7 @@ export async function redeemPoints(scope: any, customerId: string, wanted: numbe
         }],
       } as any,
     });
-    await grantCoupon(scope, customerId, code, `${points.toLocaleString("mn-MN")} оноо`);
+    await grantCoupon(scope, customerId, code, `${mnNum(points)} оноо`);
   } catch (e: any) {
     // Give the points back rather than leave them spent on nothing.
     try {
@@ -372,7 +373,7 @@ export async function debitPointsForTill(
   if (!customerId || !Number.isFinite(n) || n <= 0) return { entryId: null, points: 0 };
 
   const balance = await balanceOf(scope, customerId);
-  if (n > balance) throw new Error(`Харилцагчид ${balance.toLocaleString("mn-MN")} оноо байна.`);
+  if (n > balance) throw new Error(`Харилцагчид ${mnNum(balance)} оноо байна.`);
 
   const entry = await service(scope).createLoyaltyEntries({
     customer_id: customerId,
@@ -407,7 +408,7 @@ export async function adjustPoints(
   if (Math.abs(n) > 1_000_000) throw new Error("Нэг удаад 1,000,000 онооноос их хөдөлгөөн хийж болохгүй.");
   if (n < 0) {
     const balance = await balanceOf(scope, customerId);
-    if (-n > balance) throw new Error(`Танд ${balance.toLocaleString("mn-MN")} оноо байна.`);
+    if (-n > balance) throw new Error(`Танд ${mnNum(balance)} оноо байна.`);
   }
   await service(scope).createLoyaltyEntries({
     customer_id: customerId,

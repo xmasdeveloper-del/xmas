@@ -9,6 +9,7 @@ import { cashSuggestions } from "../../lib/cash";
 import "../../lib/cashier-home";
 import { AccessDenied } from "../../lib/AccessDenied";
 import { tug, PAY_LABEL, printReceipt, type Receipt } from "../../lib/receipt";
+import { mnDate, mnNum } from "../../../lib/mn-format";
 
 /**
  * X-MAS POS — a full-screen point-of-sale for the shop floor.
@@ -618,7 +619,7 @@ const OfflineSalePage = () => {
               <Pill key={f.key} active={filter === f.key} onClick={() => setFilter(f.key)} label={f.label} />
             ))}
             <span className="ml-auto shrink-0 pl-3 text-[12px] tabular-nums text-ui-fg-muted">
-              {loading ? "…" : `${matchCount.toLocaleString("mn-MN")} бараа`}
+              {loading ? "…" : `${mnNum(matchCount)} бараа`}
             </span>
           </div>
 
@@ -713,7 +714,7 @@ const OfflineSalePage = () => {
                 <button type="button" onClick={() => loadProducts({ more: true })} disabled={loadingMore}
                   className="rounded-xl border bg-white px-5 py-2.5 text-[13px] font-medium transition hover:bg-ui-bg-subtle disabled:opacity-50"
                   style={{ borderColor: "rgba(0,0,0,.1)" }}>
-                  {loadingMore ? "Ачаалж байна…" : `Цааш нь (${(matchCount - visible.length).toLocaleString("mn-MN")} бараа)`}
+                  {loadingMore ? "Ачаалж байна…" : `Цааш нь (${mnNum(matchCount - visible.length)} бараа)`}
                 </button>
               </div>
             )}
@@ -726,7 +727,7 @@ const OfflineSalePage = () => {
           <div className="flex items-baseline justify-between px-6 pb-4 pt-6">
             <div>
               <div className="text-[11px] font-semibold uppercase tracking-[.2em] text-ui-fg-muted">Тасалбар</div>
-              <div className="mt-1.5 text-[12px] text-ui-fg-muted">{new Date().toLocaleDateString("mn-MN")}</div>
+              <div className="mt-1.5 text-[12px] text-ui-fg-muted">{mnDate(Date.now())}</div>
             </div>
             {count > 0 && <div className="text-[13px] tabular-nums text-ui-fg-subtle">{count} ширхэг</div>}
           </div>

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { usePermissions } from "../../lib/perms";
 import { AccessDenied } from "../../lib/AccessDenied";
 import { PageHeader, Panel } from "../../lib/ui";
+import { mnNum } from "../../../lib/mn-format";
 
 type Cart = { id: string; email: string; updated_at: string; value: number; items: { title: string; quantity: number }[] };
 
@@ -13,7 +14,7 @@ async function getJson(path: string) {
   return res.json();
 }
 
-const nf = (n: number) => new Intl.NumberFormat("mn-MN").format(Math.round(n || 0));
+const nf = (n: number) => mnNum(n || 0);
 
 const MarketingPage = () => {
   const { loading: permLoading, can } = usePermissions();

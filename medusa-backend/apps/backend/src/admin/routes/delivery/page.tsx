@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { usePermissions } from "../../lib/perms";
 import { AccessDenied } from "../../lib/AccessDenied";
 import { PageHeader, Panel } from "../../lib/ui";
+import { mnNum } from "../../../lib/mn-format";
 
 /**
  * Хүргэлт — the one delivery fee the shop charges.
@@ -27,7 +28,7 @@ type Option = { id: string; name: string; price_type: string; prices: Price[] };
 type SilentPromo = { id: string; code: string; automatic: boolean; status: string; shipping: boolean };
 
 const CURRENCY = "mnt";
-const nf = (n: number) => new Intl.NumberFormat("mn-MN").format(Math.round(n || 0));
+const nf = (n: number) => mnNum(n || 0);
 
 async function adminFetch(path: string, init?: RequestInit) {
   const res = await fetch(`/admin${path}`, {

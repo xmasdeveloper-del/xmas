@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { usePermissions } from "../../lib/perms";
 import { AccessDenied } from "../../lib/AccessDenied";
 import { PageHeader, Panel } from "../../lib/ui";
+import { mnDateTime } from "../../../lib/mn-format";
 
 type Entry = { at: number; actor: string; action: string; target?: string; meta?: Record<string, any> };
 
@@ -38,7 +39,7 @@ const AuditPage = () => {
     return <AccessDenied title="Аудит лог" perm="team.manage" />;
   }
 
-  const fmt = (ms: number) => new Date(ms).toLocaleString("mn-MN");
+  const fmt = (ms: number) => mnDateTime(ms);
 
   return (
     <Container className="divide-y p-0">

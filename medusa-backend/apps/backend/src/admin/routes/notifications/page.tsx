@@ -5,11 +5,12 @@ import { useEffect, useState } from "react";
 import { usePermissions } from "../../lib/perms";
 import { AccessDenied } from "../../lib/AccessDenied";
 import { PageHeader, Panel } from "../../lib/ui";
+import { mnNum } from "../../../lib/mn-format";
 
 type Item = { key: string; label: string; count: number; tone: string; href: string };
 type LowStock = { sku: string; variant: string; product: string; stock: number };
 
-const nf = (n: number) => new Intl.NumberFormat("mn-MN").format(n || 0);
+const nf = (n: number) => mnNum(n || 0);
 
 const NotificationsPage = () => {
   const { loading: permLoading, can } = usePermissions();

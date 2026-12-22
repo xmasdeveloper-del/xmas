@@ -2,6 +2,7 @@ import type { SubscriberArgs, SubscriberConfig } from "@medusajs/framework";
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils";
 import { sendNewOrderEmail } from "../lib/email";
 import { mnt, orderRevenue } from "../lib/money";
+import { mnNum } from "../lib/mn-format";
 
 // Tell the shop an order has arrived.
 //
@@ -42,7 +43,7 @@ export default async function orderPlacedAlert({
 
     await sendNewOrderEmail({
       id: o.display_id ? `#${o.display_id}` : o.id,
-      total: `₮${new Intl.NumberFormat("mn-MN").format(mnt(orderRevenue(o)))}`,
+      total: `₮${mnNum(mnt(orderRevenue(o)))}`,
       customer: [a.first_name, a.last_name].filter(Boolean).join(" ") || "—",
       phone: a.phone || "",
       address: [a.address_1, a.city].filter(Boolean).join(", "),

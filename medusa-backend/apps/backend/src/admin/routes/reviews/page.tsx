@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { usePermissions } from "../../lib/perms";
 import { AccessDenied } from "../../lib/AccessDenied";
 import { PageHeader, Panel } from "../../lib/ui";
+import { mnDateTime } from "../../../lib/mn-format";
 
 type Status = "pending" | "approved" | "rejected";
 type Review = {
@@ -99,7 +100,7 @@ const ReviewsPage = () => {
     return <AccessDenied title="Сэтгэгдэл" perm="content.write" />;
   }
 
-  const fmt = (iso: string) => new Date(iso).toLocaleString("mn-MN");
+  const fmt = (iso: string) => mnDateTime(iso);
 
   return (
     <Container className="divide-y p-0">

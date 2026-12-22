@@ -206,7 +206,7 @@ const ContentPage = () => {
 
       <Panel title="Товч ба шошго">
         <div className="flex flex-col gap-4">
-          <BiField label="Эргэлдэх шошго (badge)" hint="Гарчгийн зүүн талын эргэлдэх бичиг." value={h.ring} onChange={(v) => setHero({ ring: v })} />
+          <BiField label="Эргэлдэх шошго" hint="Гарчгийн зүүн талын эргэлдэх бичиг." value={h.ring} onChange={(v) => setHero({ ring: v })} />
           <BiField label="Товчны текст" value={h.cta} onChange={(v) => setHero({ cta: v })} />
           <BiField label="Товчны текст — утсан дээр" hint="Утсан дээр багана нарийн тул богино хувилбар." value={h.ctaShort} onChange={(v) => setHero({ ctaShort: v })} />
           <div className="flex flex-col gap-1">
@@ -224,7 +224,7 @@ const ContentPage = () => {
 
       <Panel title={`Hero зурагнууд (${changedImages}/${SLOTS.length} өөрчилсөн)`}>
         <Text className="text-ui-fg-subtle mb-4 block" size="xsmall">
-          Зургууд шатлан зэрэгцсэн 5 багана болж харагдана. Босоо (portrait) зураг хамгийн сайн тохирно.
+          Зургууд шатлан зэрэгцсэн 5 багана болж харагдана. Босоо зураг хамгийн сайн тохирно.
         </Text>
         <div className="flex flex-col gap-6">
           {SLOTS.map((slot, i) => (

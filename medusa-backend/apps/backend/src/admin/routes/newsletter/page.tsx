@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { usePermissions } from "../../lib/perms";
 import { AccessDenied } from "../../lib/AccessDenied";
 import { PageHeader, Panel } from "../../lib/ui";
+import { mnDate, mnNum } from "../../../lib/mn-format";
 
 type Subscriber = {
   id: string;
@@ -13,10 +14,9 @@ type Subscriber = {
   created_at: string;
 };
 
-const nf = new Intl.NumberFormat("mn-MN");
 
 const day = (iso: string) =>
-  new Date(iso).toLocaleDateString("mn-MN", { year: "numeric", month: "short", day: "numeric" });
+  mnDate(iso);
 
 /**
  * The addresses visitors left in the footer.
@@ -88,7 +88,7 @@ const NewsletterPage = () => {
         }
       />
 
-      <Panel title={`${nf.format(count)} хаяг`}>
+      <Panel title={`${mnNum(count)} хаяг`}>
         {loading ? (
           <Text size="small" className="text-ui-fg-subtle">Ачаалж байна…</Text>
         ) : rows.length === 0 ? (

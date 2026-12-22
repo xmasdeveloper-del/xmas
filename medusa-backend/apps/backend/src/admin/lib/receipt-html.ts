@@ -1,3 +1,4 @@
+import { mnDateTime } from "../../lib/mn-format";
 // The sale receipt for a 72mm thermal roll.
 //
 // Kept apart from the printing so the layout can be asserted in a test rather
@@ -104,7 +105,7 @@ export function receiptHtml(r: Receipt, logoUrl?: string): string {
 
   <div class="rule"></div>
   <div class="row muted"><span>Баримт №</span><span>${esc(r.no)}</span></div>
-  <div class="row muted"><span>Огноо</span><span>${new Date(r.at).toLocaleString("mn-MN")}</span></div>
+  <div class="row muted"><span>Огноо</span><span>${mnDateTime(r.at)}</span></div>
   ${r.customerName ? `<div class="row muted"><span>Харилцагч</span><span>${esc(r.customerName)}</span></div>` : ""}
 
   <div class="rule"></div>

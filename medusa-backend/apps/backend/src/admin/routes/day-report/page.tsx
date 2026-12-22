@@ -6,6 +6,7 @@ import { usePermissions } from "../../lib/perms";
 import { AccessDenied } from "../../lib/AccessDenied";
 import { PageHeader, Panel, TableCard } from "../../lib/ui";
 import { tug, PAY_LABEL, printReceipt } from "../../lib/receipt";
+import { mnTime } from "../../../lib/mn-format";
 
 type Sale = {
   no: string; at: string; payment: string; customerName: string | null;
@@ -17,7 +18,7 @@ type Tally = Record<string, { count: number; total: number }>;
 type Report = { date: string; count: number; total: number; byMethod: Tally; byStaff: Tally; byRegister: Tally; sales: Sale[] };
 
 const todayStr = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
-const time = (s: string) => new Date(s).toLocaleTimeString("mn-MN", { hour: "2-digit", minute: "2-digit" });
+const time = (s: string) => mnTime(s);
 
 async function adminFetch(path: string) {
   const res = await fetch(`/admin${path}`, { credentials: "include", headers: { "content-type": "application/json" } });

@@ -2,6 +2,7 @@ import { defineWidgetConfig } from "@medusajs/admin-sdk";
 import { Container, Heading, Text, Input, Badge, Button, toast } from "@medusajs/ui";
 import { useEffect, useRef, useState } from "react";
 import { usePermissions } from "../lib/perms";
+import { mnNum } from "../../lib/mn-format";
 
 /**
  * Stock with the product's photograph, above Medusa's own inventory table.
@@ -19,7 +20,6 @@ type Row = {
 };
 
 const PAGE = 24;
-const nf = new Intl.NumberFormat("mn-MN");
 
 const InventoryPhotos = () => {
   const { can } = usePermissions();
@@ -76,7 +76,7 @@ const InventoryPhotos = () => {
       if (!res.ok) throw new Error(data?.message || "Хадгалж чадсангүй");
       setRows(prev => prev.map(x => x.id === r.id ? { ...x, stock: data.stock } : x));
       setDraft(d => { const { [r.id]: _, ...rest } = d; return rest; });
-      toast.success(`${r.product} · ${r.variant || r.sku}: ${nf.format(data.stock)}`);
+      toast.success(`${r.product} · ${r.variant || r.sku}: ${mnNum(data.stock)}`);
     } catch (e: any) {
       toast.error(e?.message || "Хадгалж чадсангүй");
     } finally {
@@ -129,7 +129,7 @@ const InventoryPhotos = () => {
                   {!mayEdit ? (
                     r.stock == null
                       ? <Badge size="2xsmall" color="grey">Хянахгүй</Badge>
-                      : <Badge size="2xsmall" color={r.stock === 0 ? "red" : r.stock <= 5 ? "orange" : "green"}>{nf.format(r.stock)}</Badge>
+                      : <Badge size="2xsmall" color={r.stock === 0 ? "red" : r.stock <= 5 ? "orange" : "green"}>{mnNum(r.stock)}</Badge>
                   ) : (
                     <div className="flex shrink-0 items-center gap-1.5">
                       {r.stock == null && draft[r.id] == null && (
@@ -155,7 +155,7 @@ const InventoryPhotos = () => {
 
             <div className="mt-3 flex items-center justify-between">
               <Text size="xsmall" className="text-ui-fg-muted">
-                {nf.format(rows.length)} / {nf.format(count)}
+                {mnNum(rows.length)} / {mnNum(count)}
               </Text>
               {rows.length < count && (
                 <Button size="small" variant="secondary" isLoading={loading} onClick={() => setShown(s => s + PAGE)}>

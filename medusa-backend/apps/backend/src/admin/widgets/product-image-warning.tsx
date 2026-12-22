@@ -23,7 +23,7 @@ const ProductImageWarning = ({ data }: DetailWidgetProps<AdminProduct>) => {
         </Text>
         <Text size="small" className="text-ui-tag-orange-text mt-1">
           {mn
-            ? "Энэ бараа дэлгүүр, хайлтад гарахгүй (Draft). Доорх Media хэсэгт зураг нэмэхэд автоматаар нийтлэгдэж, хэрэглэгчдэд харагдана."
+            ? "Энэ бараа ноорог тул дэлгүүр, хайлтад гарахгүй. Доорх Зураг хэсэгт зураг нэмэхэд автоматаар нийтлэгдэж, хэрэглэгчдэд харагдана."
             : "This product is kept as Draft, so it is not in the store or search. Add an image in Media below and it is published automatically."}
         </Text>
       </div>

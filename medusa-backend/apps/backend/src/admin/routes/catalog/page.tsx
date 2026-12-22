@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { usePermissions } from "../../lib/perms";
 import { AccessDenied } from "../../lib/AccessDenied";
 import { PageHeader, StatGrid, StatCard, Panel } from "../../lib/ui";
+import { mnDateTime, mnNum } from "../../../lib/mn-format";
 
 type Stats = {
   total: number;
@@ -30,7 +31,7 @@ async function adminFetch(path: string, init?: RequestInit) {
   return res;
 }
 
-const nf = (n: number) => new Intl.NumberFormat("mn-MN").format(n || 0);
+const nf = (n: number) => mnNum(n || 0);
 
 const CatalogPage = () => {
   const { loading: permLoading, can } = usePermissions();
@@ -320,7 +321,7 @@ const CatalogPage = () => {
             <Table.Body>
               {history.slice(0, 100).map((h, i) => (
                 <Table.Row key={i}>
-                  <Table.Cell className="text-ui-fg-subtle text-xs whitespace-nowrap">{new Date(h.at).toLocaleString("mn-MN")}</Table.Cell>
+                  <Table.Cell className="text-ui-fg-subtle text-xs whitespace-nowrap">{mnDateTime(h.at)}</Table.Cell>
                   <Table.Cell className="font-mono text-xs">{h.sku}</Table.Cell>
                   <Table.Cell className="text-xs">{h.product}</Table.Cell>
                   <Table.Cell className="text-right">

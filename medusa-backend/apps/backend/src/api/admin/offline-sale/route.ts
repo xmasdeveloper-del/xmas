@@ -12,6 +12,7 @@ import { reserveOrderItems, fulfillOrder, shipOrder, deliverOrder } from "../../
 import { ubDayKey, ubDayStart, ubDayEnd, orderRevenue } from "../../../lib/money";
 import { mergeOptional } from "../../../lib/graph";
 import { awardForOrder, balanceOf, debitPointsForTill, loyaltySettings, undoLedgerEntry } from "../../../lib/loyalty";
+import { mnNum } from "../../../lib/mn-format";
 
 // A till number as a string: "1".."12", anything else falls back to the first
 // till. Kept in one place because the day-close reads it and the sale writes
@@ -485,7 +486,7 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
   let pointsEntryId: string | null = null;
   if (pointsToSpend > 0 && customerId) {
     try {
-      const r = await debitPointsForTill(req.scope, customerId, pointsToSpend, `Касс — ${pointsDiscount.toLocaleString("mn-MN")}₮`);
+      const r = await debitPointsForTill(req.scope, customerId, pointsToSpend, `Касс — ${mnNum(pointsDiscount)}₮`);
       pointsEntryId = r.entryId;
       pointsToSpend = r.points;
     } catch (err: any) {

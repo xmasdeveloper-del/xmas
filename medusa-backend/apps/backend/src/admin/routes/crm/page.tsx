@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { usePermissions } from "../../lib/perms";
 import { AccessDenied } from "../../lib/AccessDenied";
 import { PageHeader, Panel } from "../../lib/ui";
+import { mnNum } from "../../../lib/mn-format";
 
 type Row = {
   id: string; email: string; name: string; has_account: boolean;
@@ -24,7 +25,7 @@ async function adminFetch(path: string, init?: RequestInit) {
   return res;
 }
 
-const nf = (n: number) => new Intl.NumberFormat("mn-MN").format(n || 0);
+const nf = (n: number) => mnNum(n || 0);
 const PAGE = 50;
 
 const CrmPage = () => {

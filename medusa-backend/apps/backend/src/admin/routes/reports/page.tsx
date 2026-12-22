@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { usePermissions } from "../../lib/perms";
 import { AccessDenied } from "../../lib/AccessDenied";
 import { PageHeader, StatGrid, StatCard, Panel, Bar, AreaChart } from "../../lib/ui";
+import { mnNum } from "../../../lib/mn-format";
 
 type Report = {
   from: string | null; to: string | null;
@@ -24,7 +25,7 @@ async function adminFetch(path: string) {
   return res.json();
 }
 
-const nf = (n: number) => new Intl.NumberFormat("mn-MN").format(Math.round(n || 0));
+const nf = (n: number) => mnNum(n || 0);
 const tug = (n: number) => `₮${nf(n)}`;
 
 // Ranges are picked on the shop's own calendar, not the operator's device.

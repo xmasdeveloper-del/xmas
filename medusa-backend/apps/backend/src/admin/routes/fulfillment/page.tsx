@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { usePermissions } from "../../lib/perms";
 import { AccessDenied } from "../../lib/AccessDenied";
 import { PageHeader, Panel } from "../../lib/ui";
+import { mnDate, mnDateTime, mnNum } from "../../../lib/mn-format";
 
 type QItem = { id: string; title: string; variant: string; sku: string; quantity: number; thumbnail: string };
 type QAction = "fulfill" | "ship" | "deliver";
@@ -37,7 +38,7 @@ async function adminFetch(path: string, init?: RequestInit) {
   return res.json();
 }
 
-const nf = (n: number) => new Intl.NumberFormat("mn-MN").format(n || 0);
+const nf = (n: number) => mnNum(n || 0);
 
 // Build a printable picking (aggregated) + packing (per-order) document.
 function printPickPack(orders: QOrder[]) {
@@ -53,7 +54,7 @@ function printPickPack(orders: QOrder[]) {
     <div class="slip">
       <div class="slip-h">
         <div><b>X-MAS</b> — Захиалга #${o.display_id ?? ""}</div>
-        <div>${esc(new Date(o.created_at).toLocaleDateString("mn-MN"))}</div>
+        <div>${esc(mnDate(o.created_at))}</div>
       </div>
       <div class="addr">
         <b>${esc(o.customer)}</b><br/>${esc(o.address)}<br/>${esc(o.phone)}<br/>${esc(o.email)}
@@ -77,12 +78,12 @@ function printPickPack(orders: QOrder[]) {
       .addr{font-size:12px;margin-bottom:6px}
       @media print{.noprint{display:none}}
     </style></head><body>
-    <h1>Түүвэрлэх жагсаалт (Picking)</h1>
-    <div class="muted">${orders.length} захиалга · ${pick.length} төрлийн бараа · ${esc(new Date().toLocaleString("mn-MN"))}</div>
+    <h1>Бараа түүх жагсаалт</h1>
+    <div class="muted">${orders.length} захиалга · ${pick.length} төрлийн бараа · ${esc(mnDateTime(Date.now()))}</div>
     <table><thead><tr><th>Бараа</th><th>SKU</th><th class="r">Нийт тоо</th></tr></thead>
       <tbody>${pick.map((p) => `<tr><td>${esc(p.title)}</td><td>${esc(p.sku)}</td><td class="r">${p.qty}</td></tr>`).join("")}</tbody>
     </table>
-    <h2>Баглах хуудас (Packing slips)</h2>
+    <h2>Баглах хуудас</h2>
     ${packing}
     <div class="noprint" style="margin-top:16px"><button onclick="window.print()">Хэвлэх</button></div>
     </body></html>`;

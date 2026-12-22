@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { usePermissions } from "../../lib/perms";
 import { AccessDenied } from "../../lib/AccessDenied";
 import { PageHeader, Panel } from "../../lib/ui";
+import { mnNum } from "../../../lib/mn-format";
 
 type Cat = { id: string; name: string };
 type Prod = { id: string; title: string; status: string; thumbnail: string; price: number | null; was: number | null; categories: Cat[] };
@@ -22,7 +23,7 @@ async function adminFetch(path: string, init?: RequestInit) {
   return res.json();
 }
 
-const nf = (n: number) => new Intl.NumberFormat("mn-MN").format(n || 0);
+const nf = (n: number) => mnNum(n || 0);
 const tug = (n: number | null) => (n == null ? "—" : `₮${nf(n)}`);
 const PAGE = 50;
 

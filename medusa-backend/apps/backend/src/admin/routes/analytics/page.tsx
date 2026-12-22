@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { usePermissions } from "../../lib/perms";
 import { AccessDenied } from "../../lib/AccessDenied";
 import { PageHeader, StatGrid, StatCard, Panel } from "../../lib/ui";
+import { mnNum } from "../../../lib/mn-format";
 
 type Overview = {
   orders: number;
@@ -23,7 +24,7 @@ async function adminFetch(path: string) {
 }
 
 const tug = (n: number) => `₮${new Intl.NumberFormat("en-US").format(Math.round(n || 0))}`;
-const nf = (n: number) => new Intl.NumberFormat("mn-MN").format(n || 0);
+const nf = (n: number) => mnNum(n || 0);
 
 // Inline icons (no extra deps, so an icon name can never break the build).
 const ico = { width: 16, height: 16, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };

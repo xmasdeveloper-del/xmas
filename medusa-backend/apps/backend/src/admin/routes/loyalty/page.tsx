@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { usePermissions } from "../../lib/perms";
 import { AccessDenied } from "../../lib/AccessDenied";
 import { PageHeader, Panel, StatCard, StatGrid } from "../../lib/ui";
+import { mnDate, mnNum } from "../../../lib/mn-format";
 
 /**
  * Онооны систем — the rules, the shop's exposure, and one customer at a time.
@@ -23,10 +24,10 @@ type Person = {
   balance: number; earned: number; spent: number; entries: Entry[];
 };
 
-const nf = (n: number) => new Intl.NumberFormat("mn-MN").format(Math.round(n || 0));
+const nf = (n: number) => mnNum(n || 0);
 const tug = (n: number) => `₮${nf(n)}`;
 const day = (iso: string | null) =>
-  iso ? new Date(iso).toLocaleDateString("mn-MN", { year: "numeric", month: "short", day: "numeric" }) : "—";
+  iso ? mnDate(iso) : "—";
 
 const KIND: Record<string, { label: string; color: "green" | "orange" | "blue" | "red" | "grey" }> = {
   earn: { label: "Худалдан авалт", color: "green" },
