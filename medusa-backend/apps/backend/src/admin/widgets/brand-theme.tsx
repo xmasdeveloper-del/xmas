@@ -55,6 +55,64 @@ nav a[href="/app/promotions"],
 nav a[href="/app/campaigns"] {
   display: none !important;
 }
+/* The machinery, out of the menu.
+   Medusa ships a sidebar for every shop it could ever run: stock pools and
+   reservations, price lists, sales channels, regions, tax regions, workflow
+   runs, API keys. This shop keeps no stock figures (every variant was imported
+   with manage_inventory off, and Үнэ, нөөц sets the exceptions), sells in one
+   currency to one country through one channel, and has no second system to
+   hand a key to. So those pages described work nobody here does, in words
+   nobody here uses, above the pages that get opened every morning.
+   None of it is deleted: each still answers at its own address, and taking an
+   entry out of a list is all that happens below.
+   Rows come in three shapes, so each is matched: a group with nested children
+   is one div.px-3, a nested child is an li, and the bare anchor rules cover a
+   flat row and stand in where :has() is unavailable. Every rule no-ops if
+   Medusa changes its markup. */
+nav div.px-3:has(> div > a[href="/app/inventory"]),
+nav div.px-3:has(> div > div > a[href="/app/inventory"]),
+nav div.px-3:has(> div > a[href="/app/customers"]),
+nav div.px-3:has(> div > div > a[href="/app/customers"]),
+nav div.px-3:has(> div > a[href="/app/price-lists"]),
+nav div.px-3:has(> div > div > a[href="/app/price-lists"]) {
+  display: none !important;
+}
+nav li:has(> div > a[href="/app/reservations"]),
+nav li:has(> div > a[href="/app/customer-groups"]),
+nav li:has(> div > a[href="/app/collections"]),
+nav li:has(> div > a[href="/app/product-options"]),
+nav a[href="/app/inventory"],
+nav a[href="/app/reservations"],
+nav a[href="/app/customers"],
+nav a[href="/app/customer-groups"],
+nav a[href="/app/price-lists"],
+nav a[href="/app/collections"],
+nav a[href="/app/product-options"] {
+  display: none !important;
+}
+/* The same inside Settings, whose own list is the longest in the admin. Store,
+   Хэрэглэгчид, Байршил, Буцаалтын шалтгаан and the profile stay; the rest is
+   for whoever wired the shop up, and they can reach it by address. */
+li:has(> a[href="/app/settings/sales-channels"]),
+li:has(> a[href="/app/settings/regions"]),
+li:has(> a[href="/app/settings/tax-regions"]),
+li:has(> a[href="/app/settings/workflows"]),
+li:has(> a[href="/app/settings/publishable-api-keys"]),
+li:has(> a[href="/app/settings/secret-api-keys"]),
+li:has(> a[href="/app/settings/product-types"]),
+li:has(> a[href="/app/settings/product-tags"]),
+li:has(> a[href="/app/settings/translations"]),
+a[href="/app/settings/sales-channels"],
+a[href="/app/settings/regions"],
+a[href="/app/settings/tax-regions"],
+a[href="/app/settings/workflows"],
+a[href="/app/settings/publishable-api-keys"],
+a[href="/app/settings/secret-api-keys"],
+a[href="/app/settings/product-types"],
+a[href="/app/settings/product-tags"],
+a[href="/app/settings/translations"] {
+  display: none !important;
+}
 /* Sidebar store badge → X-MAS sun mark. Targets the store-header button's first
    (24px avatar) cell via its distinctive arbitrary grid template. Best-effort:
    if Medusa changes this structure the rule simply no-ops. A white sun sits over

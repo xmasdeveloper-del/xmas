@@ -83,7 +83,7 @@ const CrmPage = () => {
   };
 
   if (!permLoading && !can("customers.read")) {
-    return <AccessDenied title="Харилцагч (CRM)" perm="customers.read" />;
+    return <AccessDenied title="Харилцагч" perm="customers.read" />;
   }
 
   const page = Math.floor(offset / PAGE) + 1;
@@ -93,8 +93,8 @@ const CrmPage = () => {
   return (
     <Container className="divide-y p-0">
       <PageHeader
-        title="Харилцагч (CRM)"
-        description="Сегмент, LTV (нийт худалдан авалт), захиалгын түүх, тэмдэглэл."
+        title="Харилцагч"
+        description="Аль харилцагч хэдийг авсан, хэзээ сүүлд ирсэн."
         actions={<Button variant="secondary" size="small" onClick={exportCsv}>CSV татах</Button>}
       />
 
@@ -133,8 +133,8 @@ const CrmPage = () => {
           <Table.Header>
             <Table.Row>
               <Table.HeaderCell>Харилцагч</Table.HeaderCell>
-              <Table.HeaderCell>Сегмент</Table.HeaderCell>
-              <Table.HeaderCell className="text-right">LTV</Table.HeaderCell>
+              <Table.HeaderCell>Бүлэг</Table.HeaderCell>
+              <Table.HeaderCell className="text-right">Нийт авсан</Table.HeaderCell>
               <Table.HeaderCell className="text-right">Захиалга</Table.HeaderCell>
               <Table.HeaderCell>Сүүлийн</Table.HeaderCell>
               <Table.HeaderCell>Тэмдэглэл</Table.HeaderCell>
@@ -197,7 +197,7 @@ const CrmPage = () => {
 };
 
 export const config = defineRouteConfig({
-  label: "Харилцагч (CRM)",
+  label: "Харилцагч",
   icon: Users,
 });
 

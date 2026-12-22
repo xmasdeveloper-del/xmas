@@ -34,7 +34,7 @@ const NotificationsPage = () => {
   useEffect(() => { load(); }, []);
 
   if (!permLoading && !can("orders.read")) {
-    return <AccessDenied title="Мэдэгдэл" perm="orders.read" />;
+    return <AccessDenied title="Өнөөдөр" perm="orders.read" />;
   }
 
   const toneColor = (tone: string, count: number): "red" | "orange" | "blue" | "green" =>
@@ -43,7 +43,7 @@ const NotificationsPage = () => {
   return (
     <Container className="divide-y p-0">
       <PageHeader
-        title="Мэдэгдэл"
+        title="Өнөөдөр"
         description="Анхаарал шаардсан зүйлс: нөөц, буцаалт, шинэ захиалга."
         actions={<Button variant="secondary" size="small" onClick={load} disabled={loading}>Сэргээх</Button>}
       />
@@ -85,7 +85,7 @@ const NotificationsPage = () => {
 };
 
 export const config = defineRouteConfig({
-  label: "Мэдэгдэл",
+  label: "Өнөөдөр",
   icon: BellAlert,
 });
 

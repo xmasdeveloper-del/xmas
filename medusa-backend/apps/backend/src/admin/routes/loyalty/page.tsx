@@ -357,7 +357,7 @@ const LoyaltyPage = () => {
 };
 
 export const config = defineRouteConfig({
-  label: "Онооны систем",
+  label: "Оноо",
   icon: Gift,
 });
 

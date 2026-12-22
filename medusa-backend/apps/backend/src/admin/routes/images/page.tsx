@@ -307,7 +307,7 @@ const ImagesPage = () => {
 };
 
 export const config = defineRouteConfig({
-  label: "Зураг оруулах",
+  label: "Зураг",
   icon: Photo,
 });
 

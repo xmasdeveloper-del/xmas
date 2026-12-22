@@ -1,4 +1,3 @@
-import { defineRouteConfig } from "@medusajs/admin-sdk";
 import { Photo } from "@medusajs/icons";
 import { Container, Text, Button, Input, Badge, toast } from "@medusajs/ui";
 import { useEffect, useRef, useState } from "react";
@@ -205,9 +204,8 @@ const VariantImagesPage = () => {
   );
 };
 
-export const config = defineRouteConfig({
-  label: "Хувилбарын зураг",
-  icon: Photo,
-});
+// No sidebar entry: a route without a config is reachable at its address but
+// stays out of the menu. This page is listed on Бусад (/app/other) instead,
+// which is where the pages that are not part of a normal day now live.
 
 export default VariantImagesPage;

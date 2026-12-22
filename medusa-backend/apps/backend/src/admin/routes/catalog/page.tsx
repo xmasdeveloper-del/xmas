@@ -143,13 +143,13 @@ const CatalogPage = () => {
   };
 
   if (!permLoading && !can("catalog.read")) {
-    return <AccessDenied title="Каталог" perm="catalog.read" />;
+    return <AccessDenied title="Барааны жагсаалт" perm="catalog.read" />;
   }
 
   return (
     <Container className="divide-y p-0">
       <PageHeader
-        title="Каталог"
+        title="Барааны жагсаалт"
         description="Барааны нэгдсэн тойм + CSV импорт/экспорт (олон мянган бараанд)."
         actions={<Button variant="secondary" size="small" onClick={runExport} isLoading={exporting}>CSV татах</Button>}
       />
@@ -340,7 +340,7 @@ const CatalogPage = () => {
 };
 
 export const config = defineRouteConfig({
-  label: "Каталог",
+  label: "Барааны жагсаалт",
   icon: Tag,
 });
 

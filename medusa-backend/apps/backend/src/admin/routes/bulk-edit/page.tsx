@@ -130,7 +130,7 @@ const BulkEditPage = () => {
   };
 
   if (!permLoading && !can("catalog.read")) {
-    return <AccessDenied title="Багц засвар" perm="catalog.read" />;
+    return <AccessDenied title="Үнэ, нөөц" perm="catalog.read" />;
   }
 
   const page = Math.floor(offset / PAGE) + 1;
@@ -139,7 +139,7 @@ const BulkEditPage = () => {
   return (
     <Container className="divide-y p-0">
       <PageHeader
-        title="Багц засвар"
+        title="Үнэ, нөөц"
         description="Олон бараа сонгоод үнэ, төлөв, ангиллыг нэг дор өөрчилнө (олон мянган бараанд зориулав)."
       />
 
@@ -289,7 +289,7 @@ const BulkEditPage = () => {
 };
 
 export const config = defineRouteConfig({
-  label: "Багц засвар",
+  label: "Үнэ, нөөц",
   icon: PencilSquare,
 });
 

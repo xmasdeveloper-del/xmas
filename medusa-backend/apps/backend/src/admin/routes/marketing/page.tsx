@@ -1,4 +1,3 @@
-import { defineRouteConfig } from "@medusajs/admin-sdk";
 import { ReceiptPercent } from "@medusajs/icons";
 import { Container, Text, Table, Badge, Button, toast } from "@medusajs/ui";
 import { useEffect, useState } from "react";
@@ -82,9 +81,8 @@ const MarketingPage = () => {
   );
 };
 
-export const config = defineRouteConfig({
-  label: "Маркетинг",
-  icon: ReceiptPercent,
-});
+// No sidebar entry: a route without a config is reachable at its address but
+// stays out of the menu. This page is listed on Бусад (/app/other) instead,
+// which is where the pages that are not part of a normal day now live.
 
 export default MarketingPage;

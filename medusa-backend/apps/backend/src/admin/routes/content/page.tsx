@@ -296,7 +296,7 @@ const ContentPage = () => {
 };
 
 export const config = defineRouteConfig({
-  label: "Контент",
+  label: "Сайтын контент",
   icon: DocumentText,
 });
 

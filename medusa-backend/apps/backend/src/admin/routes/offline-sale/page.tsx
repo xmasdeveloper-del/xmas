@@ -297,7 +297,7 @@ const OfflineSalePage = () => {
   const visible = products;
 
   if (!permLoading && !can("orders.write")) {
-    return <AccessDenied title="Кассын систем (POS)" perm="orders.write" />;
+    return <AccessDenied title="Касс" perm="orders.write" />;
   }
 
   const activeVariant = (p: Product): Variant => {
@@ -1088,7 +1088,7 @@ function Pill({ label, n, active, onClick }: { label: string; n?: number; active
 }
 
 export const config = defineRouteConfig({
-  label: "Кассын систем (POS)",
+  label: "Касс",
   icon: ShoppingBag,
 });
 

@@ -194,7 +194,7 @@ const TeamPage = () => {
 };
 
 export const config = defineRouteConfig({
-  label: "Баг ба эрх",
+  label: "Баг",
   icon: UsersSolid,
 });
 
