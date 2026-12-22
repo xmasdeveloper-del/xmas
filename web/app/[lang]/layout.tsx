@@ -39,12 +39,51 @@ export function generateStaticParams() {
 // the production build — a transient failure there broke two deploys, so the
 // build no longer touches the network for them.
 
+// Marks the document as script-capable before the first paint, which is the
+// only thing that lets globals.css hide a reveal block at all, then shows each
+// one as it scrolls in. It watches for cards that "load more" appends, and
+// four seconds after any batch appears shows whatever is still hidden, so a
+// reveal that never fires cannot cost a customer the page — that backstop
+// covers the cards "load more" adds too, not just the first screen. Inline,
+// tiny, and ahead of the app bundle. show() is idempotent, and a sweep that
+// finds nothing re-arms nothing, so the two observers cannot feed each other.
+const REVEAL_SCRIPT = `(function(){
+var d=document,SEEN='is-in';
+d.documentElement.className+=' js-ready';
+function show(n){n.classList.add(SEEN)}
+function rest(){return d.querySelectorAll('[data-reveal]:not(.'+SEEN+')')}
+var io=window.IntersectionObserver?new IntersectionObserver(function(es){
+  for(var i=0;i<es.length;i++){if(es[i].isIntersecting){show(es[i].target);io.unobserve(es[i].target)}}
+},{rootMargin:'0px 0px -48px 0px'}):null;
+function sweep(){var n=rest();for(var i=0;i<n.length;i++)show(n[i])}
+function scan(){
+  var n=rest();
+  if(!n.length)return;
+  for(var i=0;i<n.length;i++){io?io.observe(n[i]):show(n[i])}
+  setTimeout(sweep,4000);
+}
+function start(){
+  scan();
+  if(window.MutationObserver)new MutationObserver(scan).observe(d.body,{childList:true,subtree:true});
+}
+if(d.readyState==='loading')d.addEventListener('DOMContentLoaded',start);else start();
+})();`;
+
 export default function LangLayout({ children, params }: { children: React.ReactNode; params: { lang: string } }) {
   if (!isLang(params.lang)) notFound();
   const lang = params.lang;
   const t = tFor(lang);
   return (
     <html lang={lang}>
+      <head>
+        {/* Marks the document as able to run scripts, before anything is
+            painted, which is the only thing that lets globals.css hide a
+            [data-reveal] block. Then reveals each one as it comes into view,
+            watches for the cards a "load more" adds, and after four seconds
+            shows whatever is somehow still hidden. Inline and tiny on purpose:
+            it has to run before the first paint, and before the app bundle. */}
+        <script dangerouslySetInnerHTML={{ __html: REVEAL_SCRIPT }} />
+      </head>
       <body className="font-sans pb-24 lg:pb-0">
         <a href="#main" className="skip-link">{t("a11y.skip")}</a>
         <LangProvider lang={lang}>

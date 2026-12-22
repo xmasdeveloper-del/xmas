@@ -73,14 +73,19 @@ export function Panel({ title, actions, children, bodyClassName = "" }: { title?
           {actions && <div className="flex items-center gap-2">{actions}</div>}
         </div>
       )}
-      <div className={`overflow-hidden rounded-lg border border-ui-border-base ${bodyClassName}`}>{children}</div>
+      {/* Scroll, do not clip. A table of seven Mongolian columns is wider than
+          this box on a laptop, and `overflow-hidden` cut the last ones off
+          with no scrollbar, no wheel and no drag to reach them — the data was
+          simply gone unless the window was wide enough. The y axis stays
+          clipped, as it was, so the rounded corners still hold. */}
+      <div className={`overflow-x-auto overflow-y-hidden rounded-lg border border-ui-border-base ${bodyClassName}`}>{children}</div>
     </div>
   );
 }
 
 /** Bordered wrapper for a bare <Table> without a title. */
 export function TableCard({ children }: { children: ReactNode }) {
-  return <div className="overflow-hidden rounded-lg border border-ui-border-base">{children}</div>;
+  return <div className="overflow-x-auto overflow-y-hidden rounded-lg border border-ui-border-base">{children}</div>;
 }
 
 /** A small skeleton bar, e.g. inside table cells while loading. */

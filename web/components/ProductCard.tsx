@@ -1,6 +1,5 @@
 "use client";
 import { LocaleLink as Link } from "@/components/LocaleLink";
-import { motion } from "framer-motion";
 import { ProductVisual } from "./ProductVisual";
 import { Photo } from "./Photo";
 import { HeartIcon, BagIcon } from "./Icons";
@@ -43,12 +42,13 @@ export function ProductCard(
   );
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-60px" }}
-      /* Cap the stagger so items deep in a large grid don't lag seconds behind. */
-      transition={{ duration: 0.55, delay: Math.min(index, 8) * 0.045, ease: [0.22, 0.61, 0.36, 1] }}
+    /* The card is visible markup; globals.css only hides it once the layout's
+       inline script has marked the document as able to run, so a slow or
+       failed bundle can no longer leave the grid blank. The stagger is capped
+       so items deep in a large grid don't lag seconds behind. */
+    <div
+      data-reveal=""
+      style={{ "--reveal-delay": `${Math.min(index, 8) * 0.045}s` } as React.CSSProperties}
     >
       <Link href={`/product/${product.slug}`} className="group block">
         {/* Image — kept clean; controls overlay, product info sits below */}
@@ -131,6 +131,6 @@ export function ProductCard(
           </div>
         </div>
       </Link>
-    </motion.div>
+    </div>
   );
 }

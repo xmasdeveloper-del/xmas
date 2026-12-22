@@ -388,3 +388,48 @@ html.lenis, html.lenis body { height: auto; }
 .rail-scroll::-webkit-scrollbar-track { background: transparent; }
 .rail-scroll::-webkit-scrollbar-thumb { background: transparent; border-radius: 999px; }
 .rail-scroll:hover::-webkit-scrollbar-thumb { background: rgba(22, 21, 21, .22); }
+
+/* ---------------------------------------------------------------------------
+   Entrance reveals, written so that nothing is ever hidden by default.
+
+   These blocks used to be framer-motion components with initial={{opacity:0}}.
+   That state is rendered on the server, so every one of the 24 products on
+   /shop arrived at the customer inside an element with a literal
+   style="opacity:0" — the page held the whole catalogue and showed a filter
+   column, a count, and empty space until the JavaScript bundle had downloaded,
+   parsed and hydrated. On a good connection that is a blink. On a phone on a
+   slow night in Ulaanbaatar it is the shop looking shut, and if the bundle
+   never arrives at all it stays shut.
+
+   So the hidden state now hangs off html.js-ready, a class an inline script in
+   the layout sets before the first paint. No script, no class, no hiding: the
+   page renders complete. The script also reveals anything still waiting after
+   four seconds, because a reveal that fails to fire must not cost somebody the
+   page they came for.
+   --------------------------------------------------------------------------- */
+html.js-ready [data-reveal] {
+  opacity: 0;
+  transform: translateY(var(--reveal-y, 24px));
+}
+html.js-ready [data-reveal="blur"] { filter: blur(10px); }
+
+html.js-ready [data-reveal].is-in {
+  opacity: 1;
+  transform: none;
+  filter: none;
+  transition:
+    opacity .62s cubic-bezier(.22, .61, .36, 1) var(--reveal-delay, 0s),
+    transform .62s cubic-bezier(.22, .61, .36, 1) var(--reveal-delay, 0s),
+    filter .62s cubic-bezier(.22, .61, .36, 1) var(--reveal-delay, 0s);
+}
+
+/* Someone who has asked their system for less motion gets the page at rest. */
+@media (prefers-reduced-motion: reduce) {
+  html.js-ready [data-reveal],
+  html.js-ready [data-reveal].is-in {
+    opacity: 1;
+    transform: none;
+    filter: none;
+    transition: none;
+  }
+}
