@@ -24,36 +24,23 @@ export function MobileTabBar() {
 
   const items = [
     { href: "/",         label: t("tab.home"), icon: HomeIcon },
-    // The magnifier says search, so the tab says search and does it: it puts
-    // the cursor in the bar’s own box on the way to the shop. Calling it
-    // Дэлгүүр next to a magnifier, on a bar whose first tab is already the
-    // shop’s front door, named the same place twice and offered no way in to
-    // the one thing the icon promised.
-    { href: "/shop",     label: t("tab.shop"), icon: SearchIcon, search: true },
+    // Goes to the shop, like any other tab. It used to reach up and focus the
+    // header's search box instead, which dropped that box's suggestion panel
+    // over the hero and left the shopper on the page they were already on — a
+    // tab that opens a menu on top of the page it sits under reads as a
+    // misfire, not a destination. The shop page is the thing the shopper
+    // wanted — the whole catalogue with its brand, type, price and sort
+    // filters — and the header's magnifier is still there above it for a
+    // typed search. The label stays Бараа хайх: it is what they go
+    // there to do.
+    { href: "/shop",     label: t("tab.shop"), icon: SearchIcon },
     { href: "/cart",     label: t("tab.cart"), icon: BagIcon },
     { href: "/account",  label: t("tab.me"),   icon: UserIcon },
   ];
 
-  // The box is already at the top of this page — the bar carries it at every
-  // width below lg — so the tab goes to it rather than to another page first.
-  //
-  // That is not only shorter: a phone raises its keyboard for focus() only
-  // while it is still handling the tap that asked for it. Navigating first and
-  // focusing afterwards unmounts the box and spends the gesture, which is why
-  // the first attempt landed on the shop with the cursor nowhere. Returns
-  // false when there is no box, and then the tab behaves as a plain link.
-  const focusSearch = () => {
-    const el = document.querySelector<HTMLInputElement>("[data-search-input]");
-    if (!el) return false;
-    window.scrollTo({ top: 0, behavior: "smooth" });
-    el.focus();
-    el.select();
-    return true;
-  };
-
   return (
     <nav className="lg:hidden fixed bottom-4 inset-x-4 z-40 bg-ink text-white rounded-pill p-2 flex justify-around items-center shadow-deep">
-      {items.map(({ href, label, icon: Icon, search }) => {
+      {items.map(({ href, label, icon: Icon }) => {
         const active = href === "/" ? rel === "/" : rel === href || rel.startsWith(`${href}/`);
         return (
           <Link key={href} href={href} aria-label={label}
@@ -61,7 +48,6 @@ export function MobileTabBar() {
             // Tapping the tab you are already on should still do something —
             // take you back to the top rather than nothing at all.
             onClick={(e) => {
-              if (search) { if (focusSearch()) e.preventDefault(); return; }
               if (!active) return;
               e.preventDefault();
               window.scrollTo({ top: 0, behavior: "smooth" });
