@@ -22,8 +22,9 @@
 const DESIGN_CSS = `
 /* ---------------------------------------------------------------- tokens */
 :root {
-  --xmas-canvas: #ecebe8;                 /* the desk the app sits on */
-  --xmas-app-radius: 22px;
+  --xmas-canvas: #e6e4e0;                 /* the desk the app sits on */
+  --xmas-work: #f5f4f1;                   /* the work surface inside the sheet */
+  --xmas-app-radius: 24px;
   --xmas-card-radius: 16px;
   --xmas-card-shadow: 0 1px 2px rgba(17,18,20,.04), 0 14px 34px -22px rgba(17,18,20,.40);
   --xmas-head-tint: rgba(17,18,20,.04);   /* table head strip */
@@ -31,6 +32,7 @@ const DESIGN_CSS = `
 }
 .dark {
   --xmas-canvas: #0e0e10;
+  --xmas-work: #161619;
   --xmas-card-shadow: 0 1px 2px rgba(0,0,0,.5), 0 14px 34px -22px rgba(0,0,0,.95);
   --xmas-head-tint: rgba(255,255,255,.045);
   --xmas-rail: rgba(255,255,255,.18);
@@ -48,9 +50,18 @@ div.relative[class*="h-screen"][class*="overflow-hidden"][class*="lg:flex-row"] 
   border: 1px solid var(--border-base) !important;
   border-radius: var(--xmas-app-radius) !important;
   box-shadow: var(--xmas-card-shadow) !important;
-  margin: 8px !important;
-  width: calc(100% - 16px) !important;
-  height: calc(100dvh - 16px) !important;
+  margin: 14px !important;
+  width: calc(100% - 28px) !important;
+  height: calc(100dvh - 28px) !important;
+}
+
+/* The work surface. The sheet was white and the cards on it were white too,
+   so a page of one big card read as a plain page with a line around it —
+   nothing separated the thing you work in from the thing it sits on. The rail
+   keeps the sheet's own white; everything to the right of it is a shade
+   warmer, and every card now reads as a card. */
+div.relative[class*="h-screen"][class*="overflow-hidden"][class*="lg:flex-row"] > div[class*="overflow-auto"] {
+  background-color: var(--xmas-work) !important;
 }
 /* The sidebar column and the content column are both "h-screen" too, so they
    would hang 16px past the sheet they now live inside. The sidebar's own
@@ -83,10 +94,19 @@ body { background-color: var(--xmas-canvas) !important; }
 
 /* The sidebar rail: tinted, and rounded on the outside to follow the sheet. */
 div[class*="w-[220px]"][class*="border-e"] > aside {
-  background-color: var(--bg-subtle) !important;
+  background-color: var(--bg-base) !important;
   border-start-start-radius: var(--xmas-app-radius) !important;
   border-end-start-radius: var(--xmas-app-radius) !important;
 }
+/* Medusa paints the rail's sticky header and footer bg-ui-bg-subtle, which
+   striped the rail once the rail itself turned white. */
+div[class*="w-[220px]"][class*="border-e"] aside div[class*="sticky"] {
+  background-color: transparent !important;
+}
+/* Menu rows as pills, so the active one is the same shape filled in rather
+   than a different shape altogether. */
+nav a[href^="/app"] { border-radius: 9999px !important; }
+
 /* The topbar carried a full-width rule under it, which cut the sheet in two
    right below its rounded top. The breadcrumb reads fine without it. */
 div.relative[class*="h-screen"][class*="overflow-hidden"][class*="lg:flex-row"] > div[class*="h-screen"] > div[class*="grid-cols-2"] {
@@ -186,6 +206,29 @@ nav a[href="/app/promotions"],
 nav a[href="/app/campaigns"] {
   display: none !important;
 }
+/* "Сунгалтууд" — Medusa captions the extension routes and hangs a collapse
+   chevron on them. Every page under that caption is one this shop had built
+   for it, so the word tells the owner nothing except that a programmer put
+   them there, and the chevron offers to hide half the menu by accident. The
+   dashed rule above it stays: it still marks where Medusa's pages end and
+   ours begin. The rows themselves are untouched; only the caption goes.
+   sidebar-groups.tsx tried to do this in script and could not — it matched
+   the caption's English text, and the admin has been in Mongolian since. */
+div[class*="w-[220px]"][class*="border-e"] aside div.px-4:has(> button[data-state]),
+div[class*="w-[220px]"][class*="border-e"] aside div.px-4 > button[data-state] {
+  display: none !important;
+}
+
+/* Drafts. The draft-order plugin adds its own row under Захиалгууд — in
+   English, and for a way of writing an order by hand that nobody here uses:
+   a till sale goes through Касс and an online one through the shop. The
+   page still answers at /app/draft-orders. */
+nav li:has(> div > a[href="/app/draft-orders"]),
+nav div.px-3:has(> div > a[href="/app/draft-orders"]),
+nav a[href="/app/draft-orders"] {
+  display: none !important;
+}
+
 /* The machinery, out of the menu.
    Medusa ships a sidebar for every shop it could ever run: stock pools and
    reservations, price lists, sales channels, regions, tax regions, workflow

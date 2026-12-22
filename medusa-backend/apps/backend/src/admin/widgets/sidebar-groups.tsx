@@ -22,7 +22,7 @@ import { useEffect } from "react";
  * than one this file has half-rearranged.
  */
 const GROUPS: { title: string; hrefs: string[] }[] = [
-  { title: "Өдөр тутам", hrefs: ["/app/notifications", "/app/offline-sale", "/app/day-report", "/app/draft-orders", "/app/fulfillment", "/app/returns"] },
+  { title: "Өдөр тутам", hrefs: ["/app/notifications", "/app/offline-sale", "/app/day-report", "/app/fulfillment", "/app/returns"] },
   { title: "Бараа",       hrefs: ["/app/catalog", "/app/bulk-edit", "/app/images", "/app/delivery"] },
   { title: "Харилцагч",   hrefs: ["/app/crm", "/app/loyalty", "/app/reviews"] },
   { title: "Тайлан",      hrefs: ["/app/reports"] },
@@ -89,11 +89,11 @@ function arrange(): void {
     }
   }
 
-  // Medusa's own "Extensions" caption now says less than the headings do.
-  for (const el of Array.from(container.parentElement?.children ?? [])) {
-    const node = el as HTMLElement;
-    if (node !== container && node.textContent?.trim() === "Extensions") node.style.display = "none";
-  }
+  // Medusa's caption above these rows is hidden by lib/theme.ts. It was tried
+  // here first and could not work: it matched the caption's English text, and
+  // this admin runs in Mongolian, where the word reads "Сунгалтууд" — and it
+  // searched the wrong set of nodes besides, since the caption is not a
+  // sibling of this list but of the collapsible that wraps it.
 }
 
 /**
