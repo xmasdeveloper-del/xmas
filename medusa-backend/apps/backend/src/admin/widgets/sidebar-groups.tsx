@@ -32,7 +32,7 @@ import { useEffect } from "react";
 /** The runs, in order. "title" is a note to a reader of this file — it is
  *  never drawn; see the comment above. */
 const GROUPS: { title: string; hrefs: string[] }[] = [
-  { title: "Өдөр тутам", hrefs: ["/app/notifications", "/app/offline-sale", "/app/day-report", "/app/fulfillment", "/app/returns"] },
+  { title: "Өдөр тутам", hrefs: ["/app/notifications", "/app/sales", "/app/offline-sale", "/app/day-report", "/app/fulfillment", "/app/returns"] },
   { title: "Бараа",       hrefs: ["/app/catalog", "/app/bulk-edit", "/app/images", "/app/delivery"] },
   { title: "Харилцагч",   hrefs: ["/app/crm", "/app/loyalty", "/app/reviews"] },
   { title: "Тайлан",      hrefs: ["/app/reports"] },

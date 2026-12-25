@@ -232,6 +232,16 @@ div[class*="w-[220px]"][class*="border-e"] aside div.px-4 > button[data-state] {
   display: none !important;
 }
 
+/* Medusa's own Захиалгууд leaves the menu — routes/sales/page.tsx is the
+   shop's own order list now, and two rows with the same name is worse than
+   either. Only the sidebar row goes: /app/orders/:id is still where an order
+   is fulfilled, returned and refunded, and the new list links straight to it,
+   so that page must stay reachable. */
+nav div.px-3:has(> div > a[href="/app/orders"]),
+nav a[href="/app/orders"] {
+  display: none !important;
+}
+
 /* Drafts. The draft-order plugin adds its own row under Захиалгууд — in
    English, and for a way of writing an order by hand that nobody here uses:
    a till sale goes through Касс and an online one through the shop. The
