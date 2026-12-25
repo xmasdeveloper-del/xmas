@@ -72,9 +72,22 @@ div.relative[class*="h-screen"][class*="overflow-hidden"][class*="lg:flex-row"] 
 /* Desktop only. Below lg the shell stacks, and the wrapper holds nothing but
    a hidden sidebar — giving it a height there pushed the whole page down by a
    full screen before the first heading. */
+/* ONLY the unclassed wrapper. Never a bare "> div".
+   The shell's FIRST child is Medusa's loading bar — "fixed inset-x-0 top-0
+   z-50 h-1" — and a bare "> div" caught it: a 4px hairline became a
+   full-height, full-width, transparent sheet at z-50 over the entire app, and
+   every click in the admin landed on it instead of the page. Nothing looked
+   wrong, because the bar paints nothing when it is not loading. Desktop only,
+   so the login page and every phone test passed while the owner could not
+   click a single row. ":not([class])" matches the wrapper at shell.tsx:31,
+   which carries no class at all, and can never match a styled element again;
+   ":not(.fixed)" keeps the second selector off anything pinned to the
+   viewport. If Medusa ever gives that wrapper a class, this rule stops
+   applying and the sidebar rail comes up short — a cosmetic failure, which is
+   the direction this rule is allowed to fail in. */
 @media (min-width: 1024px) {
-  div.relative[class*="h-screen"][class*="overflow-hidden"][class*="lg:flex-row"] > div,
-  div.relative[class*="h-screen"][class*="overflow-hidden"][class*="lg:flex-row"] div[class*="h-screen"] {
+  div.relative[class*="h-screen"][class*="overflow-hidden"][class*="lg:flex-row"] > div:not([class]),
+  div.relative[class*="h-screen"][class*="overflow-hidden"][class*="lg:flex-row"] div[class*="h-screen"]:not(.fixed) {
     height: 100% !important;
   }
 }
