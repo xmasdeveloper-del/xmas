@@ -4,15 +4,23 @@ import { useEffect } from "react";
 /**
  * The sidebar, in the order a shop day happens.
  *
+ * It orders the rows and prints nothing. It used to write a caption over each
+ * run of pages — ОДӨР ТУТАМ, БАРАА, ХАРИЛЦАГЧ — and the owner read them as
+ * menu items and clicked them. A caption cannot be clicked, so the menu felt
+ * dead: "Бараа, Харилцагч дээр дарахаар ажиллахгүй... юу ч дарж болохгүй".
+ * In a menu where every other line opens a page, a line that opens nothing is
+ * not a heading, it is a broken item. The order already groups the pages by
+ * eye; the words only got in the way.
+ *
  * Twenty pages had arrived one at a time and the menu listed them the way the
  * folders happen to sort — "Аудит лог" above "Касс", a second set of charts
  * next to the first. Nothing was wrong with any one page; the list as a whole
  * had stopped being readable, and a menu you have to read twice is a menu that
  * slows down every single task behind it.
  *
- * So the pages are put in five groups, each under a plain heading, in the order
- * they are actually reached: what needs you now, then the goods, then the
- * people, then the numbers, then the settings you touch once a month.
+ * So the pages are put in five runs, in the order they are actually reached:
+ * what needs you now, then the goods, then the people, then the numbers, then
+ * the settings you touch once a month. No captions — the runs show themselves.
  *
  * Medusa gives no way to declare this — defineRouteConfig takes a label and an
  * icon and nothing else — so the order is applied to the rendered list. The
@@ -21,6 +29,8 @@ import { useEffect } from "react";
  * as Medusa drew it. A sidebar that is merely unsorted is a far smaller problem
  * than one this file has half-rearranged.
  */
+/** The runs, in order. "title" is a note to a reader of this file — it is
+ *  never drawn; see the comment above. */
 const GROUPS: { title: string; hrefs: string[] }[] = [
   { title: "Өдөр тутам", hrefs: ["/app/notifications", "/app/offline-sale", "/app/day-report", "/app/fulfillment", "/app/returns"] },
   { title: "Бараа",       hrefs: ["/app/catalog", "/app/bulk-edit", "/app/images", "/app/delivery"] },
@@ -28,22 +38,6 @@ const GROUPS: { title: string; hrefs: string[] }[] = [
   { title: "Тайлан",      hrefs: ["/app/reports"] },
   { title: "Тохиргоо",    hrefs: ["/app/content", "/app/team", "/app/other"] },
 ];
-
-const MARK = "data-xmas-group";
-
-function heading(text: string, order: number, container: HTMLElement): void {
-  let el = container.querySelector<HTMLElement>(`[${MARK}="${text}"]`);
-  if (!el) {
-    el = document.createElement("div");
-    el.setAttribute(MARK, text);
-    el.textContent = text;
-    el.style.cssText =
-      "padding:14px 12px 4px;font-size:11px;font-weight:600;letter-spacing:.04em;" +
-      "text-transform:uppercase;color:var(--fg-muted,#8a8a8a);pointer-events:none;";
-    container.appendChild(el);
-  }
-  el.style.order = String(order);
-}
 
 function arrange(): void {
   // Where does each page's row sit, and which list holds most of them?
@@ -80,11 +74,8 @@ function arrange(): void {
 
   let slot = 1;
   for (const group of GROUPS) {
-    const mine = rows.filter(r => r.href && r.row.parentElement === container && group.hrefs.includes(r.href));
-    if (mine.length === 0) continue;
-    heading(group.title, slot++, container);
     for (const href of group.hrefs) {
-      const found = mine.find(r => r.href === href);
+      const found = rows.find(r => r.href === href && r.row.parentElement === container);
       if (found) found.row.style.order = String(slot++);
     }
   }
@@ -102,7 +93,7 @@ function arrange(): void {
  * A widget is mounted on the page it was declared for and unmounted on the way
  * out, but the sidebar outlives both: were the observer to leave with the
  * widget, the next re-render would hand every row the default order of 0 and
- * drop the lot above the headings. So the observer is a singleton on the
+ * scramble the lot back to Medusa's order. So the observer is a singleton on the
  * document, put in place by whichever page mounts first and left there, the way
  * the theme leaves its stylesheet in the head.
  */
@@ -121,8 +112,7 @@ function install(): void {
     queued = window.setTimeout(run, 60);
   };
   schedule();
-  // Our own heading is itself a mutation; the debounce lets it settle in one
-  // extra pass rather than feeding the observer in a loop.
+  // The debounce lets a burst of Medusa's own re-renders settle into one pass.
   new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
 }
 
