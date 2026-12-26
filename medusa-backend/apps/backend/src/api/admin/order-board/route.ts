@@ -2,6 +2,7 @@ import { MedusaRequest, MedusaResponse } from "@medusajs/framework/http";
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils";
 import { mergeOptional } from "../../../lib/graph";
 import { orderRevenue } from "../../../lib/money";
+import { payStateOf } from "../../../lib/payment";
 
 /**
  * The orders list, shaped for the shop's own Захиалгууд page.
@@ -41,15 +42,10 @@ const num = (v: unknown, fallback: number) => {
   return Number.isFinite(n) ? n : fallback;
 };
 
-/** The shop has the money, whole or in part. Read from the payment collections
- *  themselves, the way the fulfillment queue reads them. */
-function isPaid(o: any): boolean {
-  const cols: any[] = Array.isArray(o?.payment_collections) ? o.payment_collections : [];
-  return cols.some((c) => {
-    const s = str(c?.status);
-    return s === "captured" || s === "partially_captured";
-  });
-}
+/** Read from the payment collections themselves — lib/payment knows which
+ *  status words Medusa actually uses, which is not the set this file first
+ *  guessed at. */
+const payState = (o: any) => payStateOf(o?.payment_collections);
 
 function isCancelled(o: any): boolean {
   return str(o?.status) === "canceled" || !!o?.canceled_at;
@@ -77,7 +73,9 @@ function inTab(o: any, tab: Tab): boolean {
   switch (tab) {
     // An order we cannot speak about is not counted into a tab that would be
     // a claim about it.
-    case "unpaid": return paidKnown(o) && !isPaid(o);
+    // Not settled in full. An authorised or part-paid order belongs here too:
+    // the shop is still owed something on it.
+    case "unpaid": return paidKnown(o) && payState(o) !== "paid";
     case "unfulfilled": { if (!shipKnown(o)) return false; const s = shipState(o); return s === "pending" || s === "packed"; }
     case "delivered": return shipKnown(o) && shipState(o) === "delivered";
     default: return true;
@@ -97,7 +95,9 @@ function personOf(o: any): { name: string; phone: string; email: string } {
   return {
     name,
     phone: str(a.phone) || str(c.phone) || "",
-    email: str(o?.email) || str(c.email) || "",
+    // The till stamps a placeholder address on every walk-in sale. Printing
+    // it as the shopper's contact is noise on every row of the list.
+    email: /^offline@/i.test(str(o?.email)) ? "" : (str(o?.email) || str(c.email) || ""),
   };
 }
 
@@ -188,7 +188,7 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
       items: itemCount(o),
       total: orderRevenue(o),
       currency_code: str(o.currency_code) || "mnt",
-      paid: paidKnown(o) ? isPaid(o) : null,
+      pay: paidKnown(o) ? payState(o) : null,
       ship: shipKnown(o) ? shipState(o) : "unknown",
       cancelled: isCancelled(o),
       offline: !!o?.metadata?.offline,

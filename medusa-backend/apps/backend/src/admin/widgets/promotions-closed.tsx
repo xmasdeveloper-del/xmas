@@ -14,7 +14,7 @@ import { useEffect } from "react";
  * brand-theme.tsx takes the pair out of the sidebar. Hiding a menu entry is
  * not a control, though: the pages keep their URLs and Medusa binds G-then-M
  * and G-then-K to them. So this sits on all four zones and sends the browser
- * back to the orders page, which makes the hiding real for a typed address and
+ * back to the orders list, which makes the hiding real for a typed address and
  * a keyboard shortcut alike.
  *
  * replace(), not href: it leaves no history entry, so Back does not land the
@@ -23,7 +23,7 @@ import { useEffect } from "react";
 const PromotionsClosed = () => {
   useEffect(() => {
     if (typeof window === "undefined") return;
-    window.location.replace("/app/orders");
+    window.location.replace("/app/sales");
   }, []);
   return null;
 };

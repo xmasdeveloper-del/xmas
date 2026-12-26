@@ -31,7 +31,7 @@ type Row = {
   city: string;
   items: number;
   total: number;
-  paid: boolean | null;
+  pay: "paid" | "partial" | "authorized" | "unpaid" | "failed" | "cancelled" | null;
   ship: "pending" | "packed" | "shipped" | "delivered" | "unknown";
   cancelled: boolean;
   offline: boolean;
@@ -70,14 +70,27 @@ async function adminFetch(path: string) {
 }
 
 /** What the shop has done about the money, in one word. */
+/** The money, in the state Medusa actually recorded. Баталгаажсан is money
+ *  reserved on a card but not yet taken — it is not Төлөгдсөн and the owner
+ *  should be able to tell the two apart at a glance. */
+const PAY: Record<Exclude<Row["pay"], null>, { label: string; color: "grey" | "red" | "orange" | "blue" | "green" }> = {
+  paid: { label: "Төлөгдсөн", color: "green" },
+  partial: { label: "Хэсэгчилсэн", color: "orange" },
+  authorized: { label: "Баталгаажсан", color: "blue" },
+  unpaid: { label: "Төлөгдөөгүй", color: "red" },
+  failed: { label: "Амжилтгүй", color: "red" },
+  cancelled: { label: "Цуцлагдсан", color: "grey" },
+};
+
 function payBadge(r: Row) {
   if (r.cancelled) return null;
   // null means the payments did not load — not that nobody paid. Saying
   // "Төлөгдөөгүй" about a paid order would send the owner chasing money
   // that is already in the bank.
-  if (r.paid == null) return <span className="text-ui-fg-muted">—</span>;
-  if (r.paid) return <Badge color="green" size="2xsmall">Төлөгдсөн</Badge>;
-  return <Badge color="orange" size="2xsmall">Төлөгдөөгүй</Badge>;
+  if (r.pay == null) return <span className="text-ui-fg-muted">—</span>;
+  const p = PAY[r.pay];
+  if (!p) return <span className="text-ui-fg-muted">—</span>;
+  return <Badge color={p.color} size="2xsmall">{p.label}</Badge>;
 }
 
 /** Where the goods are, in the shop's own words. "Бэлэн" is a parcel that

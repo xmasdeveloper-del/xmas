@@ -2,6 +2,7 @@ import { MedusaRequest, MedusaResponse } from "@medusajs/framework/http";
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils";
 import { remainingQuantities } from "../../../../lib/fulfillment";
 import { optionalRowsById } from "../../../../lib/graph";
+import { safeToShip } from "../../../../lib/payment";
 
 // GET /admin/fulfillment/queue — orders that still need work.
 //
@@ -21,8 +22,10 @@ import { optionalRowsById } from "../../../../lib/graph";
 const MAX_SCAN = 2000;
 const PAGE = 200;
 
-// Payment collection statuses that mean "safe to ship".
-const PAID = new Set(["authorized", "captured", "partially_captured"]);
+// "Safe to ship" lives in lib/payment now. This set used to read
+// ["authorized", "captured", "partially_captured"], and "captured" is not a
+// status Medusa ever writes — so an order settled in full, which reads
+// "completed", counted as unpaid here.
 
 export async function GET(req: MedusaRequest, res: MedusaResponse) {
   const query = req.scope.resolve(ContainerRegistrationKeys.QUERY);
@@ -104,8 +107,8 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
         : null;
 
       const a = shippingAddress;
+      const paid = safeToShip(paymentCollections);
       const payStatuses = paymentCollections.map((p: any) => p.status);
-      const paid = payStatuses.some((s: string) => PAID.has(s));
       out.push({
         id: o.id,
         display_id: o.display_id,
