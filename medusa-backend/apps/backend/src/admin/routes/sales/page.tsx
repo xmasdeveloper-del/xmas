@@ -16,9 +16,9 @@ import { mnDateTime, mnNum } from "../../../lib/mn-format";
  * ours — same cards, same type, same words as every other page here, reading
  * from /admin/order-board.
  *
- * A row still opens Medusa's order page, because that page is where fulfilling,
- * returning and refunding actually happen, and a half-built replacement for it
- * would cost the shop real work. That page is next.
+ * A row opens the shop's own detail page next door. Refunds and returns are
+ * still Medusa's — they move money and restock goods — and the detail page
+ * links to them rather than half-building them.
  */
 
 type Row = {
@@ -149,7 +149,7 @@ const SalesPage = () => {
   const rows = data?.rows || [];
   const total = data?.total || 0;
   const pages = Math.max(1, Math.ceil(total / PER_PAGE));
-  const open = (id: string) => { window.location.href = `/app/orders/${id}`; };
+  const open = (id: string) => { window.location.href = `/app/sales/${id}`; };
 
   const summary = useMemo(() => {
     if (!data) return "";
