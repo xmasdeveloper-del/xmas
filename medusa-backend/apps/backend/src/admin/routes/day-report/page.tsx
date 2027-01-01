@@ -121,7 +121,7 @@ const DayReportPage = () => {
     <Page>
       <PageHeader
         title="Өдрийн хаалт"
-        description="Тухайн өдрийн дэлгүүрийн (касс) борлуулалтыг төлбөрийн хэлбэрээр задалж харна. Ээлж хаах, тулгалт хийхэд ашиглана."
+        description="Кассын өдрийн борлуулалтыг төлбөрийн хэлбэрээр задална. Ээлж хаах, мөнгө тулгахад хэрэглэнэ."
         actions={
           <div className="flex items-center gap-2">
             <Input type="date" value={date} max={todayStr()} onChange={e => setDate(e.target.value || todayStr())} className="w-40" />

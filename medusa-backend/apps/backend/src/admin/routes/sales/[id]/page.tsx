@@ -229,12 +229,10 @@ const OrderDetailPage = () => {
       <PageHeader
         title={`Захиалга #${o.display_id}`}
         description={mnDateTime(o.created_at)}
+        back={{ to: "/app/sales", label: "Захиалгууд" }}
       />
 
-      <div className="mb-4 flex flex-wrap items-center gap-2">
-        <Button size="small" variant="secondary" onClick={() => navigate("/sales")}>
-          ← Захиалгууд
-        </Button>
+      <div className="mb-1 flex flex-wrap items-center gap-2 px-6">
         {o.cancelled && <Badge color="red" size="2xsmall">Цуцлагдсан</Badge>}
         {o.offline && <Badge color="purple" size="2xsmall">Касс</Badge>}
         {pay && <Badge color={pay.color} size="2xsmall">{pay.label}</Badge>}

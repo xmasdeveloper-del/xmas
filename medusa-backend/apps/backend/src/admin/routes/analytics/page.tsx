@@ -51,7 +51,7 @@ const AnalyticsPage = () => {
   useEffect(() => { load(); }, []);
 
   if (!permLoading && !can("analytics.read")) {
-    return <AccessDenied title="Аналитик" perm="analytics.read" />;
+    return <AccessDenied title="Шинжилгээ" perm="analytics.read" />;
   }
 
   const maxRev = Math.max(1, ...(data?.topProducts || []).map(p => p.revenue));
@@ -59,7 +59,7 @@ const AnalyticsPage = () => {
   return (
     <Page>
       <PageHeader
-        title="Аналитик"
+        title="Шинжилгээ"
         description="Борлуулалтын тойм, тэргүүлэх бараа, сүүлийн захиалга."
         actions={<Button variant="secondary" size="small" onClick={load} disabled={loading} isLoading={loading}>Сэргээх</Button>}
       />

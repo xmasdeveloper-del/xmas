@@ -16,6 +16,21 @@ type Stats = {
 
 type LowStock = { sku: string; variant: string; product: string; handle: string; stock: number };
 
+type Product = {
+  id: string;
+  title: string;
+  subtitle: string;
+  handle: string;
+  status: string;
+  thumbnail: string;
+  variant_count: number;
+  price: number | null;
+  was: number | null;
+  categories: { id: string; name: string }[];
+};
+
+const PER_PAGE = 20;
+
 type StockHistory = { at: number; sku: string; product: string; from: number; to: number; delta: number; reason: string; actor: string };
 
 async function adminFetch(path: string, init?: RequestInit) {
@@ -36,6 +51,18 @@ const nf = (n: number) => mnNum(n || 0);
 const CatalogPage = () => {
   const { loading: permLoading, can } = usePermissions();
   const [stats, setStats] = useState<Stats | null>(null);
+
+  // The catalogue itself. Searched on the server, not in the browser: this
+  // shop already carries 166 products and the CSV import is built for
+  // thousands, so filtering a downloaded copy was never going to hold.
+  const [products, setProducts] = useState<Product[]>([]);
+  const [prodCount, setProdCount] = useState(0);
+  const [prodLoading, setProdLoading] = useState(true);
+  const [q, setQ] = useState("");
+  const [qLive, setQLive] = useState("");
+  const [statusFilter, setStatusFilter] = useState("");
+  const [catFilter, setCatFilter] = useState("");
+  const [prodPage, setProdPage] = useState(0);
   const [lowStock, setLowStock] = useState<LowStock[]>([]);
   // How many variants are counted at all. A variant set not to manage
   // inventory has no stock figure, so it can never show up as low.
@@ -73,7 +100,34 @@ const CatalogPage = () => {
       setHistory((await res.json()).moves || []);
     } catch { /* optional */ }
   };
+  const loadProducts = async () => {
+    setProdLoading(true);
+    try {
+      const params = new URLSearchParams({ limit: String(PER_PAGE), offset: String(prodPage * PER_PAGE) });
+      if (q) params.set("q", q);
+      if (statusFilter) params.set("status", statusFilter);
+      if (catFilter) params.set("category_id", catFilter);
+      const res = await adminFetch(`/catalog/products?${params.toString()}`);
+      const j = await res.json();
+      setProducts((j.products || []) as Product[]);
+      setProdCount(Number(j.count) || 0);
+    } catch {
+      setProducts([]);
+      setProdCount(0);
+    } finally {
+      setProdLoading(false);
+    }
+  };
+
   useEffect(() => { loadStats(); loadLowStock(); loadHistory(); }, []);
+
+  // Typing should not fire a request per keystroke.
+  useEffect(() => {
+    const t = setTimeout(() => { setQ(qLive.trim()); setProdPage(0); }, 250);
+    return () => clearTimeout(t);
+  }, [qLive]);
+
+  useEffect(() => { loadProducts(); }, [q, statusFilter, catFilter, prodPage]);
 
   const canWrite = can("catalog.write");
 
@@ -144,14 +198,14 @@ const CatalogPage = () => {
   };
 
   if (!permLoading && !can("catalog.read")) {
-    return <AccessDenied title="Барааны жагсаалт" perm="catalog.read" />;
+    return <AccessDenied title="Бараа" perm="catalog.read" />;
   }
 
   return (
     <Page>
       <PageHeader
-        title="Барааны жагсаалт"
-        description="Барааны нэгдсэн тойм + CSV импорт/экспорт (олон мянган бараанд)."
+        title="Бараа"
+        description="Дэлгүүрийн бүх бараа. Хайж олоод дээр нь дарахад засна."
         actions={<Button variant="secondary" size="small" onClick={runExport} isLoading={exporting}>CSV татах</Button>}
       />
 
@@ -161,6 +215,122 @@ const CatalogPage = () => {
         <StatCard tone="green" label="Нийтэлсэн" value={stats ? nf(stats.published) : ""} loading={!stats} />
         <StatCard tone="orange" label="Ноорог" value={stats ? nf(stats.draft) : ""} loading={!stats} />
       </StatGrid>
+
+      {/* The catalogue. The page was called Барааны жагсаалт and listed
+          everything except the goods. */}
+      <Panel
+        title="Бүх бараа"
+        description={prodLoading ? "Ачаалж байна…" : `${nf(prodCount)} барааны ${nf(prodPage * PER_PAGE + (products.length ? 1 : 0))}–${nf(prodPage * PER_PAGE + products.length)}`}
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            <Input
+              size="small"
+              value={qLive}
+              onChange={(e) => setQLive(e.target.value)}
+              placeholder="Нэрээр хайх"
+            />
+            <select
+              className="h-8 rounded-md border border-ui-border-base bg-ui-bg-field px-2 text-xs"
+              value={statusFilter}
+              onChange={(e) => { setStatusFilter(e.target.value); setProdPage(0); }}
+            >
+              <option value="">Бүх төлөв</option>
+              <option value="published">Нийтэлсэн</option>
+              <option value="draft">Ноорог</option>
+            </select>
+            <select
+              className="h-8 rounded-md border border-ui-border-base bg-ui-bg-field px-2 text-xs"
+              value={catFilter}
+              onChange={(e) => { setCatFilter(e.target.value); setProdPage(0); }}
+            >
+              <option value="">Бүх ангилал</option>
+              {(stats?.categories || []).map((c) => (
+                <option key={c.id} value={c.id}>{c.name}</option>
+              ))}
+            </select>
+          </div>
+        }
+      >
+        <Table>
+          <Table.Header>
+            <Table.Row>
+              <Table.HeaderCell>Бараа</Table.HeaderCell>
+              <Table.HeaderCell>Ангилал</Table.HeaderCell>
+              <Table.HeaderCell className="text-right">Хувилбар</Table.HeaderCell>
+              <Table.HeaderCell className="text-right">Үнэ</Table.HeaderCell>
+              <Table.HeaderCell>Төлөв</Table.HeaderCell>
+            </Table.Row>
+          </Table.Header>
+          <Table.Body>
+            {products.map((p) => (
+              <Table.Row
+                key={p.id}
+                className="cursor-pointer"
+                onClick={() => { window.location.href = `/app/catalog/${p.id}`; }}
+              >
+                <Table.Cell>
+                  <div className="flex items-center gap-3">
+                    {p.thumbnail ? (
+                      <img src={p.thumbnail} alt="" className="h-9 w-9 shrink-0 rounded object-cover" />
+                    ) : (
+                      <div className="h-9 w-9 shrink-0 rounded bg-ui-bg-subtle" />
+                    )}
+                    <div className="min-w-0">
+                      <Text size="small" weight="plus" className="truncate">{p.title}</Text>
+                      {p.subtitle && (
+                        <Text size="xsmall" className="truncate text-ui-fg-subtle">{p.subtitle}</Text>
+                      )}
+                    </div>
+                  </div>
+                </Table.Cell>
+                <Table.Cell>
+                  <Text size="small" className="text-ui-fg-subtle">
+                    {p.categories.map((c) => c.name).join(", ") || "—"}
+                  </Text>
+                </Table.Cell>
+                <Table.Cell className="text-right">{nf(p.variant_count)}</Table.Cell>
+                <Table.Cell className="text-right">
+                  {p.price == null ? (
+                    <Text size="small" className="text-ui-fg-muted">—</Text>
+                  ) : (
+                    <div>
+                      <Text size="small">₮{nf(p.price)}</Text>
+                      {p.was != null && p.was > p.price && (
+                        <Text size="xsmall" className="text-ui-fg-muted line-through">₮{nf(p.was)}</Text>
+                      )}
+                    </div>
+                  )}
+                </Table.Cell>
+                <Table.Cell>
+                  {p.status === "published"
+                    ? <Badge color="green" size="2xsmall">Нийтэлсэн</Badge>
+                    : <Badge color="orange" size="2xsmall">Ноорог</Badge>}
+                </Table.Cell>
+              </Table.Row>
+            ))}
+          </Table.Body>
+        </Table>
+
+        {!prodLoading && products.length === 0 && (
+          <Text size="small" className="mt-3 text-ui-fg-subtle">Илэрц олдсонгүй.</Text>
+        )}
+
+        {prodCount > PER_PAGE && (
+          <div className="mt-3 flex items-center justify-end gap-2">
+            <Button size="small" variant="secondary" disabled={prodPage === 0} onClick={() => setProdPage((n) => Math.max(0, n - 1))}>
+              Өмнөх
+            </Button>
+            <Button
+              size="small"
+              variant="secondary"
+              disabled={(prodPage + 1) * PER_PAGE >= prodCount}
+              onClick={() => setProdPage((n) => n + 1)}
+            >
+              Дараах
+            </Button>
+          </div>
+        )}
+      </Panel>
 
       {/* Per-category */}
       <Panel title="Ангиллаар">
@@ -341,7 +511,7 @@ const CatalogPage = () => {
 };
 
 export const config = defineRouteConfig({
-  label: "Барааны жагсаалт",
+  label: "Бараа",
   icon: Tag,
 });
 

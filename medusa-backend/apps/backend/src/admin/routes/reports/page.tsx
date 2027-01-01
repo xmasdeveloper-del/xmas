@@ -104,8 +104,8 @@ const ReportsPage = () => {
   return (
     <Page>
       <PageHeader
-        title="Борлуулалтын тайлан"
-        description="Хугацаа, ангилал, бараагаар."
+        title="Тайлан"
+        description="Борлуулалтыг хугацаа, ангилал, бараагаар задалж харна."
       />
 
       {/* Quick ranges — a day's takings should not need two dates typed in. */}

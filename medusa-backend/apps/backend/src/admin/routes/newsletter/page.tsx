@@ -80,7 +80,7 @@ const NewsletterPage = () => {
     <Page>
       <PageHeader
         title="Мэдээллийн захидал"
-        description="Сайтын хөл хэсэгт имэйлээ үлдээсэн хүмүүс. Шинэ бараа ирэхэд эдгээр хаяг руу бичнэ."
+        description="Сайтын хөл хэсэгт и-мэйлээ үлдээсэн хүмүүс. Шинэ бараа ирэхэд эдгээр хаяг руу зарлана."
         actions={
           <Button size="small" variant="secondary" onClick={download} disabled={rows.length === 0}>
             CSV татах

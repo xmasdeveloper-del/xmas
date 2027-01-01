@@ -242,6 +242,16 @@ nav a[href="/app/orders"] {
   display: none !important;
 }
 
+/* And Medusa's Бүтээгдэхүүнүүд, for the same reason: Бараа
+   lists and searches the catalogue now, and its rows open the shop's own
+   product page. Only the sidebar row goes — /app/products/:id still holds the
+   parts this shop does not edit weekly (options, new variants), and the
+   product page links there by name. */
+nav div.px-3:has(> div > a[href="/app/products"]),
+nav a[href="/app/products"] {
+  display: none !important;
+}
+
 /* Drafts. The draft-order plugin adds its own row under Захиалгууд — in
    English, and for a way of writing an order by hand that nobody here uses:
    a till sale goes through Касс and an online one through the shop. The

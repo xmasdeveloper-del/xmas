@@ -95,7 +95,7 @@ const CrmPage = () => {
     <Page>
       <PageHeader
         title="Харилцагч"
-        description="Аль харилцагч хэдийг авсан, хэзээ сүүлд ирсэн."
+        description="Хэн хэдийн захиалга өгсөн, хэзээ сүүлд ирсэн бэ."
         actions={<Button variant="secondary" size="small" onClick={exportCsv}>CSV татах</Button>}
       />
 

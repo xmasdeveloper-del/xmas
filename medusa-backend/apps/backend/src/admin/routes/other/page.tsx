@@ -1,10 +1,9 @@
 import { defineRouteConfig } from "@medusajs/admin-sdk";
 import { EllipsisHorizontal } from "@medusajs/icons";
-import { Heading, Text } from "@medusajs/ui";
-import { Link } from "react-router-dom";
+import { Text } from "@medusajs/ui";
 import { usePermissions } from "../../lib/perms";
 import type { Permission } from "../../../lib/rbac";
-import { Page, PageHeader } from "../../lib/ui";
+import { NavCard, Page, PageHeader } from "../../lib/ui";
 
 /**
  * "Бусад" — the pages that are not part of a normal day.
@@ -22,32 +21,32 @@ type Entry = { href: string; label: string; what: string; perm?: Permission };
 const ENTRIES: Entry[] = [
   {
     href: "/app/analytics",
-    label: "Аналитик",
-    what: "Тэргүүлэх бараа, ангиллын харьцаа, өсөлтийн график.",
+    label: "Шинжилгээ",
+    what: "Аль бараа хамгийн сайн зарагдсан, ангилал хоорондоо яаж хуваагдаж байгаа вэ.",
     perm: "analytics.read",
   },
   {
     href: "/app/newsletter",
     label: "Мэдээллийн захидал",
-    what: "Сайт дээр бүртгүүлсэн и-мэйлүүд. CSV-ээр татна.",
+    what: "Шинэ барааны мэдээ авахыг хүссэн хүмүүсийн и-мэйл. CSV-ээр татна.",
     perm: "customers.read",
   },
   {
     href: "/app/marketing",
-    label: "Маркетинг",
-    what: "Орхисон сагс — дуусгаагүй захиалгууд.",
+    label: "Орхисон сагс",
+    what: "Сагсандаа бараа хийгээд төлбөрөө дуусгаагүй хүмүүс.",
     perm: "orders.read",
   },
   {
     href: "/app/variant-images",
-    label: "Хувилбарын зураг",
-    what: "Размер бүрт тусдаа зураг. Ихэвчлэн «Зураг» хуудас хангалттай.",
+    label: "Хэмжээний зураг",
+    what: "40, 41, 42 тус бүрт өөр зураг тавьдаг. Ихэнхдээ «Зураг» хуудас хангалттай.",
     perm: "catalog.write",
   },
   {
     href: "/app/audit",
-    label: "Аудит лог",
-    what: "Хэн юу өөрчилсний бүртгэл.",
+    label: "Үйлдлийн түүх",
+    what: "Ажилтан бүр юу өөрчилсний бүртгэл.",
     perm: "team.manage",
   },
 ];
@@ -59,19 +58,16 @@ const OtherPage = () => {
   return (
     <Page>
       <PageHeader
-        title="Бусад"
-        description="Өдөр бүр хэрэггүй, гэхдээ байх ёстой хуудсууд."
+        title="Нэмэлт"
+        description="Өдөр бүр хэрэггүй ч хэрэгтэй үедээ байх ёстой хуудсууд."
       />
       <div className="grid grid-cols-1 gap-4 px-6 pb-6 pt-1 md:grid-cols-2">
+        {/* A plain href, not a router <Link>. The router is mounted with
+            /app as its basename, so a <Link to="/app/analytics"> resolves
+            against it and asks for /app/app/analytics — these five cards
+            were the only way into those pages. */}
         {visible.map(e => (
-          <Link
-            key={e.href}
-            to={e.href}
-            className="rounded-[16px] border border-ui-border-base bg-ui-bg-base p-5 shadow-elevation-card-rest transition-colors hover:bg-ui-bg-base-hover"
-          >
-            <Heading level="h3" className="mb-1">{e.label}</Heading>
-            <Text size="small" className="text-ui-fg-subtle">{e.what}</Text>
-          </Link>
+          <NavCard key={e.href} href={e.href} label={e.label} what={e.what} />
         ))}
         {visible.length === 0 && (
           <Text size="small" className="text-ui-fg-subtle">
@@ -83,5 +79,5 @@ const OtherPage = () => {
   );
 };
 
-export const config = defineRouteConfig({ label: "Бусад", icon: EllipsisHorizontal });
+export const config = defineRouteConfig({ label: "Нэмэлт", icon: EllipsisHorizontal });
 export default OtherPage;

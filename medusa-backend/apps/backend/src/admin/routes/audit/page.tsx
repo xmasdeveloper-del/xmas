@@ -28,7 +28,7 @@ const AuditPage = () => {
       if (!res.ok) throw new Error(`(${res.status})`);
       setEntries((await res.json()).entries || []);
     } catch (e: any) {
-      toast.error("Аудит лог ачаалж чадсангүй " + (e.message || ""));
+      toast.error("Үйлдлийн түүхийг ачаалж чадсангүй. " + (e.message || ""));
     } finally {
       setLoading(false);
     }
@@ -36,7 +36,7 @@ const AuditPage = () => {
   useEffect(() => { load(); }, []);
 
   if (!permLoading && !can("team.manage")) {
-    return <AccessDenied title="Аудит лог" perm="team.manage" />;
+    return <AccessDenied title="Үйлдлийн түүх" perm="team.manage" />;
   }
 
   const fmt = (ms: number) => mnDateTime(ms);
@@ -44,8 +44,8 @@ const AuditPage = () => {
   return (
     <Page>
       <PageHeader
-        title="Аудит лог"
-        description="Чухал үйлдлүүд: эрх, багц засвар, биелүүлэлт, контент. (Сүүлийн 500)"
+        title="Үйлдлийн түүх"
+        description="Хэн юу өөрчилснийг харуулна — эрх, барааны багц засвар, илгээлт, нүүр хуудас. Сүүлийн 500 үйлдэл."
         actions={<Button variant="secondary" size="small" onClick={load} disabled={loading}>Сэргээх</Button>}
       />
       <Panel>

@@ -168,7 +168,7 @@ const ContentPage = () => {
     }));
 
   if (!permLoading && !can("content.write")) {
-    return <AccessDenied title="Контент" perm="content.write" />;
+    return <AccessDenied title="Нүүр хуудас" perm="content.write" />;
   }
   if (loading || !content) {
     return <Container className="p-6"><Text className="text-ui-fg-subtle">Ачаалж байна…</Text></Container>;
@@ -180,8 +180,8 @@ const ContentPage = () => {
   return (
     <Page>
       <PageHeader
-        title="Контент — Нүүр хуудас"
-        description="Нүүр хуудсан дээрх текст, зургийг MN/EN-ээр өөрчилнө. Хоосон орхисон талбар өгөгдмөл хэвээр үлдэнэ."
+        title="Нүүр хуудас"
+        description="Нүүр хуудсан дээрх текст, зургийг монгол, англиар өөрчилнө. Хоосон орхисон талбар өгөгдмөл хэвээр үлдэнэ."
         actions={
           <div className="flex items-center gap-2">
             <Button variant="secondary" size="small" onClick={() => window.open("https://xmas.mn/mn", "_blank", "noopener")}>
@@ -296,7 +296,7 @@ const ContentPage = () => {
 };
 
 export const config = defineRouteConfig({
-  label: "Сайтын контент",
+  label: "Нүүр хуудас",
   icon: DocumentText,
 });
 

@@ -212,7 +212,7 @@ const FulfillmentPage = () => {
   };
 
   if (!permLoading && !can("orders.read")) {
-    return <AccessDenied title="Илгээх бараа" perm="orders.read" />;
+    return <AccessDenied title="Савлах, илгээх" perm="orders.read" />;
   }
 
   const printOrders = selected.size ? orders.filter((o) => selected.has(o.id)) : orders;
@@ -220,8 +220,8 @@ const FulfillmentPage = () => {
   return (
     <Page>
       <PageHeader
-        title="Илгээх бараа"
-        description="Шинэ захиалгыг биелүүлж, tracking-тэй илгээнэ. Түүвэрлэх/баглах жагсаалт хэвлэнэ."
+        title="Савлах, илгээх"
+        description="Шинэ захиалгыг биелүүлж, хянах дугаартай илгээнэ. Түүвэрлэх, баглах жагсаалт хэвлэнэ."
         actions={<Button variant="secondary" size="small" onClick={load} disabled={loading}>Сэргээх</Button>}
       />
 
@@ -381,7 +381,7 @@ const FulfillmentPage = () => {
 };
 
 export const config = defineRouteConfig({
-  label: "Илгээх бараа",
+  label: "Савлах, илгээх",
   icon: HandTruck,
 });
 

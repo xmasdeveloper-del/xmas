@@ -142,7 +142,7 @@ const LoyaltyPage = () => {
   };
 
   if (permLoading) return null;
-  if (!allowed) return <AccessDenied title="Онооны систем" perm="promotions.write" />;
+  if (!allowed) return <AccessDenied title="Оноо" perm="promotions.write" />;
 
   const dirty = !!draft && !!settings && JSON.stringify(draft) !== JSON.stringify(settings);
   const worth = (points: number) => (settings ? points * settings.pointValue : points);
@@ -150,7 +150,7 @@ const LoyaltyPage = () => {
   return (
     <Page>
       <PageHeader
-        title="Онооны систем"
+        title="Оноо"
         description="Худалдан авалт бүрээс оноо цуглуулж, дараагийн төлбөрөөс шууд хасна. Сайт болон кассанд адил ажиллана."
         actions={<Button size="small" variant="secondary" onClick={() => void loadOverview()} isLoading={loading}>Шинэчлэх</Button>}
       />

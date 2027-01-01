@@ -37,14 +37,14 @@ const MarketingPage = () => {
   useEffect(() => { load(); }, []);
 
   if (!permLoading && !can("promotions.write")) {
-    return <AccessDenied title="Маркетинг" perm="promotions.write" />;
+    return <AccessDenied title="Орхисон сагс" perm="promotions.write" />;
   }
 
   return (
     <Page>
       <PageHeader
-        title="Маркетинг"
-        description="Орхисон сагс — борлуулалт сэргээх."
+        title="Орхисон сагс"
+        description="Төлбөрөө дуусгаагүй сагснууд. Эзэнтэй нь холбогдвол зарим нь захиалга болдог."
         actions={<Button variant="secondary" size="small" onClick={load} disabled={loading}>Сэргээх</Button>}
       />
 

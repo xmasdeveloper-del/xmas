@@ -112,14 +112,14 @@ const ReturnsPage = () => {
   const canApprove = can("returns.write");
 
   if (!permLoading && !can("returns.read")) {
-    return <AccessDenied title="Буцаалтын хүсэлт" perm="returns.read" />;
+    return <AccessDenied title="Буцаалт" perm="returns.read" />;
   }
 
   return (
     <Page>
       <PageHeader
-        title="Буцаалтын хүсэлт"
-        description="Хэрэглэгчийн буцаалтын хүсэлтийг зөвшөөрч, хүлээн авна уу."
+        title="Буцаалт"
+        description="Худалдан авагчийн буцаалтын хүсэлтийг шалгаж шийднэ. Мөнгийг нь захиалгын хуудсаар буцаана."
         actions={
           <Button variant="secondary" size="small" onClick={load} disabled={loading}>
             Сэргээх

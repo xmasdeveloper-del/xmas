@@ -1,6 +1,7 @@
 import { Text } from "@medusajs/ui";
 import { useEffect, type CSSProperties, type ReactNode } from "react";
 import { ensureBrandTheme } from "./theme";
+import { ensureSidebarOrder } from "./sidebar-order";
 
 /**
  * Shared admin UI kit — one visual language for every custom route.
@@ -52,15 +53,42 @@ const CARD = "rounded-[16px] border border-ui-border-base bg-ui-bg-base shadow-e
  * pages first.
  */
 export function Page({ children, className = "" }: { children: ReactNode; className?: string }) {
-  useEffect(() => { ensureBrandTheme(); }, []);
+  useEffect(() => { ensureBrandTheme(); ensureSidebarOrder(); }, []);
   return <div className={`flex w-full flex-col pb-6 ${className}`}>{children}</div>;
 }
 
-/** Page header row: title + subtitle on the left, actions on the right. */
-export function PageHeader({ title, description, actions }: { title: string; description?: string; actions?: ReactNode }) {
+/**
+ * Page header row: title + subtitle on the left, actions on the right.
+ *
+ * `back` puts the way out above the title, where a detail page's way out
+ * belongs. The two detail pages each had their own button floating in the body
+ * instead, and one of them went on naming a page that had since been renamed —
+ * which is what a label copied by hand does, eventually. Passing the
+ * destination instead of drawing it keeps that from happening twice.
+ */
+export function PageHeader({
+  title,
+  description,
+  actions,
+  back,
+}: {
+  title: string;
+  description?: string;
+  actions?: ReactNode;
+  back?: { to: string; label: string };
+}) {
   return (
     <div className="flex flex-wrap items-end justify-between gap-3 px-6 pb-5 pt-6">
       <div className="min-w-0">
+        {back && (
+          <a
+            href={back.to}
+            className="text-ui-fg-muted hover:text-ui-fg-base mb-1 inline-flex items-center gap-1 text-xs transition-colors"
+          >
+            <span aria-hidden="true">&#8592;</span>
+            {back.label}
+          </a>
+        )}
         <h1 className="text-ui-fg-base truncate text-[26px] font-semibold leading-tight tracking-tight">{title}</h1>
         {description && <Text className="mt-1 text-ui-fg-subtle" size="small">{description}</Text>}
       </div>
@@ -298,5 +326,54 @@ export function EmptyState({ icon, title, hint, action }: { icon?: ReactNode; ti
       {hint && <Text size="small" className="max-w-sm text-ui-fg-subtle">{hint}</Text>}
       {action && <div className="mt-2">{action}</div>}
     </div>
+  );
+}
+
+/**
+ * One labelled control in a form.
+ *
+ * A field is a label, the control, and — where the owner would otherwise have
+ * to guess — one quiet line saying what the value does. The hint is the point:
+ * "Сайтын хаяг" means nothing on its own, and a shop owner who changes it
+ * without being told that the old link dies will find out from a customer.
+ *
+ * `wide` is for a description or anything else that earns the full card. The
+ * default caps the control at a readable measure, because a name box stretched
+ * across a wide screen looks like somewhere to write a paragraph.
+ */
+export function Field({
+  label,
+  hint,
+  wide,
+  children,
+}: {
+  label: string;
+  hint?: string;
+  wide?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <div className="mb-4">
+      <Text size="xsmall" weight="plus" className="mb-1.5">{label}</Text>
+      <div className={wide ? "" : "max-w-xl"}>{children}</div>
+      {hint && <Text size="xsmall" className="mt-1.5 text-ui-fg-muted">{hint}</Text>}
+    </div>
+  );
+}
+
+/**
+ * A card that is a link to another page: its name, and a line on what it is
+ * for. The index pages were drawing this themselves from the same class list
+ * as CARD, one copy each — which is how two cards end up a pixel apart.
+ */
+export function NavCard({ href, label, what }: { href: string; label: string; what?: string }) {
+  return (
+    <a
+      href={href}
+      className={`${CARD} block p-5 transition-colors hover:bg-ui-bg-base-hover`}
+    >
+      <Text weight="plus" className="text-ui-fg-base">{label}</Text>
+      {what && <Text size="small" className="mt-1 text-ui-fg-subtle">{what}</Text>}
+    </a>
   );
 }

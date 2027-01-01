@@ -143,7 +143,7 @@ const ImagesPage = () => {
   }, [bulk, handles, byHandle]);
 
   if (!permLoading && !can("catalog.write")) {
-    return <AccessDenied title="Зураг оруулах" perm="catalog.write" />;
+    return <AccessDenied title="Зураг" perm="catalog.write" />;
   }
 
   /** Mark a product as pictured without reloading the whole catalogue. */
@@ -206,8 +206,8 @@ const ImagesPage = () => {
   return (
     <Page>
       <PageHeader
-        title="Зураг оруулах"
-        description="Зураггүй бараа дэлгүүрт харагддаггүй. Зураг нэмэхэд тухайн бараа автоматаар нийтлэгдэнэ. Байгаа зургийг солихын тулд доороос хайна уу."
+        title="Зураг"
+        description="Зураггүй бараа дэлгүүрт харагддаггүй. Зураг нэммэгц тэр бараа өөрөө нийтлэгдэнэ. Хуучин зургийг солихдоо доороос бараагаа хайна."
         actions={items && (
           <Badge color={missing.length ? "orange" : "green"}>
             {missing.length ? `${missing.length} бараа зураг хүлээж байна` : `${all.length} бараа бүгд зурагтай`}

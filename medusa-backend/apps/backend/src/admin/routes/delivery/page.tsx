@@ -106,7 +106,7 @@ const DeliveryPage = () => {
   useEffect(() => { if (allowed) void load(); /* eslint-disable-next-line */ }, [allowed]);
 
   if (!permLoading && !allowed) {
-    return <AccessDenied title="Хүргэлт" perm="promotions.write" />;
+    return <AccessDenied title="Хүргэлтийн төлбөр" perm="promotions.write" />;
   }
 
   const feeNum = Math.max(0, Math.round(Number(String(fee).replace(/[^0-9]/g, "")) || 0));
@@ -147,12 +147,12 @@ const DeliveryPage = () => {
   return (
     <Page>
       <PageHeader
-        title="Хүргэлт"
+        title="Хүргэлтийн төлбөр"
         description="Дэлгүүр нэг хүргэлттэй. Энд бичсэн төлбөр захиалгын дүн дээр нэмэгдэнэ."
         actions={<Button size="small" variant="secondary" onClick={() => void load()} disabled={loading}>Шинэчлэх</Button>}
       />
 
-      <Panel title="Хүргэлтийн төлбөр" bodyClassName="p-4">
+      <Panel title="Төлбөрийн дүн" bodyClassName="p-4">
         <div className="flex flex-wrap items-end gap-3">
           <div className="w-48">
             <Text size="xsmall" className="text-ui-fg-subtle">Төлбөр (₮)</Text>
@@ -204,5 +204,5 @@ const DeliveryPage = () => {
   );
 };
 
-export const config = defineRouteConfig({ label: "Хүргэлт", icon: HandTruck });
+export const config = defineRouteConfig({ label: "Хүргэлтийн төлбөр", icon: HandTruck });
 export default DeliveryPage;

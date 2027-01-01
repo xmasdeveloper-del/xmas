@@ -106,7 +106,7 @@ const ReviewsPage = () => {
     <Page>
       <PageHeader
         title="Сэтгэгдэл"
-        description="Хэрэглэгчийн сэтгэгдлийг шалгаж нийтэлнэ. Зөвшөөрсөн сэтгэгдэл л дэлгүүрт харагдана."
+        description="Худалдан авагчидын бичсэн сэтгэгдэл. Зөвшөөрсөн нь л дэлгүүрт гарна."
         actions={<Button size="small" variant="secondary" onClick={() => load(tab)} disabled={loading}>Шинэчлэх</Button>}
       />
 

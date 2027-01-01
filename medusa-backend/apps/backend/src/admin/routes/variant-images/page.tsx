@@ -118,13 +118,13 @@ const VariantImagesPage = () => {
   };
 
   if (!permLoading && !can("catalog.write")) {
-    return <AccessDenied title="Хувилбарын зураг" perm="catalog.write" />;
+    return <AccessDenied title="Хэмжээний зураг" perm="catalog.write" />;
   }
 
   return (
     <Page>
       <PageHeader
-        title="Хувилбарын зураг"
+        title="Хэмжээний зураг"
         description="Хэмжээ (40, 41, 42…) тус бүрд өөр зураг оруулна. Худалдан авагч тухайн хэмжээг сонгоход дэлгүүрт тэр зураг нь харагдана. Оруулаагүй бол барааны үндсэн зураг хэвээр байна."
       />
 

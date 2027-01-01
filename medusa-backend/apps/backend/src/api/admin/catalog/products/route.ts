@@ -2,9 +2,14 @@ import { MedusaRequest, MedusaResponse } from "@medusajs/framework/http";
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils";
 import { mergeOptional } from "../../../../lib/graph";
 
-// GET /admin/catalog/products?q=&category_id=&limit=&offset=
-// Compact product list for the bulk-edit picker (spec A-11). Returns MNT price,
-// status, thumbnail and category names for each product.
+// GET /admin/catalog/products?q=&category_id=&status=&limit=&offset=
+// The catalogue, listed. This began as the picker behind Үнэ нөөц and is now
+// also what Барааны жагсаалт reads — a page which, until now, listed
+// statistics and categories but not one product, which is not what its name
+// says. Returns MNT price, status, thumbnail and category names.
+//
+// Fields are only ever added here. Two other screens read this endpoint and a
+// removed key would break them silently.
 const CURRENCY = "mnt";
 
 export async function GET(req: MedusaRequest, res: MedusaResponse) {
@@ -17,13 +22,15 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
   const filters: any = {};
   if (q) filters.title = { $ilike: `%${q}%` };
   if (categoryId) filters.categories = { id: categoryId };
+  const status = String(req.query.status || "").trim();
+  if (status === "published" || status === "draft") filters.status = status;
 
   // The list itself from plain columns; the price and the categories are
   // looked up separately. A product with neither must still be listed — it is
   // exactly the product someone opened this page to fix.
   const { data, metadata } = await query.graph({
     entity: "product",
-    fields: ["id", "title", "status", "thumbnail", "metadata"],
+    fields: ["id", "title", "subtitle", "handle", "status", "thumbnail", "metadata"],
     filters,
     pagination: { take: limit, skip: offset, order: { title: "ASC" } },
   });
@@ -43,8 +50,13 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
     return {
       id: p.id,
       title: p.title,
+      subtitle: p.subtitle || "",
+      handle: p.handle || "",
       status: p.status,
       thumbnail: p.thumbnail || "",
+      // How many sizes it comes in. A sneaker with one variant is usually a
+      // product somebody forgot to finish.
+      variant_count: Array.isArray(p.variants) ? p.variants.length : 0,
       price,
       // What it is marked down from, so the list shows which products are on
       // sale instead of leaving the owner to remember.
