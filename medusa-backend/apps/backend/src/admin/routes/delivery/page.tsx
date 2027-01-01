@@ -27,7 +27,6 @@ type Option = { id: string; name: string; price_type: string; prices: Price[] };
 /** A discount that applies without anyone typing a code. */
 type SilentPromo = { id: string; code: string; automatic: boolean; status: string; shipping: boolean };
 
-const CURRENCY = "mnt";
 const nf = (n: number) => mnNum(n || 0);
 
 async function adminFetch(path: string, init?: RequestInit) {
@@ -43,9 +42,6 @@ async function adminFetch(path: string, init?: RequestInit) {
   return res.status === 204 ? null : res.json();
 }
 
-const mntPrice = (o: Option) =>
-  (o.prices || []).find(p => p.currency_code?.toLowerCase() === CURRENCY);
-
 const DeliveryPage = () => {
   const { loading: permLoading, can } = usePermissions();
   // What the delivery costs is a pricing decision, not a counter one: this page
@@ -56,24 +52,24 @@ const DeliveryPage = () => {
   const [options, setOptions] = useState<Option[]>([]);
   const [promos, setPromos] = useState<SilentPromo[]>([]);
   const [fee, setFee] = useState("");
+  // null from the server means the prices did not load — not that delivery is
+  // free. The box stays empty and says so rather than showing a confident 0.
+  const [feeUnknown, setFeeUnknown] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
   const load = async () => {
     setLoading(true);
     try {
-      const opts = await adminFetch("/shipping-options?limit=50&is_return=false");
-      const list: Option[] = (opts.shipping_options || []).map((o: any) => ({
-        id: o.id,
-        name: o.name,
-        price_type: o.price_type,
-        prices: (o.prices || []).map((p: any) => ({ id: p.id, currency_code: p.currency_code, amount: Number(p.amount) || 0 })),
-      }));
-      setOptions(list);
-      // The first option is the one a cart lands on, so its price is what the
-      // box should show when the page opens.
-      const current = list.map(mntPrice).find(Boolean);
-      setFee(current ? String(Math.round(current.amount)) : "0");
+      // /admin/delivery, not Medusa's /admin/shipping-options. That endpoint
+      // hands the remote query fifteen default fields, seven of them
+      // relations, to serve a page that reads three — and answered this shop
+      // with a 500 and the English words "An unknown error occurred". Ours
+      // asks for what the page uses.
+      const d = await adminFetch("/delivery");
+      setOptions((d.options || []) as Option[]);
+      setFeeUnknown(d.fee == null);
+      setFee(d.fee == null ? "" : String(d.fee));
 
       // Anything that comes off an order without the shopper typing a code: a
       // rule that discounts the delivery and undoes the fee above, and any
@@ -115,16 +111,10 @@ const DeliveryPage = () => {
     if (!options.length) { toast.error("Хүргэлтийн хувилбар байхгүй байна."); return; }
     setSaving(true);
     try {
-      for (const o of options) {
-        const p = mntPrice(o);
-        await adminFetch(`/shipping-options/${o.id}`, {
-          method: "POST",
-          body: JSON.stringify({
-            price_type: "flat",
-            prices: [p ? { id: p.id, amount: feeNum } : { currency_code: CURRENCY, amount: feeNum }],
-          }),
-        });
-      }
+      // One call. Medusa's own write route re-reads with the same fifteen
+      // fields afterwards, so a save that worked could still come back an
+      // error; ours reads back the way it wrote.
+      await adminFetch("/delivery", { method: "POST", body: JSON.stringify({ fee: feeNum }) });
       toast.success(`Хүргэлтийн төлбөр ₮${nf(feeNum)} болж хадгалагдлаа.`);
       await load();
     } catch (e: any) {
@@ -168,9 +158,16 @@ const DeliveryPage = () => {
             {saving ? "Хадгалж байна…" : "Хадгалах"}
           </Button>
         </div>
-        <Text size="small" className="mt-3 text-ui-fg-subtle">
-          Худалдан авагч төлбөрийн хуудсанд «Хүргэлт ₮{nf(feeNum)}» гэж харна. 0 бичвэл хүргэлт үнэгүй болно.
-        </Text>
+        {feeUnknown ? (
+          <Text size="small" className="mt-3 text-ui-tag-orange-text">
+            Одоогийн төлбөр уншигдсангүй. Дээрээс «Шинэчлэх» дарж үзнэ үү — энэ нь хүргэлт
+            үнэгүй гэсэн үг БИШ. Шинэ дүн бичиж хадгалвал түүнийг бичнэ.
+          </Text>
+        ) : (
+          <Text size="small" className="mt-3 text-ui-fg-subtle">
+            Худалдан авагч төлбөрийн хуудсанд «Хүргэлт ₮{nf(feeNum)}» гэж харна. 0 бичвэл хүргэлт үнэгүй болно.
+          </Text>
+        )}
         {!loading && options.length > 0 && (
           <Text size="small" className="mt-2 text-ui-fg-muted">
             Хамаарах хувилбар: {options.map(o => o.name).join(", ")}
